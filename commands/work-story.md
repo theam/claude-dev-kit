@@ -25,7 +25,7 @@ Never collapse these two steps into one dialog. Only if the arguments contain `-
 
 **Decisions.** When the plan carries the `knowledge-base` first-use question (a decision to record, recording on, no destination chosen), ask it in this same gate: the adapters found, Markdown in the repo, or "Don't record" — saying the answer applies to the whole team and is committed with the PR. With `--auto-approve` ask nothing — nothing is recorded until someone has chosen. Pass `--record-decisions` / `--no-record-decisions` from the arguments to the coding-agent; they switch recording for this run only.
 
-**Video.** When the plan's Evidence line says the video is offered and `evidence.video` is `ask`, ask the `video-evidence` question in this same gate; the coding-agent saves an always/never answer to `evidence.video`, as that skill says. With `--auto-approve` ask nothing: the stored `evidence.video` applies (`ask` means no recording, and the PR says so).
+**Video.** When the plan's Evidence line says the video is offered and `evidence.video` is `ask`, ask the `video-evidence` question in this same gate, and its ffmpeg follow-up when the video will be recorded and ffmpeg is missing; the coding-agent saves an always/never answer to `evidence.video`, as that skill says. With `--auto-approve` ask nothing: the stored `evidence.video` applies, per `video-evidence`.
 
 **Phase 2 — execution.** On approval (or auto-approve), continue the SAME coding-agent (resume it with the approval, the decisions and video answers if they were asked, and any user adjustments) so it keeps its context, and let it run the remaining workflow: implement, verify gates, self-review, record the video when chosen, create the PR, and update the tracker ticket.
 

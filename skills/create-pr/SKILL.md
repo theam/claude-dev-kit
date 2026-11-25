@@ -19,6 +19,7 @@ Repo conventions win; otherwise:
 1. Branch from the default integration branch as `<type>/<TICKET-KEY>-<short-slug>`.
 2. Stage only the story's files; list anything left out.
 3. Commit as `<type>: <TICKET-KEY> <imperative summary>` with a short body of key changes.
+4. An `evidence.video` change from the plan gate gets its own commit, `chore: <TICKET-KEY> set evidence.video to <value>`, named in Notes for reviewers.
 
 ## Pull request
 
