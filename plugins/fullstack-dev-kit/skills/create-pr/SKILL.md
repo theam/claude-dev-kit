@@ -51,6 +51,7 @@ Body, at the run's level per `instructions/verbosity.md`:
 - E2E: <suites + result>
 - Security pass: <verdict>
 - Lint: <result>
+- Video: <the `video-evidence` line, never omitted>
 
 ### Notes for reviewers
 - <risks, follow-ups, technical decisions>

@@ -37,8 +37,8 @@ impose a stack. The always-on rules in `instructions/secure-coding.md` and
 ## 2. Plan — WAIT FOR APPROVAL
 Validate assumptions against the running product when feasible (boot the app / exercise the
 flow) before writing the plan. Then present, **in the chat**, the ticket summary and the WHOLE
-plan — Understanding, Affected areas, numbered Implementation steps, Test plan, Open
-questions — at the run's level, named on its first line, and **wait for the user's explicit approval**. Write no code until they approve
+plan — Understanding, Affected areas, numbered Implementation steps, Test plan, Evidence (the
+**`video-evidence`** line), Open questions — at the run's level, named on its first line, and **wait for the user's explicit approval**. Write no code until they approve
 (unless the invocation says the plan is pre-approved, e.g. an automated run).
 - **Code graph (opt-in):** only when `.claude/dev-kit.json` has `"codeGraph": "graphify"`, or the
   user asks for it, run **`code-graph`** while planning to find the dependents of what the story
@@ -49,8 +49,15 @@ questions — at the run's level, named on its first line, and **wait for the us
   separate pause. A `--record-decisions` / `--no-record-decisions` flag switches
   recording for this run. After approval, record the plan's decisions and answered questions,
   and keep the decision records it returns (location, action, trimmed kinds) until Ship.
+- **Video evidence** (`video-evidence`): when the story changes a user-facing flow, use that
+  skill's detection for the Evidence line. When it says the video is offered and
+  `evidence.video` is `ask`, ask its question together with approval — never as a separate
+  pause; on an always/never answer, save `evidence.video` as that skill says. Pre-approved runs
+  ask nothing: the stored `evidence.video` applies (`ask` means no recording, and the PR says so).
 
 ## 3. Implement
+- When the approved plan records video, record the "before" per `video-evidence` first, on
+  the untouched tree.
 - Follow the repo's conventions and architecture. Keep the diff scoped to the story — no
   opportunistic refactors.
 - Update every side of any changed contract (payload/route/enum/schema/validation) together.
@@ -108,13 +115,20 @@ that applies failed, ask the user whether to open the PR anyway, naming the fail
 for the answer. With `--auto-approve`, don't ask and don't open the PR: stop and
 report the failed gate.
 
+**Video evidence (never a gate):** when the approved plan records video, run
+**`video-evidence`**: record the "after", convert, check the key frames, and hand its `Video:`
+line to `create-pr`. Otherwise hand it the plan's reason line. A failed recording never
+blocks the PR.
+
 Publish any knowledge-base connector drafts (they passed the security pass; the self-review
 `fix-pr` pass never publishes), then run **`create-pr`** at the run's level, with every decision record (location,
 action, trimmed kinds), and the team choice if this run committed one, for its "Decisions
 recorded" section — from the records, not the diff. Report **the PR URL `create-pr` actually
 returned** — never a PR number remembered from earlier in the session (it may be closed/merged; claiming you posted
 to it is a false report). `create-pr` updates an existing open PR for the branch rather than
-duplicating. Report the verification evidence and any follow-up risks.
+duplicating. Report the verification evidence and any follow-up risks. With a recorded video,
+run the `video-evidence` hand-off right after (upload on GitLab, otherwise the prepared
+hand-off).
 
 ## 7. Update the ticket
 Run **`issue-update`** at the run's level: comment a product-facing summary (plain language) plus the PR link,
