@@ -53,6 +53,8 @@ Reply to each human/bot comment with the decision taken, then resolve the thread
 ## 7. File deferred work
 For each `DEFER_TO_ISSUE`, confirm the batch with the user, then create a tracked issue **via the configured tracker** (the `issue-*` adapters / `.claude/dev-kit.json`) — or the PR host's issues — and link it from the reply.
 
+Then record the ledger's decisions through `knowledge-base` (when recording is on): what was fixed in a non-obvious way, deferred, or discarded, and why. A Markdown entry goes into the fix commit; a connector draft is published after step 8's gates pass. Update the PR's "Decisions recorded" section to match.
+
 ## 8. Re-verify the gates
 Same as `create-pr`, adaptive to the project: unit tests for touched files pass; `coverage-check` holds the project's bar with no regression; related e2e pass if user-facing and the project does e2e; lint clean; no suppressions to dodge a gate.
 

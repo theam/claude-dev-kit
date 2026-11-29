@@ -60,6 +60,14 @@ decisions taken, plain language — same content as the tracker comment>
 ### Notes for reviewers
 - <risks, follow-ups, technical decisions>
 
+### Decisions recorded
+<from `knowledge-base` — exactly one state, never omitted:
+the entries added / updated / superseded with their location ("trimmed" where cut);
+or "recording off" plus this story's decisions inline;
+or "nothing recorded — no knowledge base chosen yet";
+or "nothing to record".
+Add "Unresolved decision conflicts" if any.>
+
 <the Cost section from session-cost.mjs, verbatim — see "Cost section" below>
 
 ### Delivery readiness
