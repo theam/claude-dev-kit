@@ -24,7 +24,7 @@ If a detail might identify a person, a customer, or a system, remove it. Say in 
 
 ## Public repos raise the bar
 
-Check the repo's visibility first (e.g. `gh repo view --json visibility`); if it can't be determined, treat the repo as public. In a public repo a Markdown entry is world-readable as soon as the branch is pushed, before any review — sanitize as if publishing.
+Check the repo's visibility first (e.g. `gh repo view --json visibility`); if it can't be determined, treat the repo as public. In a public repo a Markdown entry is world-readable as soon as the branch is pushed, before any review — sanitize as if publishing. A connector location (a space, page, or shared document) is visible to everyone who can open it; if its sharing can't be determined, sanitize as public.
 
 ## Review
 
