@@ -150,7 +150,11 @@ Shape of `tracker` per type: **jira** → `site`, `cloudId`, `projectKey`, `fiel
 { "knowledge": { "type": "confluence", "site": "https://<org>.atlassian.net", "cloudId": "<id>", "spaceKey": "<KEY>", "parentPageId": "<id>" } }
 ```
 
-`{ "knowledge": { "enabled": false } }` switches recording off: no read, no write, and the PR says so. No secrets here — auth stays in the MCP grant.
+```json
+{ "knowledge": { "type": "mcp", "server": "<server name in the session>", "location": { "space": "<id>" } } }
+```
+
+`type: "mcp"` is any connected server whose tools can search and write documents; detection is by capability, never by product name. `{ "knowledge": { "enabled": false } }` switches recording off: no read, no write, and the PR says so. No secrets here — auth stays in the MCP grant.
 
 **If the repo has no `CLAUDE.md`:** say so, proceed using the stack profile(s) + detected commands as the baseline, and suggest the user run `/init` (or let the kit propose a minimal `CLAUDE.md`) so future runs are grounded in the repo's own conventions. Never silently assume conventions the repo hasn't stated.
 
