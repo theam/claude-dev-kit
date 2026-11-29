@@ -91,8 +91,29 @@ test('knowledge-base: a trimmed entry says which kinds of detail were cut, never
     'every adapter (markdown, confluence, generic mcp)',
     '`fix-pr` updates of the pr list',
   ]);
-  has(SKILL, ['note the kinds of detail you trimmed', '**trimmed note**', 'the same content goes in your run report']);
-  has('skills/fix-pr/SKILL.md', ['trimmed notes included']);
+  has(SKILL, ['collect the kinds of detail you trimmed', '**trimmed note**', 'the same content goes in your run report']);
+  has('skills/fix-pr/SKILL.md', ['decision records, trimmed kinds included']);
+});
+
+test('knowledge-base: trimmed kinds survive the hand-off from the write to the PR body', () => {
+  // The write returns them; the orchestrators carry them; create-pr renders them.
+  has(SKILL, [
+    'return a record per entry',
+    '`trimmed` (the kinds, empty when nothing was cut)',
+    'kinds only, never values',
+    'so they survive until ship',
+    'from the decision records, never from the diff',
+    'if a record is missing, re-derive its kinds',
+  ]);
+  for (const rel of ['agents/coding-agent.md', 'codex/skills/work-story/SKILL.md']) {
+    has(rel, ['keep the decision records it returns (location, action, trimmed kinds) until ship']);
+    const text = read(rel).toLowerCase().replace(/\s+/g, ' ');
+    assert.ok(
+      text.includes('with every decision record (location, action, trimmed kinds)') && text.includes('from the records, not the diff'),
+      `${rel} does not hand the trimmed kinds to create-pr`,
+    );
+  }
+  has('skills/create-pr/SKILL.md', ['— trimmed: <kinds> removed or generalized]', 'one line per decision record']);
   // One place: the never-the-values rule lives only in the rulebook.
   for (const rel of [SKILL, 'skills/create-pr/SKILL.md', 'skills/fix-pr/SKILL.md']) {
     assert.equal(read(rel).toLowerCase().includes('partial values'), false, `${rel} restates the trimmed-note rule`);

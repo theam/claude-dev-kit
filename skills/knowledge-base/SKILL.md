@@ -89,21 +89,22 @@ At each write point, when recording is on and a destination is chosen:
    - **Supersede** — it replaces an accepted decision **and the person approved that** (at the plan gate, or when asked later): add the new entry with `supersedes`, set the old one to `status: superseded` with `superseded_by` and a one-line reason. Never delete the old entry.
    - **Add** — nothing related: new entry.
 2. **Conflicts are never resolved silently.** Ask in an interactive run. **Any conflict no person answered** — a pre-approved run, or one found at Context that the plan could not settle — writes nothing for that decision; list it under "Unresolved decision conflicts" in the PR.
-3. **Sanitize** the entry, any edited entry, and the index per `instructions/knowledge-sanitizing.md`, and note the kinds of detail you trimmed for the report (its **Trimmed note**).
+3. **Sanitize** the entry, any edited entry, and the index per `instructions/knowledge-sanitizing.md`, and collect the kinds of detail you trimmed (its **Trimmed note**) into the entry's record.
 4. **Write or stage** through the adapter, then **rebuild the index**.
    - Markdown is written to the working tree and committed with the story's PR — reviewers see each entry in the diff. Nothing is pushed before the security pass has checked it.
    - A connector entry is held as a draft, handed to the security pass, and published only after it passes. In the story flow the orchestrator publishes at Ship — never `fix-pr` during self-review. Choosing a connector as the destination is consent to publish sanitized entries there; when you run in the main conversation, also show the drafts before publishing. A subagent lists them in its report. Verify each publish by read-back, then run `create-pr` with the page links; once the PR exists, you may add its link to the pages.
+5. **Return a record per entry** — the decision record: `location`, `action` (added / updated / superseded), `trimmed` (the kinds, empty when nothing was cut). It holds kinds only, never values. Say the records in your output right after the write, so they survive until Ship; the caller carries them to `create-pr`.
 
 ## 7. Report for the PR
 
-Hand `create-pr` (or `fix-pr`) the `### Decisions recorded` content — always exactly one state, never omitted:
+Hand `create-pr` (or `fix-pr`) the `### Decisions recorded` content — always exactly one state, never omitted. Build it **from the decision records, never from the diff**: the diff shows which entries changed, not what was trimmed.
 - **Recorded**: the entries, each marked added / updated / superseded, with its location (path or page link — by title only where the sanitizing rules forbid the link), plus the sanitizing rules' **Trimmed note** on any entry they cut;
 - **Not published**: connector drafts that could not be published (e.g. the MCP is not authorized) — say so and list them inline;
 - **Recording off** (`knowledge.enabled: false` or `--no-record-decisions`): say so and list the decisions this story made inline, so they aren't lost;
 - **No destination chosen** (pre-approved / non-interactive / standalone `fix-pr`): "nothing recorded — no knowledge base chosen yet";
 - **Nothing to record**: say so.
 
-Inline lists are sanitized like entries and carry the same note. The same content goes in your run report. Add "Unresolved decision conflicts" when §6 left any. Nothing is recorded silently.
+If a record is missing, re-derive its kinds by comparing the entry with its source (the plan answer, ticket, or review comment); if you can't, write "trimmed: not known — re-check this entry before merge". Inline lists are sanitized like entries and carry the same note. The same content goes in your run report. Add "Unresolved decision conflicts" when §6 left any. Nothing is recorded silently.
 
 ## Adapters
 
