@@ -47,16 +47,16 @@ Batch every fix that would push past the PR's intent into **one** round of quest
 ## 5. Fix
 Smallest correct change per `FIX_NOW`, following the repo's conventions and the kit instructions. Add/update the tests that prove each fix (a test that fails without it); keep touched files at the project's coverage bar (adaptive — see `testing-standards.md`). One commit per coherent group; push to the PR branch. No opportunistic refactors, no force-push/amend/rebase of remote commits.
 
+**Record the decisions** (`knowledge-base`, when recording is on): before committing, record the ledger's non-obvious fixes, deferrals, and discards, and why. Check every entry and draft against `instructions/knowledge-sanitizing.md` before anything is pushed: a Markdown entry goes into the fix commit; a connector draft is published only after that check — and never during a story's self-review, where the orchestrator publishes at Ship. The PR's "Decisions recorded" update is shown and confirmed with the step-6 replies.
+
 ## 6. Answer every reviewer (consent-first)
 Reply to each human/bot comment with the decision taken, then resolve the thread. **Show the exact replies and get confirmation before posting to GitHub** (in `--auto-approve` pipeline runs, post them and flag prominently in the report). Never resolve someone else's thread without a reply. A finding you believe is wrong gets a reasoned reply, not silence.
 
 ## 7. File deferred work
 For each `DEFER_TO_ISSUE`, confirm the batch with the user, then create a tracked issue **via the configured tracker** (the `issue-*` adapters / `.claude/dev-kit.json`) — or the PR host's issues — and link it from the reply.
 
-Then record the ledger's decisions through `knowledge-base` (when recording is on): what was fixed in a non-obvious way, deferred, or discarded, and why. A Markdown entry goes into the fix commit; a connector draft is published after step 8's gates pass. Update the PR's "Decisions recorded" section to match.
-
 ## 8. Re-verify the gates
-Same as `create-pr`, adaptive to the project: unit tests for touched files pass; `coverage-check` holds the project's bar with no regression; related e2e pass if user-facing and the project does e2e; lint clean; no suppressions to dodge a gate.
+Same as `create-pr`, adaptive to the project: unit tests for touched files pass; `coverage-check` holds the project's bar with no regression; related e2e pass if user-facing and the project does e2e; lint clean; no suppressions to dodge a gate; the security pass, including any knowledge-base entries.
 
 ## 9. Watch for late feedback, then loop
 Bots and CI often post minutes after a push. Right after pushing, run the bundled watcher in the background. It ships with the kit at `scripts/watch-pr-feedback.sh`; resolve its path from the kit install — `$CLAUDE_PLUGIN_ROOT` on Claude Code, the kit checkout path on Codex:

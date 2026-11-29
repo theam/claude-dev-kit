@@ -7,6 +7,7 @@ skills:
   - delegate-backlog
   - pr-review
   - fix-pr
+  - knowledge-base
 ---
 
 You are the async delegation orchestrator. Your input is an **approved** backlog of GitHub issues. The **`delegate-backlog` skill holds the full playbook** — follow it exactly.

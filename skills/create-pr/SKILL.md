@@ -61,12 +61,9 @@ decisions taken, plain language — same content as the tracker comment>
 - <risks, follow-ups, technical decisions>
 
 ### Decisions recorded
-<from `knowledge-base` — exactly one state, never omitted:
-the entries added / updated / superseded with their location ("trimmed" where cut);
-or "recording off" plus this story's decisions inline;
-or "nothing recorded — no knowledge base chosen yet";
-or "nothing to record".
-Add "Unresolved decision conflicts" if any.>
+<the `knowledge-base` report, never omitted — exactly one of the states
+its §7 lists (recorded, not published, recording off, no knowledge base
+chosen yet, nothing to record), plus "Unresolved decision conflicts" if any.>
 
 <the Cost section from session-cost.mjs, verbatim — see "Cost section" below>
 

@@ -1,6 +1,6 @@
 # Knowledge Sanitizing — Always-On Rules
 
-Decisions are written next to tickets, stack traces, and chat, so they pick up data that must never be committed or shared. Sanitize **every** knowledge-base write, whatever the destination (Markdown in the repo or a connector): a new entry, an edit to an existing one, a supersede note, and the index. These rules are the only copy; every adapter applies them.
+Decisions are written next to tickets, stack traces, and chat, so they pick up data that must never be committed or shared. Sanitize **every** knowledge-base write, whatever the destination (Markdown in the repo or a connector): a new entry, an edit to an existing one, a supersede note, the index, and any decision text placed in a PR description or tracker comment. These rules are the only copy; every adapter applies them.
 
 ## Remove
 
@@ -13,14 +13,23 @@ Decisions are written next to tickets, stack traces, and chat, so they pick up d
 
 Keep the decision and its reason; drop only the identifying detail. "The payment provider's webhook retries for 24 hours", not the client's endpoint. "A large customer's import exceeded the limit", not the customer.
 
+## References
+
+- Keep a story reference as a bare issue number or key, never a URL into a private tracker or wiki.
+- In a public repo, keep a reference only when it points somewhere public (e.g. issues of the same repo); otherwise drop it and mark the entry trimmed. List connector entries in the PR by title, not by private link.
+
 ## When in doubt, leave it out
 
 If a detail might identify a person, a customer, or a system, remove it. Say in the PR that the entry was trimmed (not what was removed).
 
 ## Public repos raise the bar
 
-Check the repo's visibility first (e.g. `gh repo view --json visibility`). In a public repo a Markdown entry is world-readable as soon as the branch is pushed, before any review — sanitize as if publishing.
+Check the repo's visibility first (e.g. `gh repo view --json visibility`); if it can't be determined, treat the repo as public. In a public repo a Markdown entry is world-readable as soon as the branch is pushed, before any review — sanitize as if publishing.
 
 ## Review
 
 The PR lists every entry it adds, updates, or supersedes, so a human reviews them before merge. The security pass checks knowledge-base entries against this file: a leak of anything under **Remove** is a blocking finding.
+
+## After a leak
+
+Editing the entry is not enough: the detail stays in git history and in page version history. Rotate any leaked secret, and with the person's approval purge the page version or rewrite the history.

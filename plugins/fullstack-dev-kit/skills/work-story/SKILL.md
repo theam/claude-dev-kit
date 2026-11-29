@@ -38,8 +38,8 @@ flow) before writing the plan. Then present, **in the chat**, the ticket summary
 plan — Understanding, Affected areas, numbered Implementation steps, Test plan, Open
 questions — and **wait for the user's explicit approval**. Write no code until they approve
 (unless the invocation says the plan is pre-approved, e.g. an automated run).
-- **Decisions** (`knowledge-base`): when recording is on but no destination is chosen, ask the
-  first-use question (adapters found / Markdown / "Don't record") together with approval —
+- **Decisions** (`knowledge-base`): when the story has a decision to record, recording is on,
+  and no destination is chosen, ask the first-use question (adapters found / Markdown / "Don't record") together with approval —
   never as a separate pause. A `--record-decisions` / `--no-record-decisions` flag switches
   recording for this run. After approval, record the plan's decisions and answered questions.
 
@@ -71,11 +71,12 @@ Run **`pr-review`** on the full diff. Fix blocking findings (its counterpart pla
 **`fix-pr`**) and re-verify; note the non-blocking ones.
 
 ## 6. Ship
-Publish any knowledge-base connector drafts (they passed the security pass), then run
-**`create-pr`** with the `knowledge-base` report for its "Decisions recorded" section. Report **the PR URL `create-pr` actually returned** — never a PR number
-remembered from earlier in the session (it may be closed/merged; claiming you posted to it is a
-false report). `create-pr` updates an existing open PR for the branch rather than duplicating.
-Report the verification evidence and any follow-up risks.
+Publish any knowledge-base connector drafts (they passed the security pass; the self-review
+`fix-pr` pass never publishes), then run **`create-pr`** with the `knowledge-base` report for
+its "Decisions recorded" section. Report **the PR URL `create-pr` actually returned** — never a
+PR number remembered from earlier in the session (it may be closed/merged; claiming you posted
+to it is a false report). `create-pr` updates an existing open PR for the branch rather than
+duplicating. Report the verification evidence and any follow-up risks.
 
 ## 7. Update the ticket
 Run **`issue-update`**: comment a product-facing summary (plain language) plus the PR link,
