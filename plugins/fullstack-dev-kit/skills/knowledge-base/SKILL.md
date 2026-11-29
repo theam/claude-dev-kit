@@ -92,7 +92,7 @@ At each write point, when recording is on and a destination is chosen:
 3. **Sanitize** the entry, any edited entry, and the index per `instructions/knowledge-sanitizing.md`.
 4. **Write or stage** through the adapter, then **rebuild the index**.
    - Markdown is written to the working tree and committed with the story's PR — reviewers see each entry in the diff. Nothing is pushed before the security pass has checked it.
-   - A connector entry is held as a draft, handed to the security pass, and published only after it passes. In the story flow the orchestrator publishes at Ship — never `fix-pr` during self-review. In an interactive run, show the drafts and get a yes before publishing. Verify each publish by read-back, then run `create-pr` with the page links; once the PR exists, you may add its link to the pages.
+   - A connector entry is held as a draft, handed to the security pass, and published only after it passes. In the story flow the orchestrator publishes at Ship — never `fix-pr` during self-review. Choosing a connector as the destination is consent to publish sanitized entries there; when you run in the main conversation, also show the drafts before publishing. A subagent lists them in its report. Verify each publish by read-back, then run `create-pr` with the page links; once the PR exists, you may add its link to the pages.
 
 ## 7. Report for the PR
 
