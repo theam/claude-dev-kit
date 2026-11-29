@@ -20,7 +20,15 @@ Keep the decision and its reason; drop only the identifying detail. "The payment
 
 ## When in doubt, leave it out
 
-If a detail might identify a person, a customer, or a system, remove it. Say in the PR that the entry was trimmed (not what was removed).
+If a detail might identify a person, a customer, or a system, remove it. Say in the PR that the entry was trimmed — see **Trimmed note**.
+
+## Trimmed note
+
+- While sanitizing, note the **kind** of each detail you removed or generalized: a client name, a person's name, a contact email, an internal URL, a hostname or IP, an account id, a credential, a production sample, a private reference.
+- The PR's "Decisions recorded" list and the run report mark that entry: `trimmed: <kinds> removed or generalized` — e.g. "trimmed: a client name, an internal URL, a contact email and a credential were removed or generalized".
+- **Name kinds only, never the values**, nor anything that lets someone recover them: no partial values, lengths, domains, or hashes.
+- If nothing was trimmed, add no note.
+- This applies to every adapter (Markdown, Confluence, generic MCP), to inline decision lists, and to `fix-pr` updates of the PR list.
 
 ## Public repos raise the bar
 

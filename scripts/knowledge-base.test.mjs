@@ -74,6 +74,25 @@ test('knowledge-base: the sanitizing rules live in one file that every writer an
   }
 });
 
+test('knowledge-base: a trimmed entry says which kinds of detail were cut, never the values', () => {
+  has(RULES, [
+    '## trimmed note',
+    'note the **kind** of each detail you removed or generalized',
+    'trimmed: <kinds> removed or generalized',
+    'name kinds only, never the values',
+    'no partial values, lengths, domains, or hashes',
+    'if nothing was trimmed, add no note',
+    'every adapter (markdown, confluence, generic mcp)',
+    '`fix-pr` updates of the pr list',
+  ]);
+  has(SKILL, ['note the kinds of detail you trimmed', '**trimmed note**', 'the same content goes in your run report']);
+  has('skills/fix-pr/SKILL.md', ['trimmed notes included']);
+  // One place: the never-the-values rule lives only in the rulebook.
+  for (const rel of [SKILL, 'skills/create-pr/SKILL.md', 'skills/fix-pr/SKILL.md']) {
+    assert.equal(read(rel).toLowerCase().includes('partial values'), false, `${rel} restates the trimmed-note rule`);
+  }
+});
+
 test('knowledge-base: recording is on unless switched off, and off means off', () => {
   has(SKILL, [
     'recording is on unless it is switched off',
