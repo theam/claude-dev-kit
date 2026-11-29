@@ -104,6 +104,8 @@ test('knowledge-base: trimmed kinds survive the hand-off from the write to the P
     'so they survive until ship',
     'from the decision records, never from the diff',
     'if a record is missing, re-derive its kinds',
+    'the comparison stays internal; output only kinds, never quotes or values',
+    '`location` (already pr-safe',
   ]);
   for (const rel of ['agents/coding-agent.md', 'codex/skills/work-story/SKILL.md']) {
     has(rel, ['keep the decision records it returns (location, action, trimmed kinds) until ship']);
@@ -113,7 +115,8 @@ test('knowledge-base: trimmed kinds survive the hand-off from the write to the P
       `${rel} does not hand the trimmed kinds to create-pr`,
     );
   }
-  has('skills/create-pr/SKILL.md', ['— trimmed: <kinds> removed or generalized]', 'one line per decision record']);
+  has('skills/create-pr/SKILL.md', ['— trimmed: <kinds> removed or generalized]', 'one line per decision record', 'title where the sanitizing rules forbid a link']);
+  has(RULES, ['agent output, or run reports']);
   // One place: the never-the-values rule lives only in the rulebook.
   for (const rel of [SKILL, 'skills/create-pr/SKILL.md', 'skills/fix-pr/SKILL.md']) {
     assert.equal(read(rel).toLowerCase().includes('partial values'), false, `${rel} restates the trimmed-note rule`);

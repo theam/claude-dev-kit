@@ -92,8 +92,8 @@ At each write point, when recording is on and a destination is chosen:
 3. **Sanitize** the entry, any edited entry, and the index per `instructions/knowledge-sanitizing.md`, and collect the kinds of detail you trimmed (its **Trimmed note**) into the entry's record.
 4. **Write or stage** through the adapter, then **rebuild the index**.
    - Markdown is written to the working tree and committed with the story's PR — reviewers see each entry in the diff. Nothing is pushed before the security pass has checked it.
-   - A connector entry is held as a draft, handed to the security pass, and published only after it passes. In the story flow the orchestrator publishes at Ship — never `fix-pr` during self-review. Choosing a connector as the destination is consent to publish sanitized entries there; when you run in the main conversation, also show the drafts before publishing. A subagent lists them in its report. Verify each publish by read-back, then run `create-pr` with the page links; once the PR exists, you may add its link to the pages.
-5. **Return a record per entry** — the decision record: `location`, `action` (added / updated / superseded), `trimmed` (the kinds, empty when nothing was cut). It holds kinds only, never values. Say the records in your output right after the write, so they survive until Ship; the caller carries them to `create-pr`.
+   - A connector entry is held as a draft, handed to the security pass, and published only after it passes. In the story flow the orchestrator publishes at Ship — never `fix-pr` during self-review. Choosing a connector as the destination is consent to publish sanitized entries there; when you run in the main conversation, also show the drafts before publishing. A subagent lists them in its report. Verify each publish by read-back, then run `create-pr` with the records; once the PR exists, you may add its link to the pages.
+5. **Return a record per entry** — the decision record: `location` (already PR-safe: the path for Markdown; for a connector the page link only where the sanitizing rules allow it, otherwise the title — "the configured knowledge base" for `type: "mcp"`), `action` (added / updated / superseded), `trimmed` (the kinds, empty when nothing was cut). It holds kinds only, never values. Say the records in your output right after the write, so they survive until Ship; the caller carries them to `create-pr`.
 
 ## 7. Report for the PR
 
@@ -104,7 +104,7 @@ Hand `create-pr` (or `fix-pr`) the `### Decisions recorded` content — always e
 - **No destination chosen** (pre-approved / non-interactive / standalone `fix-pr`): "nothing recorded — no knowledge base chosen yet";
 - **Nothing to record**: say so.
 
-If a record is missing, re-derive its kinds by comparing the entry with its source (the plan answer, ticket, or review comment); if you can't, write "trimmed: not known — re-check this entry before merge". Inline lists are sanitized like entries and carry the same note. The same content goes in your run report. Add "Unresolved decision conflicts" when §6 left any. Nothing is recorded silently.
+If a record is missing, re-derive its kinds by comparing the entry with its source (the plan answer, ticket, or review comment) — the comparison stays internal; output only kinds, never quotes or values. If you can't, write "trimmed: not known — re-check this entry before merge" (for a published connector entry: re-check the page now and remove it if it leaks). Inline lists are sanitized like entries and carry the same note. The same content goes in your run report. Add "Unresolved decision conflicts" when §6 left any. Nothing is recorded silently.
 
 ## Adapters
 

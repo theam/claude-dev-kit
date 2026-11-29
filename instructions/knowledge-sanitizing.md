@@ -26,7 +26,7 @@ If a detail might identify a person, a customer, or a system, remove it. Say in 
 
 - While sanitizing, note the **kind** of each detail you removed or generalized, from this closed set only: a client name, a person's name, a contact email, an internal URL, a hostname or IP, an account id, a credential, a production sample, a private reference — and "a private detail" for anything else. No qualifiers (vendor, industry, region, environment) and no counts: "a client name" whether one or five were removed.
 - The PR's "Decisions recorded" list and the run report mark that entry: `trimmed: <kinds> removed or generalized` — e.g. "trimmed: a client name, an internal URL, a contact email and a credential were removed or generalized".
-- **Name kinds only, never the values**, nor anything that lets someone recover them: no partial values, lengths, domains, or hashes. The removed values are written nowhere else either — not in commit messages, reviewer replies, tracker comments, or notes.
+- **Name kinds only, never the values**, nor anything that lets someone recover them: no partial values, lengths, domains, or hashes. The removed values are written nowhere else either — not in commit messages, reviewer replies, tracker comments, notes, agent output, or run reports.
 - When a credential was trimmed, say in the run report (not the PR) that the person should rotate it and clean the source it came from.
 - If nothing was trimmed, add no note.
 - This applies to every adapter (Markdown, Confluence, generic MCP), to inline decision lists, and to `fix-pr` updates of the PR list.

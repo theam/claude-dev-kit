@@ -64,7 +64,7 @@ decisions taken, plain language — same content as the tracker comment>
 <the `knowledge-base` report, never omitted — exactly one of the states
 its §7 lists (recorded, not published, recording off, no knowledge base
 chosen yet, nothing to record). Recorded: one line per decision record —>
-- <location> — <added | updated | superseded>[ — trimmed: <kinds> removed or generalized]
+- <location: path, or title where the sanitizing rules forbid a link> — <added | updated | superseded>[ — trimmed: <kinds> removed or generalized]
 <plus "Unresolved decision conflicts" if any.>
 
 <the Cost section from session-cost.mjs, verbatim — see "Cost section" below>
