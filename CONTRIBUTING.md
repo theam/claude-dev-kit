@@ -28,7 +28,8 @@ Check the troubleshooting table in the [README](README.md#troubleshooting) first
 
 ## Proposing changes
 
-- **Keep the kit project-agnostic and stack-agnostic.** Nothing client-, company-, or project-specific may land here, and no skill or agent should hardcode a language, framework, or test runner. Build/test/coverage commands, architecture conventions, and stack subagents belong in the consuming repo's `.claude/`, not in the kit. (The one exception is the tracker/PR-host/design *adapters*, which are explicitly enumerated.)
+- **Keep the kit project-agnostic and stack-agnostic.** Nothing client- or project-specific may land here, and no skill or agent should hardcode a language, framework, or test runner. Build/test/coverage commands, architecture conventions, and stack subagents belong in the consuming repo's `.claude/`, not in the kit. (The exceptions are the tracker/PR-host/design *adapters*, which are explicitly enumerated, and TAM-internal capabilities, below.)
+- **Internal usage first, external second.** The kit prioritizes The Agile Monkeys' own usage (agreed at the team presentation on 2026-11-27). A TAM-specific skill may integrate with TAM systems such as TAM-OS, provided the integration is optional (the skill still works without it, including on restricted client machines), the skill stays stack-agnostic, and nothing confidential ships: the repo is public, so no internal links, real people, client data or private examples.
 - **Adapters are additive.** Adding a tracker (or PR host, or design tool) means adding an adapter section to the relevant skill and a detection branch to `dev-kit-setup` — not rewiring the workflow.
 - **One concern per pull request.** Small, reviewable diffs.
 - **Words are the code.** Agents and skills are prompts: keep instructions imperative and short, match the existing tone, and avoid adding rules that duplicate what another file already enforces.
