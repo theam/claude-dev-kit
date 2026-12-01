@@ -79,6 +79,10 @@ It integrates with your tools through **adapters**, not hardcoded dependencies:
 
 ---
 
+## Communication: `tam-communication`
+
+The kit also helps you **write and review workplace messages** in your own voice, adapted to the reader, following The Agile Monkeys' async communication practices. AUTHOR mode drafts one ready-to-send message; REVIEW mode returns a natural fix, a recommended version and brief learning feedback. Each proposal is a separate copyable block, or the chosen version can be placed as an unsent draft in a supported target. Personal profiles and audience knowledge are local Markdown files outside the plugin (updates never touch them), workspaces keep each client's knowledge isolated, and a local-only mode covers restricted client machines. TAM-OS is optional. It ships with the kit: just ask ("draft a Slack message to…", "review this before I send it"), or invoke `/fullstack-dev-kit:tam-communication` (Codex: `$tam-communication`). TAM-OS adds company context when connected, but is optional. See [skills/tam-communication](skills/tam-communication/README.md).
+
 # Getting started
 
 ## Installation
@@ -307,6 +311,7 @@ Full **`/work-story <TICKET>`** flow is ticket-first (it fetches the story and m
 | `/plan-backlog` | command | Entry point: `/plan-backlog <idea \| brief.pdf>` |
 | `/delegate-backlog` | command | Entry point: `/delegate-backlog <issues>` (async fan-out to the configured provider + review) |
 | `/launch-story` | command | Creates a story worktree and opens a new VS Code window on it |
+| `tam-communication` | skill | Write/review workplace messages in your voice for your audience, with local profiles, audience memory and optional TAM-OS ([details](skills/tam-communication/README.md)) |
 
 ## Relationship to project repos
 

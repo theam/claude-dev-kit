@@ -4,7 +4,9 @@ Conventions for anyone (human or agent) working **in this repo**. This is the re
 
 ## What this repo is
 
-A Claude Code / Agent-Plugins plugin: **agents, skills, commands, and instructions written in Markdown**, plus a small zero-dependency Node build/validate/test harness. It is intentionally **project- and stack-agnostic** — nothing client-, company-, or project-specific belongs here, and no skill/agent hardcodes a language, framework, or test runner (that lives in *consuming* repos). The one exception is the enumerated tracker / PR-host / design **adapters**.
+A Claude Code / Agent-Plugins plugin: **agents, skills, commands, and instructions written in Markdown**, plus a small zero-dependency Node build/validate/test harness. It is intentionally **project- and stack-agnostic** — nothing client- or project-specific belongs here, and no skill/agent hardcodes a language, framework, or test runner (that lives in *consuming* repos). The exceptions are the enumerated tracker / PR-host / design **adapters**, and TAM-internal capabilities (below).
+
+**Priority: The Agile Monkeys' internal usage first, external usage second** (agreed at the team presentation on 2026-11-27). TAM-specific skills (e.g. `tam-communication`) may live in the kit and integrate with TAM systems such as TAM-OS, as long as they: keep TAM integrations **optional** (the skill must still work without them and in restricted client environments), stay **stack-agnostic**, and ship **no confidential material** (this repo is public: no internal links, real people, client data or private examples). Client- and project-specific content still never belongs here.
 
 ## Canonical sources vs. the generated bundle
 

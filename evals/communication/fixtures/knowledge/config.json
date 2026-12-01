@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "mode": "auto",
+  "providers": ["local", "tamos"],
+  "defaultWorkspace": "acme",
+  "workspaceByPath": {},
+  "learning": { "persistExplicitWithoutAsking": false }
+}
