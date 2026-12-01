@@ -13,6 +13,10 @@ It works with no setup and no network. Personalisation and audience knowledge ar
 files that live **outside** the plugin, so updates never touch them. TAM-OS adds company context
 when it's connected and allowed, but is never required.
 
+Each proposed message is shown in its own copyable block, with feedback outside the block. If you
+ask for the chosen version to be placed in a supported target, the skill can create an **unsent
+draft** there. It never uses a send or post action as a draft workaround.
+
 ## Contents
 
 | Path | What it is |
