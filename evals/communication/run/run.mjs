@@ -23,7 +23,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = join(ROOT, '..', '..');
-const SKILL = join(REPO, 'plugins', 'tam-communication', 'skills', 'tam-communication');
+const SKILL = join(REPO, 'skills', 'tam-communication');
 
 const argv = process.argv.slice(2);
 const opt = (k, d) => { const i = argv.indexOf(`--${k}`); return i === -1 ? d : argv[i + 1]; };

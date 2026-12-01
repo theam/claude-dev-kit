@@ -123,4 +123,4 @@ first. If a saved preference conflicts with an existing one, show both and repla
 (`forget <pref-id>`, then `learn`).
 
 When asked what you've learned: `list`. To remove: `forget <pref-id>`. Files are plain Markdown the
-user can edit directly. First-time setup: `init` (see the plugin README).
+user can edit directly. First-time setup: `init` (see [README.md](README.md)).

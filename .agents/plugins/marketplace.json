@@ -6,12 +6,6 @@
       "source": { "source": "local", "path": "./plugins/fullstack-dev-kit" },
       "policy": { "installation": "AVAILABLE", "authentication": "ON_USE" },
       "category": "Engineering"
-    },
-    {
-      "name": "tam-communication",
-      "source": { "source": "local", "path": "./plugins/tam-communication" },
-      "policy": { "installation": "AVAILABLE", "authentication": "ON_USE" },
-      "category": "Productivity"
     }
   ]
 }

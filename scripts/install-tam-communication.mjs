@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /*
- * install.mjs — install the tam-communication skill as a personal skill, without the plugin
- * marketplace. Meant for dotfiles: pin a checkout of this repo, then run this idempotently.
+ * install-tam-communication — install the tam-communication skill as a standalone personal skill,
+ * for people who want it without the full fullstack-dev-kit plugin (e.g. managed from dotfiles).
+ * Pin a checkout of this repo, then run this idempotently.
  *
- *   node plugins/tam-communication/install.mjs [--agents claude,codex] [--link] [--uninstall] [--dry-run]
+ *   node scripts/install-tam-communication.mjs [--agents claude,codex] [--link] [--uninstall] [--dry-run]
  *
  *   claude → ~/.claude/skills/tam-communication   (Claude Code personal skills)
  *   codex  → ~/.agents/skills/tam-communication   (Codex user skills)
@@ -20,9 +21,9 @@ import { dirname, join, resolve } from 'node:path';
 import { homedir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const SKILL_NAME = 'tam-communication';
-export const SKILL_SRC = join(HERE, 'skills', SKILL_NAME);
+export const SKILL_SRC = join(ROOT, 'skills', SKILL_NAME);
 export const MARKER = '.tam-communication-install.json';
 
 export function targets(home, agents) {
@@ -41,7 +42,7 @@ function ownedBy(dir) {
 }
 
 function version() {
-  return JSON.parse(readFileSync(join(HERE, '.claude-plugin', 'plugin.json'), 'utf8')).version;
+  return JSON.parse(readFileSync(join(ROOT, '.claude-plugin', 'plugin.json'), 'utf8')).version;
 }
 
 export function install({ home = process.env.HOME || homedir(), agents = ['claude', 'codex'], link = false, dryRun = false, log = console.log } = {}) {

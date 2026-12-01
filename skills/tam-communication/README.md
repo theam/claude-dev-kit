@@ -1,6 +1,6 @@
 # tam-communication
 
-A shared skill for **Claude Code** and **Codex** that writes and reviews workplace messages so
+A skill in the **fullstack-dev-kit** plugin, for **Claude Code** and **Codex**, that writes and reviews workplace messages so
 they sound like you, follow The Agile Monkeys' async communication practices, and fit the reader.
 
 - **AUTHOR**: "Tell my manager that…", "Draft a Slack message about…" → one ready-to-send message
@@ -10,13 +10,14 @@ they sound like you, follow The Agile Monkeys' async communication practices, an
 - **LEARN**: "Don't use em dashes in my messages" → saved to your profile after you confirm.
 
 It works with no setup and no network. Personalisation and audience knowledge are optional local
-files that live **outside** the plugin, so updates never touch them.
+files that live **outside** the plugin, so updates never touch them. TAM-OS adds company context
+when it's connected and allowed, but is never required.
 
 ## Contents
 
 | Path | What it is |
 |---|---|
-| `skills/tam-communication/SKILL.md` | The skill: modes, knowledge resolution, learning |
+| `SKILL.md` | The skill: modes, knowledge resolution, learning |
 | `references/policy.md` | Shared communication policy: essentials vs. configurable defaults |
 | `references/roles/` | Generic role knowledge (engineer, manager, executive, client…) |
 | `references/knowledge-contract.md` | Provider contract, layout, precedence, degradation, learning rules |
@@ -24,36 +25,35 @@ files that live **outside** the plugin, so updates never touch them.
 | `references/security.md` | Data boundaries for client machines and restricted environments |
 | `references/templates/` | Profile, person and role templates |
 | `scripts/comms-knowledge.mjs` | Local provider CLI (zero dependencies, Node ≥ 18) |
-| `install.mjs` | Personal-skill installer for dotfiles setups |
+| `../../scripts/install-tam-communication.mjs` | Standalone installer for dotfiles setups (repo checkout only) |
 
 ## Install
 
-Pick **one** method per agent; installing both a plugin and a personal copy shows the skill twice.
+It ships with the **fullstack-dev-kit** plugin. If you already have the kit, you already have it.
+Pick **one** method per agent; the plugin plus a standalone copy shows the skill twice.
 
 ### Claude Code (plugin)
 
 ```bash
 claude plugin marketplace add theam/claude-dev-kit
-claude plugin install tam-communication@claude-dev-kit
+claude plugin install fullstack-dev-kit@claude-dev-kit
 ```
 
 ### Codex (plugin)
 
 ```bash
 codex plugin marketplace add theam/claude-dev-kit
-codex plugin add tam-communication@claude-dev-kit
+codex plugin add fullstack-dev-kit@claude-dev-kit
 ```
 
-(or install **TAM Communication** from `/plugins` in the Codex app).
-
-### Dotfiles / personal skill (both agents, no marketplace)
+### Dotfiles / standalone skill (both agents, without the rest of the kit)
 
 Pin a checkout of this repo (a git submodule in your dotfiles works well) and run:
 
 ```bash
-node <checkout>/plugins/tam-communication/install.mjs            # copies to both agents
-node <checkout>/plugins/tam-communication/install.mjs --link     # symlinks; updates arrive with git pull
-node <checkout>/plugins/tam-communication/install.mjs --agents codex
+node <checkout>/scripts/install-tam-communication.mjs            # copies to both agents
+node <checkout>/scripts/install-tam-communication.mjs --link     # symlinks; updates arrive with git pull
+node <checkout>/scripts/install-tam-communication.mjs --agents codex
 ```
 
 It installs to `~/.claude/skills/tam-communication` and `~/.agents/skills/tam-communication`. It's
@@ -65,15 +65,15 @@ knowledge home.
 Start a **new** session (skills load at session start), then:
 
 - Claude Code: ask *"What skills do you have for writing messages?"*, or type `/` and look for
-  `tam-communication` (plugin installs show it as `/tam-communication:tam-communication`).
+  `tam-communication` (the plugin shows it as `/fullstack-dev-kit:tam-communication`).
 - Codex: type `$` or run `/skills` and look for `tam-communication`.
 
 File presence is not proof; check that the agent lists or uses the skill.
 
 ## Invoke
 
-- **Explicitly**: Claude Code `/tam-communication:tam-communication draft a note to…` (plugin) or
-  `/tam-communication …` (personal skill); Codex `$tam-communication …`.
+- **Explicitly**: Claude Code `/fullstack-dev-kit:tam-communication draft a note to…` (plugin) or
+  `/tam-communication …` (standalone); Codex `$tam-communication …`.
 - **Implicitly**: just ask ("write a Slack message to Sam about…", "fix my English in this email").
   Both agents match the request against the skill's description and load it on their own. To turn
   implicit use off in Codex, set `policy.allow_implicit_invocation: false` in
@@ -83,7 +83,7 @@ File presence is not proof; check that the agent lists or uses the skill.
 
 - Claude Code plugin: `claude plugin marketplace update claude-dev-kit` (or enable auto-update).
 - Codex plugin: `codex plugin marketplace upgrade`.
-- Dotfiles: `git pull` (with `--link`) or `git pull` + rerun `install.mjs`.
+- Dotfiles: `git pull` (with `--link`) or `git pull` + rerun `install-tam-communication.mjs`.
 
 Updates replace only the skill. Your knowledge home is never modified.
 
@@ -157,9 +157,10 @@ workspace, never uploads client information, and sends no telemetry. See `refere
 
 ## Uninstall
 
-- Claude Code: `claude plugin uninstall tam-communication@claude-dev-kit`
-- Codex: `codex plugin remove tam-communication@claude-dev-kit`
-- Dotfiles: `node <checkout>/plugins/tam-communication/install.mjs --uninstall`
+- The skill goes away with the plugin (`claude plugin uninstall fullstack-dev-kit@claude-dev-kit`,
+  `codex plugin remove fullstack-dev-kit@claude-dev-kit`). To keep the kit but not invoke this
+  skill implicitly in Codex, set `allow_implicit_invocation: false` in `agents/openai.yaml`.
+- Standalone: `node <checkout>/scripts/install-tam-communication.mjs --uninstall`
 
 Your knowledge home stays. Delete `~/.config/tam/knowledge` yourself only if you want to lose it.
 
@@ -167,5 +168,4 @@ Your knowledge home stays. Delete `~/.config/tam/knowledge` yourself only if you
 
 - Unit tests (CI): `node --test scripts/tam-communication.test.mjs` from the repo root.
 - Behavioural evals: [`evals/communication/`](../../evals/communication/README.md).
-- Bump the version in **both** `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json` of this
-  plugin when releasing it; the unit tests fail if they differ.
+- Ships via the kit's normal release: it reaches users when the kit version is bumped and rebuilt.

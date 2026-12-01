@@ -8,12 +8,12 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import * as kb from '../plugins/tam-communication/skills/tam-communication/scripts/comms-knowledge.mjs';
-import { install, uninstall, MARKER } from '../plugins/tam-communication/install.mjs';
+import * as kb from '../skills/tam-communication/scripts/comms-knowledge.mjs';
+import { install, uninstall, MARKER } from './install-tam-communication.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const PLUGIN = join(ROOT, 'plugins', 'tam-communication');
-const SKILL = join(PLUGIN, 'skills', 'tam-communication');
+const SKILL = join(ROOT, 'skills', 'tam-communication');
+const BUNDLED = join(ROOT, 'plugins', 'fullstack-dev-kit', 'skills', 'tam-communication');
 const TODAY = '2026-12-01';
 
 function tmp() {
@@ -254,18 +254,9 @@ test('installer: idempotent, preserves knowledge, refuses foreign dirs, uninstal
   assert.equal(readFileSync(join(knowledge, 'me', 'communication.md'), 'utf8'), before);
 });
 
-test('packaging: manifests agree, both marketplaces list the plugin, skill is self-contained', () => {
-  const claude = JSON.parse(readFileSync(join(PLUGIN, '.claude-plugin', 'plugin.json'), 'utf8'));
-  const codex = JSON.parse(readFileSync(join(PLUGIN, '.codex-plugin', 'plugin.json'), 'utf8'));
-  assert.equal(claude.name, 'tam-communication');
-  assert.equal(codex.name, claude.name);
-  assert.equal(codex.version, claude.version, 'bump both manifests together');
-  const cm = JSON.parse(readFileSync(join(ROOT, '.claude-plugin', 'marketplace.json'), 'utf8'));
-  assert.ok(cm.plugins.some((p) => p.name === claude.name && p.source === './plugins/tam-communication'));
-  const am = JSON.parse(readFileSync(join(ROOT, '.agents', 'plugins', 'marketplace.json'), 'utf8'));
-  const entry = am.plugins.find((p) => p.name === claude.name);
-  assert.equal(entry?.source?.path, './plugins/tam-communication');
-  assert.ok(entry.category && entry.policy?.installation && entry.policy?.authentication);
+test('packaging: ships inside fullstack-dev-kit (Claude from skills/, Codex/portable from the bundle), self-contained', () => {
+  assert.ok(existsSync(join(BUNDLED, 'SKILL.md')), 'run build-codex-plugin.mjs: the Codex bundle lacks tam-communication');
+  assert.ok(existsSync(join(BUNDLED, 'scripts', 'comms-knowledge.mjs')), 'bundled skill must carry its scripts');
 
   const body = readFileSync(join(SKILL, 'SKILL.md'), 'utf8');
   const fm = body.match(/^---\n([\s\S]*?)\n---/)[1];
