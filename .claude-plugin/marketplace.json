@@ -9,6 +9,11 @@
       "name": "fullstack-dev-kit",
       "source": "./",
       "description": "Issue-to-PR workflow kit for any tech stack: fetch stories from Jira/Linear/GitHub/Azure and Figma designs, plan-approval gate, coverage gate >95%, e2e generation, PR creation and review."
+    },
+    {
+      "name": "tam-communication",
+      "source": "./plugins/tam-communication",
+      "description": "Write and review workplace messages in your voice, adapted to the audience, following The Agile Monkeys' async communication practices. Local-first; TAM-OS optional."
     }
   ]
 }

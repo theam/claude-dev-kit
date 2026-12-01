@@ -1,0 +1,1 @@
+{ "schema": 1, "id": "acme", "organization": "Acme Corp (synthetic)", "dataPolicy": { "localOnly": false, "allowTamos": true, "notes": "" } }

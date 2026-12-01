@@ -1,0 +1,28 @@
+{
+  "name": "tam-communication",
+  "version": "0.1.0",
+  "description": "Write and review workplace messages in your own voice, adapted to the audience, following The Agile Monkeys' async communication practices.",
+  "author": {
+    "name": "The Agile Monkeys",
+    "url": "https://www.theagilemonkeys.com"
+  },
+  "homepage": "https://github.com/theam/claude-dev-kit/tree/main/plugins/tam-communication",
+  "repository": "https://github.com/theam/claude-dev-kit",
+  "license": "Apache-2.0",
+  "keywords": ["communication", "writing", "review", "async"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "TAM Communication",
+    "shortDescription": "Write and review messages in your voice, for your audience.",
+    "longDescription": "AUTHOR mode drafts one ready-to-send message that sounds like you and fits the reader. REVIEW mode returns a natural fix, a recommended version and brief learning feedback. Personal profiles and audience knowledge are local Markdown files outside the plugin; TAM-OS is optional and never required.",
+    "developerName": "The Agile Monkeys",
+    "category": "Productivity",
+    "capabilities": ["Read", "Write"],
+    "websiteURL": "https://github.com/theam/claude-dev-kit/tree/main/plugins/tam-communication",
+    "defaultPrompt": [
+      "Draft a Slack message to my manager about the release slipping two days",
+      "Review this message before I send it to the client",
+      "From now on, don't use em dashes in my messages"
+    ]
+  }
+}

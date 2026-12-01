@@ -1,0 +1,13 @@
+{
+  "name": "tam-communication",
+  "version": "0.1.0",
+  "description": "Write and review workplace messages in your own voice, adapted to the audience, following The Agile Monkeys' async communication practices. Personal profiles and audience knowledge live in local files outside the plugin, so updates never overwrite them.",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/theam/claude-dev-kit/tree/main/plugins/tam-communication",
+  "repository": "https://github.com/theam/claude-dev-kit",
+  "author": {
+    "name": "The Agile Monkeys",
+    "email": "ataman@theagilemonkeys.com"
+  },
+  "keywords": ["communication", "writing", "review", "slack", "email", "async", "feedback"]
+}

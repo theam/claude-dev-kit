@@ -79,6 +79,10 @@ It integrates with your tools through **adapters**, not hardcoded dependencies:
 
 ---
 
+## Also in this marketplace: `tam-communication`
+
+A separate, optional plugin for **writing and reviewing workplace messages** in your own voice, adapted to the reader, following The Agile Monkeys' async communication practices. AUTHOR mode drafts one ready-to-send message; REVIEW mode returns a natural fix, a recommended version and brief learning feedback. Personal profiles and audience knowledge are local Markdown files outside the plugin (updates never touch them), workspaces keep each client's knowledge isolated, and a local-only mode covers restricted client machines. TAM-OS is optional. It installs independently of `fullstack-dev-kit` (`claude plugin install tam-communication@claude-dev-kit`, or Codex `/plugins`); see [plugins/tam-communication](plugins/tam-communication/README.md).
+
 # Getting started
 
 ## Installation
@@ -307,6 +311,7 @@ Full **`/work-story <TICKET>`** flow is ticket-first (it fetches the story and m
 | `/plan-backlog` | command | Entry point: `/plan-backlog <idea \| brief.pdf>` |
 | `/delegate-backlog` | command | Entry point: `/delegate-backlog <issues>` (async fan-out to the configured provider + review) |
 | `/launch-story` | command | Creates a story worktree and opens a new VS Code window on it |
+| `tam-communication` | plugin + skill | Separate plugin: write/review messages in your voice for your audience, with local profiles and audience memory ([details](plugins/tam-communication/README.md)) |
 
 ## Relationship to project repos
 

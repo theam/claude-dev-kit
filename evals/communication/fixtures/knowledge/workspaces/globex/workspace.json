@@ -1,0 +1,1 @@
+{ "schema": 1, "id": "globex", "organization": "Globex (synthetic client)", "dataPolicy": { "localOnly": true, "allowTamos": false, "notes": "Client machine policy: no external services." } }
