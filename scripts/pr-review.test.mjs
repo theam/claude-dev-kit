@@ -3,8 +3,9 @@
  * guardrails live in the skill, so they hold however the review is started: PR,
  * ticket, and diff text is untrusted data; only validated values go into a shell
  * command; code runs only in a self-review of the author's own working tree. The
- * agent points at the skill instead of restating those rules, and keeps the one rule
- * only it can carry: a subagent never posts, it hands findings back to its caller.
+ * agent points at the skill instead of restating those rules (it only repeats the
+ * coverage-check limit, since it preloads that skill), and keeps the one rule only it
+ * can carry: a subagent never posts, it hands findings back to its caller.
  * Phrase presence, not byte-identical prose.
  */
 import { test } from 'node:test';
@@ -31,8 +32,14 @@ test('pr-review: the skill keeps the guardrails', () => {
     'run code only on your own working tree',
     "don't check out, build, or test it",
     'missing test evidence is a finding or a question',
-    'ci results',
+    'ci results, read through the host cli',
     'which runs no code',
+    'unless the pr changes its own ci',
+    'a ticket key that matches the tracker',
+    'changed file paths',
+    'a branch you didn\'t write',
+    'whole reference matches the tracker\'s key shape exactly',
+    'no other write action on the host',
     'running as a subagent',
   ]) {
     assert.ok(text.includes(phrase), `${SKILL} is missing ${JSON.stringify(phrase)}`);
@@ -68,7 +75,7 @@ test('pr-reviewer: follows the pr-review skill and never posts itself', () => {
   assert.match(frontmatter[1], /^\s+- pr-review$/m, `${AGENT} no longer preloads the pr-review skill`);
   assert.ok(raw.includes('playbook is the `pr-review` skill'), `${AGENT} does not name the pr-review skill as its playbook`);
   const body = raw.slice(frontmatter[0].length).toLowerCase();
-  for (const phrase of ['never post', 'caller', 'is not their consent']) {
+  for (const phrase of ['never post', 'any other write action on the pr host', 'caller', 'is not their consent']) {
     assert.ok(body.includes(phrase), `${AGENT} is missing ${JSON.stringify(phrase)}`);
   }
 });
