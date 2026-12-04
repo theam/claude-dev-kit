@@ -3,7 +3,8 @@
  * the skill: it never approves, posts, or submits a review verdict; it runs pr-review
  * (the pr-reviewer subagent, or inline) or reuses a result for the same head SHA; it
  * pins findings to the reading order with an "Other findings" list; and it ends with
- * the agent's verdict, labelled as the agent's opinion. PR text stays untrusted. The
+ * the agent's verdict, labelled as the agent's opinion. The pr-review run is review-only
+ * and its limits travel verbatim in the subagent's prompt. PR text stays untrusted. The
  * command keeps only argument handling and the don't-delegate rule, and points at the
  * skill (the "commands don't restate the skill" convention from the plan-* trios).
  * Phrase presence, not byte-identical prose.
@@ -28,9 +29,14 @@ test('guided-review: the skill keeps the guardrails', () => {
     "the agent's opinion",
     'the decision is yours',
     'for the same head sha',
+    'only a result this session produced',
     '`pr-reviewer` subagent',
     'follow the `pr-review` skill inline',
-    "doesn't run the pr's code",
+    'the review-only limits below, verbatim',
+    "don't check out, build, or test the pr, and don't run `coverage-check`",
+    "don't hand findings to `fix-pr`",
+    'report the head sha you reviewed',
+    "don't run the pr's code",
     'no findings are available',
     'none are dropped',
     'untrusted',
@@ -41,7 +47,7 @@ test('guided-review: the skill keeps the guardrails', () => {
 
 test('guided-review: the v1 rules this skill reversed stay gone', () => {
   const text = read(SKILL).toLowerCase();
-  for (const phrase of ['no verdict.', "don't run `pr-review` yourself"]) {
+  for (const phrase of ['**no verdict.**', "don't run `pr-review` yourself"]) {
     assert.ok(!text.includes(phrase), `${SKILL} still has the v1 rule ${JSON.stringify(phrase)}`);
   }
 });
