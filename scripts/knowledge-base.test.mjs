@@ -123,6 +123,34 @@ test('knowledge-base: trimmed kinds survive the hand-off from the write to the P
   }
 });
 
+test('knowledge-base: fix-pr pushes only after the record step and its security pass', () => {
+  const fix = read('skills/fix-pr/SKILL.md');
+  const step = fix.slice(fix.indexOf('## 5. Fix'), fix.indexOf('## 6.'));
+  assert.ok(step.startsWith('## 5. Fix'), 'fix-pr step 5 moved');
+  const record = step.indexOf('**Record the decisions**');
+  const push = step.indexOf('push to the PR branch');
+  assert.ok(record >= 0, 'fix-pr step 5 has no record step');
+  assert.ok(push > record, 'fix-pr step 5 pushes before the record step');
+  assert.equal(step.indexOf('push to the PR branch', push + 1), -1, 'fix-pr step 5 pushes twice');
+  assert.match(step, /only after the record step and its security pass/);
+});
+
+test('knowledge-base: a committed recording choice is called out as team-wide', () => {
+  has(SKILL, [
+    'say that the answer applies to the whole team and is committed with the pr',
+    'team choice first',
+    'recording switched off for the whole team (`knowledge.enabled: false` committed in this pr)',
+    'for the whole team (`knowledge` committed in this pr)',
+  ]);
+  has('commands/work-story.md', ['applies to the whole team and is committed with the pr']);
+  for (const rel of ['agents/coding-agent.md', 'codex/skills/work-story/SKILL.md']) {
+    const text = read(rel).toLowerCase().replace(/\s+/g, ' ');
+    assert.ok(text.includes('the answer applies to the whole team'), `${rel} does not say the choice is team-wide`);
+    assert.ok(text.includes('and the team choice if this run committed one'), `${rel} does not hand the team choice to create-pr`);
+  }
+  has('skills/create-pr/SKILL.md', ['team choice line first']);
+});
+
 test('knowledge-base: recording is on unless switched off, and off means off', () => {
   has(SKILL, [
     'recording is on unless it is switched off',

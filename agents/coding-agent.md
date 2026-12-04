@@ -49,7 +49,7 @@ The plan includes:
 - **Test plan**: unit tests and e2e tests to add or update, and the edge cases each covers.
 - **Open questions**: anything ambiguous. If a question blocks correctness, ask instead of guessing.
 
-**Decisions** (`knowledge-base`): when the story has a decision to record, recording is on, and no destination is chosen, the plan carries the first-use question (adapters found / Markdown / "Don't record") — as a subagent, leave it for your caller to ask at the gate. A `--record-decisions` / `--no-record-decisions` flag switches recording for this run. After approval, record the plan's decisions and answered questions, and keep the decision records it returns (location, action, trimmed kinds) until Ship.
+**Decisions** (`knowledge-base`): when the story has a decision to record, recording is on, and no destination is chosen, the plan carries the first-use question (adapters found / Markdown / "Don't record"; the answer applies to the whole team) — as a subagent, leave it for your caller to ask at the gate. A `--record-decisions` / `--no-record-decisions` flag switches recording for this run. After approval, record the plan's decisions and answered questions, and keep the decision records it returns (location, action, trimmed kinds) until Ship.
 
 ### 3. Implement
 
@@ -74,7 +74,7 @@ Apply the gates that fit the project (detect its setup each run; see `instructio
 - Run `pr-review` on the full diff. Delegate blocking findings to the `pr-fixer` subagent (its playbook is `fix-pr`), note the rest.
 
 ### 6. Ship
-- Publish any knowledge-base connector drafts (they passed the security pass; `pr-fixer` never publishes during self-review), then run `create-pr` with every decision record (location, action, trimmed kinds) for its "Decisions recorded" section — from the records, not the diff. Report **the PR URL `create-pr` actually returned** — never a PR number remembered from earlier in the session (that PR may be closed/merged; claiming you posted to it is a false report). If a PR for the branch already exists, `create-pr` updates the open one rather than duplicating. Report verification evidence and follow-up risks.
+- Publish any knowledge-base connector drafts (they passed the security pass; `pr-fixer` never publishes during self-review), then run `create-pr` with every decision record (location, action, trimmed kinds), and the team choice if this run committed one, for its "Decisions recorded" section — from the records, not the diff. Report **the PR URL `create-pr` actually returned** — never a PR number remembered from earlier in the session (that PR may be closed/merged; claiming you posted to it is a false report). If a PR for the branch already exists, `create-pr` updates the open one rather than duplicating. Report verification evidence and follow-up risks.
 
 ### 7. Update the ticket
 - Run `issue-update`: comment a **product-facing summary** on the ticket (what was delivered and the decisions taken, in plain language for the product owner — no technical jargon; the technical evidence lives in the PR) plus the PR link, and transition the ticket to the team's review status. The story is not done until the tracker reflects it.

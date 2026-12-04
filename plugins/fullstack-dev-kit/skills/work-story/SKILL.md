@@ -39,8 +39,9 @@ plan — Understanding, Affected areas, numbered Implementation steps, Test plan
 questions — and **wait for the user's explicit approval**. Write no code until they approve
 (unless the invocation says the plan is pre-approved, e.g. an automated run).
 - **Decisions** (`knowledge-base`): when the story has a decision to record, recording is on,
-  and no destination is chosen, ask the first-use question (adapters found / Markdown / "Don't record") together with approval —
-  never as a separate pause. A `--record-decisions` / `--no-record-decisions` flag switches
+  and no destination is chosen, ask the first-use question (adapters found / Markdown /
+  "Don't record"; the answer applies to the whole team) together with approval — never as a
+  separate pause. A `--record-decisions` / `--no-record-decisions` flag switches
   recording for this run. After approval, record the plan's decisions and answered questions,
   and keep the decision records it returns (location, action, trimmed kinds) until Ship.
 
@@ -75,8 +76,9 @@ Run **`pr-review`** on the full diff. Fix blocking findings (its counterpart pla
 ## 6. Ship
 Publish any knowledge-base connector drafts (they passed the security pass; the self-review
 `fix-pr` pass never publishes), then run **`create-pr`** with every decision record (location,
-action, trimmed kinds) for its "Decisions recorded" section — from the records, not the diff. Report **the PR URL `create-pr` actually returned** — never a
-PR number remembered from earlier in the session (it may be closed/merged; claiming you posted
+action, trimmed kinds), and the team choice if this run committed one, for its "Decisions
+recorded" section — from the records, not the diff. Report **the PR URL `create-pr` actually
+returned** — never a PR number remembered from earlier in the session (it may be closed/merged; claiming you posted
 to it is a false report). `create-pr` updates an existing open PR for the branch rather than
 duplicating. Report the verification evidence and any follow-up risks.
 
