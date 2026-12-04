@@ -15,7 +15,7 @@
       "properties": {
         "host": { "type": "string", "enum": ["github", "gitlab", "bitbucket", "azure", "other", "working-tree"] },
         "id": { "type": "string", "pattern": "^([0-9]{1,10}|working-tree)$", "description": "The PR number, or working-tree." },
-        "url": { "type": ["string", "null"], "x-untrusted": true },
+        "url": { "type": ["string", "null"], "pattern": "^https://", "x-untrusted": true },
         "title": { "type": "string", "x-untrusted": true },
         "state": { "type": "string", "enum": ["open", "closed", "merged", "working-tree"], "description": "Host states mapped: declined and abandoned are closed; completed is merged." },
         "baseRef": { "type": "string", "x-untrusted": true },
@@ -25,7 +25,7 @@
     },
     "grounding": {
       "type": "object",
-      "required": ["diff", "prBody", "ticket", "reviewThreads", "prReview"],
+      "required": ["diff", "prBody", "reviewThreads", "prReview"],
       "additionalProperties": false,
       "properties": {
         "diff": {
@@ -39,7 +39,6 @@
           }
         },
         "prBody": { "type": "boolean" },
-        "ticket": { "type": ["string", "null"], "x-untrusted": true, "description": "The linked ticket key, or null when there is none." },
         "reviewThreads": { "type": "integer", "minimum": 0 },
         "prReview": {
           "type": "object",
@@ -79,7 +78,7 @@
             "additionalProperties": false,
             "properties": {
               "label": { "type": "string", "x-untrusted": true },
-              "url": { "type": "string", "x-untrusted": true, "description": "Shown as a link, never fetched." },
+              "url": { "type": "string", "pattern": "^https://", "x-untrusted": true, "description": "Shown as a link, never fetched." },
               "source": { "type": "string", "x-untrusted": true, "description": "Where the link was found: the PR body, or a comment by its author." }
             }
           }
@@ -110,7 +109,7 @@
         "required": ["id", "file", "lines", "title", "why", "findings"],
         "additionalProperties": false,
         "properties": {
-          "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*-L[0-9]+(-[0-9]+)?$", "description": "slug(file)-L<first line>; -2, -3 … on a collision." },
+          "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*-L[0-9]+(-[0-9]+)?$", "description": "slug(file)-L<first line>: lowercase, each run of other characters becomes -, leading and trailing - trimmed, an empty slug is file; -2, -3 … on a collision." },
           "file": { "type": "string", "minLength": 1, "x-untrusted": true },
           "lines": { "$ref": "#/$defs/Lines" },
           "title": { "type": "string", "minLength": 1, "x-untrusted": true },
@@ -219,7 +218,7 @@
         "author": { "type": ["string", "null"], "x-untrusted": true, "description": "The review thread's author; null for pr-review." },
         "location": { "$ref": "#/$defs/Location" },
         "text": { "type": "string", "minLength": 1, "x-untrusted": true, "description": "As pr-review wrote it, or the thread's point." },
-        "url": { "type": ["string", "null"], "x-untrusted": true }
+        "url": { "type": ["string", "null"], "pattern": "^https://", "x-untrusted": true }
       }
     }
   }

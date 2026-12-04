@@ -13,7 +13,6 @@
   "grounding": {
     "diff": { "files": 4, "additions": 120, "deletions": 8 },
     "prBody": true,
-    "ticket": "SHOP-1",
     "reviewThreads": 1,
     "prReview": { "status": "run", "sha": "0123456789abcdef0123456789abcdef01234567", "reason": null }
   },

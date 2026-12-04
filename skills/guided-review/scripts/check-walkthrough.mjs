@@ -9,12 +9,13 @@
  * Exit 0: valid. Exit 1: invalid, one error per line. Exit 2: usage.
  *
  * Zero dependencies, Node built-ins only, no network. The file holds PR, ticket
- * and diff text, so an error names the JSON path and the rule, never the value:
- * nothing from the file is echoed back. It supports only the schema keywords
+ * and diff text, so an error names the JSON path and the rule, never a value or
+ * an unknown key: nothing from the file is echoed back. It reads a regular file
+ * only, at most MAX_BYTES. It supports only the schema keywords
  * listed in SUPPORTED; a schema that uses any other keyword is reported, so the
  * schema can't rely on a rule this check would silently skip.
  */
-import { readFileSync, realpathSync, statSync } from 'node:fs';
+import { closeSync, constants, fstatSync, openSync, readSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -28,7 +29,6 @@ const SUPPORTED = new Set([
   'minItems', 'maxItems', 'required', 'properties', 'additionalProperties', 'items',
 ]);
 const TYPES = new Set(['object', 'array', 'string', 'integer', 'number', 'boolean', 'null']);
-const SAFE_KEY = /^[A-Za-z0-9_]{1,40}$/;
 
 export function loadSchema(path = SCHEMA_PATH) {
   return JSON.parse(readFileSync(path, 'utf8'));
@@ -139,13 +139,16 @@ function check(root, node, value, at, errors) {
     for (const key of Object.keys(value)) {
       if (Object.hasOwn(props, key)) check(root, props[key], value[key], `${at}/${key}`, errors);
       else if (node.additionalProperties === false) {
-        errors.push(`${where}: has a property the schema doesn't allow (${SAFE_KEY.test(key) ? `"${key}"` : 'unnamed'})`);
+        errors.push(`${where}: has a property the schema doesn't allow`);
       }
     }
   }
 }
 
 /** The stop id for a file and first line, before any collision suffix. */
+// The stop id for a file and first line, before any collision suffix: lowercase,
+// each run of characters other than a-z0-9 becomes -, leading and trailing -
+// trimmed, an empty slug is "file". .github/workflows/ci.yml at 3 → github-workflows-ci-yml-L3.
 export function stopIdBase(file, start) {
   const slug = file.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'file';
   return `${slug}-L${start}`;
@@ -201,21 +204,30 @@ function modelProblems(doc) {
   doc.wrapUp.acceptanceCriteria.forEach((c, i) => visitLocation(c.location, `/wrapUp/acceptanceCriteria/${i}/location`));
   doc.wrapUp.questions.forEach((q, i) => visitLocation(q.location, `/wrapUp/questions/${i}/location`));
 
-  // The PR: a working-tree guide says so in all three places.
+  // The PR: a working-tree guide says so in all three places and has no head SHA.
   const wt = [doc.pr.host === 'working-tree', doc.pr.id === 'working-tree', doc.pr.state === 'working-tree'];
   if (wt.some(Boolean) && !wt.every(Boolean)) errors.push('/pr: host, id and state must all be working-tree, or none of them');
+  const workingTree = wt.every(Boolean);
+  if (workingTree && doc.pr.headSha !== null) errors.push('/pr/headSha: a working-tree guide has no head SHA');
+  if (!workingTree && doc.pr.headSha === null) errors.push('/pr/headSha: a PR guide keeps its head SHA');
 
   // pr-review and the verdict: a decision, or the reason there is none.
+  const { prReview } = doc.grounding;
   const { verdict } = doc.wrapUp;
   if ((verdict.decision === null) === (verdict.unavailableReason === null)) {
     errors.push('/wrapUp/verdict: needs exactly one of decision and unavailableReason');
   }
   if (verdict.decision !== null && verdict.rationale === null) errors.push('/wrapUp/verdict/rationale: a decision quotes its rationale');
-  if (doc.grounding.prReview.status === 'unavailable') {
-    if (doc.grounding.prReview.reason === null) errors.push('/grounding/prReview/reason: say why no findings are available');
+  if (verdict.decision !== null && verdict.acceptanceCriteria === null) {
+    errors.push("/wrapUp/verdict/acceptanceCriteria: a decision keeps pr-review's acceptance-criteria line");
+  }
+  if (prReview.status === 'unavailable') {
+    if (prReview.reason === null) errors.push('/grounding/prReview/reason: say why no findings are available');
     if (verdict.decision !== null) errors.push('/wrapUp/verdict/decision: there is no agent verdict without pr-review');
     if (allFindings.some(({ f }) => f.source === 'pr-review')) errors.push('/grounding/prReview: unavailable, yet pr-review findings are listed');
     if (doc.wrapUp.questions.some((q) => q.source === 'pr-review')) errors.push('/wrapUp/questions: unavailable pr-review, yet a question is attributed to it');
+  } else if (!workingTree && prReview.sha === null) {
+    errors.push('/grounding/prReview/sha: name the head SHA pr-review reviewed');
   }
   return errors;
 }
@@ -231,11 +243,24 @@ export function validateWalkthrough(doc, schema = loadSchema()) {
 
 /** Read, parse and validate a file. Never includes the file's content in an error. */
 export function checkFile(path, schema = loadSchema()) {
-  let size;
-  try { size = statSync(path).size; } catch { return ['the file cannot be read']; }
-  if (size > MAX_BYTES) return [`the file is larger than ${MAX_BYTES} bytes`];
+  let fd;
+  // Non-blocking, so a FIFO can't hang the open; anything but a regular file is refused next.
+  try { fd = openSync(path, constants.O_RDONLY | (constants.O_NONBLOCK ?? 0)); } catch { return ['the file cannot be read']; }
+  let buf;
+  try {
+    if (!fstatSync(fd).isFile()) return ['the file is not a regular file'];
+    buf = Buffer.alloc(MAX_BYTES + 1);
+    let size = 0;
+    for (let n; size < buf.length && (n = readSync(fd, buf, size, buf.length - size, null)) > 0;) size += n;
+    if (size > MAX_BYTES) return [`the file is larger than ${MAX_BYTES} bytes`];
+    buf = buf.subarray(0, size);
+  } catch {
+    return ['the file cannot be read'];
+  } finally {
+    closeSync(fd);
+  }
   let doc;
-  try { doc = JSON.parse(readFileSync(path, 'utf8')); } catch { return ['the file is not valid JSON']; }
+  try { doc = JSON.parse(buf.toString('utf8')); } catch { return ['the file is not valid JSON']; }
   return validateWalkthrough(doc, schema);
 }
 
