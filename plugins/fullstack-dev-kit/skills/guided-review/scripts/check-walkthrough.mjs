@@ -145,7 +145,6 @@ function check(root, node, value, at, errors) {
   }
 }
 
-/** The stop id for a file and first line, before any collision suffix. */
 // The stop id for a file and first line, before any collision suffix: lowercase,
 // each run of characters other than a-z0-9 becomes -, leading and trailing -
 // trimmed, an empty slug is "file". .github/workflows/ci.yml at 3 → github-workflows-ci-yml-L3.

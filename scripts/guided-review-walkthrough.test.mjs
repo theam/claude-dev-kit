@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import {
   SCHEMA_PATH,
+  MAX_BYTES,
   loadSchema,
   schemaProblems,
   untrustedPaths,
@@ -237,6 +238,12 @@ test('walkthrough: the CLI exits 0 on the fixture, 1 on a broken file without ec
     assert.equal(res.status, 1);
     assert.match(res.stdout, /^invalid walkthrough/);
     assert.ok(!`${res.stdout}${res.stderr}`.includes(CANARY), 'the CLI echoes a value');
+
+    const big = join(dir, 'big.json');
+    writeFileSync(big, `{"pad": "${'x'.repeat(MAX_BYTES)}"}`);
+    const tooBig = spawnSync(process.execPath, [CHECK, big], { encoding: 'utf8' });
+    assert.equal(tooBig.status, 1);
+    assert.match(tooBig.stdout, new RegExp(`larger than ${MAX_BYTES} bytes`));
 
     const notJson = join(dir, 'broken.json');
     writeFileSync(notJson, `{"title": "${CANARY}"`);
