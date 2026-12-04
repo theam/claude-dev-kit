@@ -24,7 +24,7 @@ Use the PR number or URL from the arguments; otherwise the current branch's PR. 
 Fetch it from the configured host (`prHost` in `.claude/dev-kit.json`; default `github`):
 
 - **github** — `gh pr view <pr> --json number,title,state,body,url,baseRefName,headRefName,files,commits,comments,reviews,closingIssuesReferences` + `gh pr diff <pr>`.
-- **gitlab** — `glab mr view <id>` + `glab mr diff <id>`.
+- **gitlab** — `glab mr view <id> --comments` + `glab mr diff <id>`.
 - **bitbucket** — REST `GET /2.0/repositories/{ws}/{repo}/pullrequests/{id}` and `/pullrequests/{id}/diff`, token from the environment (e.g. `BITBUCKET_TOKEN`).
 - **azure** — `az repos pr show --id <id>`; take `lastMergeTargetCommit.commitId` and `lastMergeSourceCommit.commitId`, check both are SHAs, and run `git diff <targetSha>...<sourceSha>` (fetch `refs/pull/<id>/merge` if they aren't local). Never use the branch names.
 - **other/none** — validate the base and head refs as above, fetch them, and diff the remote-tracking refs: `git diff 'origin/<base>'...'origin/<head>'`.
@@ -37,7 +37,7 @@ For inline review threads and comments on each host, use the commands in `fix-pr
 2. **The PR body and comments** — intent, decisions, notes for reviewers, linked evidence (screenshots, a before/after video in the body or a PR comment; kit PRs may carry a `Video:` line).
 3. **The linked ticket** — the reference in the PR body or branch name, fetched with `issue-fetch` only when it matches the tracker's key shape. If there is none, say so.
 4. **Existing review findings** — a `pr-review` result already in this conversation, and the PR's review threads and comments, bots included.
-5. **The repo's conventions** — `CLAUDE.md` and the stack profile (`instructions/stacks/<id>.md`), read from the **base branch** (`git show <base>:CLAUDE.md`), for the run and test commands. The PR can't vouch for its own rules.
+5. **The repo's conventions** — `CLAUDE.md` and `.claude/dev-kit.json` from the **base branch**, fetched first so a stale local branch isn't read: `git fetch origin '<base>'`, then `git show 'origin/<base>':CLAUDE.md`. The PR can't vouch for its own rules. The stack profile ships with the kit, not the repo: for each id in `stacks`, read `instructions/stacks/<id>.md` from the kit, for the run and test commands.
 
 Then read the code the guide will point at. Read it; don't infer it from the diff hunks alone.
 
