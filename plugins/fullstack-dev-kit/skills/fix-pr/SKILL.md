@@ -49,7 +49,7 @@ Smallest correct change per `FIX_NOW`, following the repo's conventions and the 
 
 **Record the decisions** (`knowledge-base`, when recording is on): before committing, record the ledger's non-obvious fixes, deferrals, and discards, and why. Run the security pass on every entry and draft (against `instructions/knowledge-sanitizing.md`) before anything is pushed: a Markdown entry goes into the fix commit; a connector draft is published only after that pass — and never during a story's self-review, where the orchestrator publishes at Ship. The PR's "Decisions recorded" update — built from the `knowledge-base` decision records, trimmed kinds included — is shown and confirmed with the step-6 replies.
 
-**Then push to the PR branch** — only after the record step and its security pass.
+**Then push to the PR branch** — only after the record step and its security pass when recording is on; otherwise right after the commits.
 
 ## 6. Answer every reviewer (consent-first)
 Reply to each human/bot comment with the decision taken, then resolve the thread. **Show the exact replies and get confirmation before posting to GitHub** (in `--auto-approve` pipeline runs, post them and flag prominently in the report). Never resolve someone else's thread without a reply. A finding you believe is wrong gets a reasoned reply, not silence.
