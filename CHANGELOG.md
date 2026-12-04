@@ -16,6 +16,7 @@ a release is only "live" for users once that is bumped and published.
 ### Fixed
 - Telemetry no longer over-counts tokens. Claude Code repeats a message's `usage` on every content-block line, and each line was summed; each API message now counts once. Codex reasoning tokens, already part of `output_tokens`, were added a second time. `tokens_*` drop to their true values from this release on. Telemetry and the PR Cost section share one parser (`scripts/lib/session-usage.mjs`).
 - The telemetry relay accepts `install_id` only when it is a UUID. An email, a path, or any other string is rejected and is not forwarded.
+- **`guided-review` no longer lists a file as both a stop and safe to skim (#155).** A generated copy of an instruction file (for example a bundled skill) is safe to skim, with its canonical source as the stop, only when the base branch confirms it is generated from that source and the source is in the diff. A copy whose source isn't in the diff stays a stop, since it is the only place the change shows.
 
 ### Changed
 - Pinned GitHub Actions are updated weekly. The setup-php pin comment names release 2.40.0, the commit it resolves to.
