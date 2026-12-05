@@ -35,7 +35,17 @@
       "discount.js looks the code up and rejects expired ones.",
       "total.js applies the percentage after tax is computed."
     ],
-    "diagram": null
+    "diagram": {
+      "nodes": [
+        { "id": "checkout-form", "label": "Checkout form" },
+        { "id": "discount", "label": "discount.js" },
+        { "id": "total", "label": "total.js" }
+      ],
+      "edges": [
+        { "from": "checkout-form", "to": "discount", "label": "posts the code" },
+        { "from": "discount", "to": "total", "label": null }
+      ]
+    }
   },
   "stops": [
     {

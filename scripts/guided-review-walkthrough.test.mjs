@@ -58,7 +58,7 @@ test('walkthrough: every free-text string in the schema is marked untrusted', ()
   walk(schema, '#');
   assert.deepEqual(unmarked, []);
   const paths = untrustedPaths(schema);
-  for (const p of ['/pr/title', '/story/motivation', '/stops/*/why', '/stops/*/findings/*/text', '/wrapUp/verdict/rationale']) {
+  for (const p of ['/pr/title', '/story/motivation', '/flow/diagram/nodes/*/label', '/flow/diagram/edges/*/label', '/stops/*/why', '/stops/*/findings/*/text', '/wrapUp/verdict/rationale']) {
     assert.ok(paths.includes(p), `untrustedPaths is missing ${p}`);
   }
 });
@@ -192,6 +192,10 @@ const broken = {
     (d) => { d.wrapUp.verdict.acceptanceCriteria = null; },
     "/wrapUp/verdict/acceptanceCriteria: a decision keeps pr-review's acceptance-criteria line",
   ],
+  'a repeated diagram node id': [(d) => { d.flow.diagram.nodes[2].id = 'discount'; }, '/flow/diagram/nodes/2/id: repeats an earlier node id'],
+  'a diagram edge to a missing node': [(d) => { d.flow.diagram.edges[1].to = 'payment'; }, '/flow/diagram/edges/1/to: is not a node id'],
+  'a diagram edge from a missing node': [(d) => { d.flow.diagram.edges[0].from = 'browser'; }, '/flow/diagram/edges/0/from: is not a node id'],
+  'a diagram with fewer than three nodes': [(d) => { d.flow.diagram.nodes.pop(); }, '/flow/diagram/nodes: needs at least 3 items'],
   'a link that is not https': [(d) => { d.story.evidence[0].url = 'javascript:alert(1)'; }, '/story/evidence/0/url: does not match the required pattern'],
 };
 

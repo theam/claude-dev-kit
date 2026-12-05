@@ -200,6 +200,20 @@ function modelProblems(doc) {
     if (f.source === 'pr-review' && f.severity === null) errors.push(`${at}/severity: a pr-review finding keeps its severity`);
     if (f.source === 'review-thread' && f.severity !== null) errors.push(`${at}/severity: a review thread has no severity`);
   }
+  // The flow diagram: unique node ids, and every edge joins two of them.
+  if (doc.flow.diagram) {
+    const ids = new Set();
+    doc.flow.diagram.nodes.forEach((node, i) => {
+      if (ids.has(node.id)) errors.push(`/flow/diagram/nodes/${i}/id: repeats an earlier node id`);
+      ids.add(node.id);
+    });
+    doc.flow.diagram.edges.forEach((edge, i) => {
+      for (const end of ['from', 'to']) {
+        if (!ids.has(edge[end])) errors.push(`/flow/diagram/edges/${i}/${end}: is not a node id`);
+      }
+    });
+  }
+
   doc.wrapUp.acceptanceCriteria.forEach((c, i) => visitLocation(c.location, `/wrapUp/acceptanceCriteria/${i}/location`));
   doc.wrapUp.questions.forEach((q, i) => visitLocation(q.location, `/wrapUp/questions/${i}/location`));
 

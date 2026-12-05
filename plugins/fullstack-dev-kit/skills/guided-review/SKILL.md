@@ -58,7 +58,7 @@ Size it to the PR: a three-file change gets a short guide. Never pad a list to h
 - **Motivation** — why, from the PR description, cited. "Not recorded" when it isn't there.
 - **Evidence** — links to the before/after video, screenshots, or diagrams in the PR body or comments, or "none".
 
-**2. Flow** — how it works: the main flow in 3 to 6 lines. Add a small Mermaid or ASCII diagram only when the flow crosses three or more components or boundaries.
+**2. Flow** — how it works: the main flow in 3 to 6 lines. Only when the flow crosses three or more components or boundaries, add a diagram as nodes and edges: in the chat, one line per edge (`A → B: label`); in the walkthrough file, the node and edge list.
 
 **3. Stops** — the reading order, each stop with its findings.
 - **Stops** — the 3 to 5 places that deserve attention, in reading order, each as a `file:line` range with *why*: risk, blast radius, other systems or contracts touched (routes, payloads, schemas, enums), security-sensitive code, migrations, concurrency. A change to agent or repo instructions (`CLAUDE.md`, skills, agents), CI config, or `.gitattributes` is always a stop. Number them S1, S2, … Each stop's id is the slug of its file plus `-L<first line>`: lowercase, each run of characters other than `a-z0-9` becomes `-`, leading and trailing `-` trimmed, and an empty slug is `file` (`src/cart/total.js` at line 5 → `src-cart-total-js-L5`; `.github/workflows/ci.yml` at line 3 → `github-workflows-ci-yml-L3`). Two stops with the same id get `-2`, `-3`, … in reading order.
@@ -98,7 +98,8 @@ The guide is the start, not the end. Keep answering: "show me the flow of X", "w
 **Evidence:** <video/screenshot/diagram links> | none
 
 ### 2. Flow
-<3–6 lines; optional diagram>
+<3–6 lines>
+<only for three or more components: one line per edge — A → B: label>
 
 ### 3. Stops
 #### S1 · [file:line-line] <what to look at> · `<stop id>`

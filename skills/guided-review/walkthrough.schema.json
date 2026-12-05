@@ -93,11 +93,37 @@
         "summary": { "type": "array", "minItems": 1, "maxItems": 6, "items": { "type": "string", "minLength": 1, "x-untrusted": true } },
         "diagram": {
           "type": ["object", "null"],
-          "required": ["kind", "source"],
+          "description": "Only when the flow crosses three or more components; the page draws it (#147).",
+          "required": ["nodes", "edges"],
           "additionalProperties": false,
           "properties": {
-            "kind": { "type": "string", "enum": ["mermaid", "ascii"] },
-            "source": { "type": "string", "x-untrusted": true }
+            "nodes": {
+              "type": "array",
+              "minItems": 3,
+              "items": {
+                "type": "object",
+                "required": ["id", "label"],
+                "additionalProperties": false,
+                "properties": {
+                  "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+                  "label": { "type": "string", "minLength": 1, "x-untrusted": true }
+                }
+              }
+            },
+            "edges": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["from", "to", "label"],
+                "additionalProperties": false,
+                "properties": {
+                  "from": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+                  "to": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+                  "label": { "type": ["string", "null"], "x-untrusted": true }
+                }
+              }
+            }
           }
         }
       }
