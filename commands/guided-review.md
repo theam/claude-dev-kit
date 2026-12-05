@@ -1,5 +1,5 @@
 ---
-description: Prepare yourself to review a pull request — reading order with pr-review's findings pinned to each stop, what to skim, how it works, how to check it, questions for the author, and the agent's verdict last as its opinion. Never approves, posts, or submits a review verdict. Usage - /guided-review <PR number | URL>
+description: Prepare yourself to review a pull request with a guided walkthrough; never approves, posts, or submits a review verdict. Usage - /guided-review <PR number | URL> [--json]
 ---
 
 Guide the human review of the pull request in the arguments: $ARGUMENTS
