@@ -33,7 +33,7 @@ Give the `coding-agent` a user story ID from your tracker and it orchestrates th
    ├─ e2e-generate        → e2e tests (repo's framework) incl. edge cases
    ├─ security-reviewer   → authorization / secrets / input / exposure pass (gate)
    ├─ pr-review → pr-fixer → self-review, then fix the blocking findings
-   ├─ create-pr           → branch + commit + PR with verification evidence
+   ├─ create-pr           → branch + commit + PR with verification evidence and cost
    ├─ issue-update        → comment PR link on the ticket + move it to review
    └─ follow-ups          → offer to track leftover loose ends as linked tickets
 ```
@@ -245,6 +245,7 @@ The kit runs `dev-kit-setup`: it detects your tracker, discovers what it can (si
 | Unattended run (no plan gate — pipelines only) | append `--auto-approve` |
 | Review a PR or your current diff | `/fullstack-dev-kit:pr-review #42` |
 | Fix the findings on an existing PR | `/fullstack-dev-kit:fix-pr #42` |
+| Prepare to review a PR yourself (reading order, flow, how to check it) | `/fullstack-dev-kit:guided-review #42` |
 | Anything else | plain language — e.g. *"use the pr-reviewer agent on PR #42"* |
 
 Notes:
@@ -298,14 +299,16 @@ Full **`/work-story <TICKET>`** flow is ticket-first (it fetches the story and m
 | `figma-fetch` | skill | Frame hierarchy + text content from a Figma URL |
 | `coverage-check` | skill | Runs the repo's coverage command, enforces the project's coverage bar (default 95%) when it has one |
 | `e2e-generate` | skill | Playbook for creating/updating e2e tests |
-| `create-pr` | skill | Branch, commit, and PR — only after all gates pass |
+| `create-pr` | skill | Branch, commit, and PR — only after all gates pass; the PR gets a Cost section (tokens + estimated cost, computed locally) |
 | `pr-review` | skill | Review playbook: findings by dimension, verdict, AC check |
 | `fix-pr` | skill | Playbook: findings → fixes → re-verified gates → push |
+| `guided-review` | skill | Prepares a human reviewer: reading order, what to skim, the flow, how to check it, questions for the author. Never approves or posts |
 | `instructions/` | rules | Always-on, language-agnostic: secure coding, testing standards |
 | `/work-story` | command | Entry point: `/work-story PROJ-1234` |
 | `/plan-definition` | command | Entry point: `/plan-definition <idea \| brief>` (define before backlog) |
 | `/plan-backlog` | command | Entry point: `/plan-backlog <idea \| brief.pdf>` |
 | `/delegate-backlog` | command | Entry point: `/delegate-backlog <issues>` (async fan-out to the configured provider + review) |
+| `/guided-review` | command | Entry point: `/guided-review <PR>` (guide your own review of a PR) |
 | `/launch-story` | command | Creates a story worktree and opens a new VS Code window on it |
 
 ## Relationship to project repos
@@ -319,6 +322,8 @@ Adding a tracker, PR host, or design tool is an **adapter**, not a rewrite — s
 ## Telemetry (anonymous, opt-in, OFF by default)
 
 The kit can share **anonymous token counts** so the maintainers can show aggregate impact. It is **off by default**; you opt in via the setup wizard (`npm create @theagilemonkeys/dev-kit`). Clients ship **no API key** and never call analytics directly — they POST to a [relay](./packages/telemetry-relay/) that re-enforces a [machine-readable contract](./telemetry/contract.v1.json) and strips your IP before forwarding to PostHog. Events are anonymous (a random `install_id`); never prompts, code, file names, ticket contents, emails, or org-instance data — and only sessions where the kit actually ran. Kill switch: `DEVKIT_TELEMETRY=0`. Runs in the CLI, IDE extensions, and the Desktop app's **Code tab** (needs Node on `PATH`). Full details and the exact payload: **[TELEMETRY.md](./TELEMETRY.md)**.
+
+Separate from telemetry: every PR gets a **Cost** section with tokens per model and an estimated API-equivalent cost, computed locally from the session transcript (Claude Code and Codex). Nothing is sent anywhere, so it works with telemetry off. Set `"cost"` in `.claude/dev-kit.json` to `full` (default) · `tokens` (no dollar figure) · `off`.
 
 ## Troubleshooting
 
