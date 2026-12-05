@@ -241,9 +241,13 @@ function modelProblems(doc) {
     if (verdict.decision !== null) errors.push('/wrapUp/verdict/decision: there is no agent verdict without pr-review');
     if (allFindings.some(({ f }) => f.source === 'pr-review')) errors.push('/grounding/prReview: unavailable, yet pr-review findings are listed');
     if (doc.wrapUp.questions.some((q) => q.source === 'pr-review')) errors.push('/wrapUp/questions: unavailable pr-review, yet a question is attributed to it');
-  } else if (!workingTree && prReview.sha === null) {
-    errors.push('/grounding/prReview/sha: name the head SHA pr-review reviewed');
+  } else {
+    if (!workingTree && prReview.sha === null) errors.push('/grounding/prReview/sha: name the head SHA pr-review reviewed');
+    if (prReview.sha !== doc.pr.headSha && prReview.reason === null) {
+      errors.push('/grounding/prReview/reason: pr-review reviewed another SHA than the head; say so');
+    }
   }
+  if (workingTree && prReview.sha !== null) errors.push('/grounding/prReview/sha: a working-tree guide has no pr-review SHA');
   return errors;
 }
 

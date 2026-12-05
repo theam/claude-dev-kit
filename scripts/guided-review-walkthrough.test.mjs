@@ -105,6 +105,21 @@ const unavailable = (d) => {
   d.wrapUp.verdict = { decision: null, rationale: null, acceptanceCriteria: null, unavailableReason: 'no adapter for this host' };
 };
 
+test('walkthrough: a pr-review of another SHA is valid when the reason says so; a flow without a diagram is valid', () => {
+  const doc = fixture();
+  doc.grounding.prReview.sha = 'f'.repeat(40);
+  doc.grounding.prReview.reason = 'the head moved during the review; re-run once, still different';
+  doc.flow.diagram = null;
+  assert.deepEqual(validateWalkthrough(doc), []);
+});
+
+test('walkthrough: a working-tree guide with no SHAs is valid', () => {
+  const doc = fixture();
+  Object.assign(doc.pr, { host: 'working-tree', id: 'working-tree', state: 'working-tree', url: null, headSha: null });
+  doc.grounding.prReview.sha = null;
+  assert.deepEqual(validateWalkthrough(doc), []);
+});
+
 test('walkthrough: an unavailable pr-review with no findings and no verdict is valid', () => {
   const doc = fixture();
   unavailable(doc);
@@ -196,6 +211,14 @@ const broken = {
   'a diagram edge to a missing node': [(d) => { d.flow.diagram.edges[1].to = 'payment'; }, '/flow/diagram/edges/1/to: is not a node id'],
   'a diagram edge from a missing node': [(d) => { d.flow.diagram.edges[0].from = 'browser'; }, '/flow/diagram/edges/0/from: is not a node id'],
   'a diagram with fewer than three nodes': [(d) => { d.flow.diagram.nodes.pop(); }, '/flow/diagram/nodes: needs at least 3 items'],
+  'a pr-review of another SHA without a reason': [
+    (d) => { d.grounding.prReview.sha = 'f'.repeat(40); },
+    '/grounding/prReview/reason: pr-review reviewed another SHA than the head; say so',
+  ],
+  'a working-tree guide with a pr-review SHA': [
+    (d) => { Object.assign(d.pr, { host: 'working-tree', id: 'working-tree', state: 'working-tree', url: null, headSha: null }); },
+    '/grounding/prReview/sha: a working-tree guide has no pr-review SHA',
+  ],
   'a link that is not https': [(d) => { d.story.evidence[0].url = 'javascript:alert(1)'; }, '/story/evidence/0/url: does not match the required pattern'],
 };
 
