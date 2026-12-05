@@ -135,7 +135,7 @@
         "required": ["id", "file", "lines", "title", "why", "findings"],
         "additionalProperties": false,
         "properties": {
-          "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*-L[0-9]+(-[0-9]+)?$", "description": "slug(file)-L<first line>: lowercase, each run of other characters becomes -, leading and trailing - trimmed, an empty slug is file; -2, -3 … on a collision." },
+          "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*-L[0-9]+(-[0-9]+)?$", "description": "Derived from the stop's file and first line: see SKILL.md step 4." },
           "file": { "type": "string", "minLength": 1, "x-untrusted": true },
           "lines": { "$ref": "#/$defs/Lines" },
           "title": { "type": "string", "minLength": 1, "x-untrusted": true },

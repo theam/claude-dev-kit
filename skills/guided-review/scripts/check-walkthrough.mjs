@@ -145,9 +145,8 @@ function check(root, node, value, at, errors) {
   }
 }
 
-// The stop id for a file and first line, before any collision suffix: lowercase,
-// each run of characters other than a-z0-9 becomes -, leading and trailing -
-// trimmed, an empty slug is "file". .github/workflows/ci.yml at 3 → github-workflows-ci-yml-L3.
+// The stop id for a file and first line, before any collision suffix. The rule
+// is stated once, in SKILL.md step 4; this implements it.
 export function stopIdBase(file, start) {
   const slug = file.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'file';
   return `${slug}-L${start}`;

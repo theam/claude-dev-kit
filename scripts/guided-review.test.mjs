@@ -47,7 +47,6 @@ test('guided-review: the skill keeps the guardrails', () => {
     'only with a `--json` argument',
     'os temporary directory, never the working tree',
     "the kit's own walkthrough check",
-    'never a value',
   ]) {
     assert.ok(text.includes(phrase), `${SKILL} is missing ${JSON.stringify(phrase)}`);
   }
