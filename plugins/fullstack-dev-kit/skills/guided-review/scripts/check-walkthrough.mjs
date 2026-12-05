@@ -190,6 +190,8 @@ function modelProblems(doc) {
       if (first !== stop) errors.push(`${at}/location: is not inside this stop, or an earlier stop contains it`);
     });
   });
+  // Not checked yet: an Other finding whose location falls inside a stop. A file can
+  // be both a stop and safe to skim, and skim entries are free text (deferred to #155).
   doc.otherFindings.forEach((f, j) => {
     const at = `/otherFindings/${j}`;
     allFindings.push({ f, at });
