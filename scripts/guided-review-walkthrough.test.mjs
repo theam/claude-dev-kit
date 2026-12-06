@@ -113,6 +113,12 @@ test('walkthrough: a pr-review of another SHA is valid when the reason says so; 
   assert.deepEqual(validateWalkthrough(doc), []);
 });
 
+test('walkthrough: a pr-review run without a SHA reports only the missing SHA', () => {
+  const doc = fixture();
+  doc.grounding.prReview.sha = null;
+  assert.deepEqual(validateWalkthrough(doc), ['/grounding/prReview/sha: name the head SHA pr-review reviewed']);
+});
+
 test('walkthrough: a working-tree guide with no SHAs is valid', () => {
   const doc = fixture();
   Object.assign(doc.pr, { host: 'working-tree', id: 'working-tree', state: 'working-tree', url: null, headSha: null });
@@ -211,6 +217,12 @@ const broken = {
   'a diagram edge to a missing node': [(d) => { d.flow.diagram.edges[1].to = 'payment'; }, '/flow/diagram/edges/1/to: is not a node id'],
   'a diagram edge from a missing node': [(d) => { d.flow.diagram.edges[0].from = 'browser'; }, '/flow/diagram/edges/0/from: is not a node id'],
   'a diagram with fewer than three nodes': [(d) => { d.flow.diagram.nodes.pop(); }, '/flow/diagram/nodes: needs at least 3 items'],
+  'a diagram node on no edge': [
+    (d) => { d.flow.diagram.edges[1] = { from: 'discount', to: 'checkout-form', label: null }; },
+    '/flow/diagram/nodes/2: is on no edge',
+  ],
+  'a diagram with a single edge': [(d) => { d.flow.diagram.edges.pop(); }, '/flow/diagram/edges: needs at least 2 items'],
+  'an empty edge label': [(d) => { d.flow.diagram.edges[0].label = ''; }, '/flow/diagram/edges/0/label: is shorter than 1'],
   'a pr-review of another SHA without a reason': [
     (d) => { d.grounding.prReview.sha = 'f'.repeat(40); },
     '/grounding/prReview/reason: pr-review reviewed another SHA than the head; say so',

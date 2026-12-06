@@ -201,17 +201,23 @@ function modelProblems(doc) {
     if (f.source === 'pr-review' && f.severity === null) errors.push(`${at}/severity: a pr-review finding keeps its severity`);
     if (f.source === 'review-thread' && f.severity !== null) errors.push(`${at}/severity: a review thread has no severity`);
   }
-  // The flow diagram: unique node ids, and every edge joins two of them.
+  // The flow diagram: unique node ids, every edge joins two of them, and every
+  // node is on an edge (the chat shows the diagram one line per edge).
   if (doc.flow.diagram) {
     const ids = new Set();
     doc.flow.diagram.nodes.forEach((node, i) => {
       if (ids.has(node.id)) errors.push(`/flow/diagram/nodes/${i}/id: repeats an earlier node id`);
       ids.add(node.id);
     });
+    const onEdge = new Set();
     doc.flow.diagram.edges.forEach((edge, i) => {
       for (const end of ['from', 'to']) {
         if (!ids.has(edge[end])) errors.push(`/flow/diagram/edges/${i}/${end}: is not a node id`);
+        onEdge.add(edge[end]);
       }
+    });
+    doc.flow.diagram.nodes.forEach((node, i) => {
+      if (!onEdge.has(node.id)) errors.push(`/flow/diagram/nodes/${i}: is on no edge`);
     });
   }
 
@@ -242,7 +248,7 @@ function modelProblems(doc) {
     if (doc.wrapUp.questions.some((q) => q.source === 'pr-review')) errors.push('/wrapUp/questions: unavailable pr-review, yet a question is attributed to it');
   } else {
     if (!workingTree && prReview.sha === null) errors.push('/grounding/prReview/sha: name the head SHA pr-review reviewed');
-    if (prReview.sha !== doc.pr.headSha && prReview.reason === null) {
+    if (prReview.sha !== null && prReview.sha !== doc.pr.headSha && prReview.reason === null) {
       errors.push('/grounding/prReview/reason: pr-review reviewed another SHA than the head; say so');
     }
   }
