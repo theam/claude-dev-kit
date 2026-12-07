@@ -215,7 +215,7 @@ test('knowledge-base: destinations are detected by capability, with a generic MC
     assert.equal(detect.includes(name), false, `detection depends on the product name ${JSON.stringify(name)}`);
   }
   // The persisted generic config holds a server and a location, never a tool mapping.
-  has(SKILL, ['only `server`, `serverId`, and `location` are saved']);
+  has(SKILL, ['only `server`, `serverId`, `location`, and `audience` are saved']);
   has(RULES, ['a connector location']);
 });
 
@@ -301,4 +301,103 @@ test('knowledge-base: setup documents the key, on by default, never asked or wri
   const example = setup.slice(open, setup.indexOf('```', open + 3));
   assert.match(example, /"tracker"/, 'the Persist example moved');
   assert.equal(example.includes('"knowledge"'), false, 'the main setup example writes knowledge by default');
+});
+
+test('knowledge-base: a connector document gets the audience chosen with the person, never the server default', () => {
+  has(SKILL, [
+    'choose the audience with the person',
+    'save it as `audience`',
+    'a scope value exactly as the create tool\'s schema offers it',
+    'never a person\'s or group\'s name, email, or id',
+    'pass it on every create; never rely on the server default',
+    'or a connector config has no `audience`, ask like the first-use question',
+    'in a pre-approved run write nothing and report **not published**',
+    'confirm it on read-back',
+    'narrow it right away with the update tool',
+    'publish nothing more to that server in this run',
+    'its id or link goes in the run report only; the pr lists it by title',
+    'never widen a document',
+    'audience unconfirmed',
+    'before every update** (refine, supersede, the index), check the target\'s audience',
+    'sanitize the update for the wider audience and flag the document',
+    'the location, the audience, and the mapped tools',
+    'with the saved audience',
+    'site, location id, or audience can name the organization',
+    'or a new `audience`), open',
+  ]);
+  // Confluence follows the same rules, through inherited page permissions.
+  const skill = read(SKILL);
+  const confluence = skill.slice(skill.indexOf('### Confluence'), skill.indexOf('### Any MCP server'));
+  assert.match(confluence, /`audience`/, 'the Confluence config has no audience');
+  assert.match(confluence, /"audience": "inherit"` only once the person confirms/, 'Confluence saves inherit without confirmation');
+  assert.match(confluence, /otherwise choose another parent page or destination/, 'Confluence has no path when the audience is refused');
+  assert.match(confluence, /Audience\*\* rules apply/, 'Confluence does not apply the audience rules');
+  // The sanitizing level is set before writing, never from a read-back that comes after publishing.
+  has(RULES, [
+    'decide the level **before writing**, from the `audience` saved with the connector',
+    'an explicit value that no read-back earlier in this run has shown applied',
+    'each run\'s first write is sanitized as public',
+    '`inherit` follows the level of the sharing the person confirmed at first use, public included',
+    're-check it every run, and sanitize as public if it is now wider',
+    'a connector sanitized as public follows the public-repo reference rules',
+  ]);
+  const setup = read('skills/dev-kit-setup/SKILL.md');
+  for (const type of ['confluence', 'mcp']) {
+    const line = setup.split('\n').find((l) => l.includes(`"knowledge": { "type": "${type}"`));
+    assert.ok(line && line.includes('"audience"'), `the setup ${type} example has no audience`);
+  }
+  // One place: setup points at the skill instead of restating the audience rule.
+  assert.equal(setup.toLowerCase().includes('never rely on the server default'), false, 'setup restates the audience rule');
+});
+
+test('knowledge-base: repo visibility comes from the prHost, and only identifying references are trimmed', () => {
+  has(RULES, [
+    'through the configured `prHost`',
+    '`gh repo view --json visibility`',
+    '`glab api projects/',
+    '`is_private` is `false`',
+    '`az devops project show --org',
+    'from the `origin` remote',
+    'never from the tracker config',
+    'never print or expand a token',
+    '`internal` counts as not public',
+    'once in the run report',
+    'keep bare issue numbers',
+    '`owner/repo#123` names a repo — keep it only when that repo is public',
+    'keep a key whose prefix is generic',
+    'drop a key whose prefix names, or could name, a client, a product, or a code name (when in doubt, leave it out)',
+    'drop a private url',
+    'so `stories` stays filled',
+    'only when a reference was actually dropped',
+  ]);
+  // The old rule dropped every reference that did not point somewhere public, emptying `stories`.
+  assert.equal(
+    read(RULES).toLowerCase().includes('keep a reference only when it points somewhere public'),
+    false,
+    'the rules still drop every non-public reference',
+  );
+});
+
+test('knowledge-base: a decision that depends on a held-back conflict is held back too', () => {
+  has(SKILL, [
+    'a decision that depends on a decision held back',
+    'is held back too',
+    'recording it would settle the conflict silently',
+    'list the held part under the conflict it depends on',
+  ]);
+});
+
+test('knowledge-base: the generic adapter fixes the index document and the document names', () => {
+  has(SKILL, [
+    '`decisions-index`',
+    'never create a second one',
+    'when the server forbids `/`',
+    '`<topic>--<slug>`',
+    'splits back unambiguously',
+  ]);
+});
+
+test('knowledge-base: the PR has a state for every decision held back', () => {
+  has(SKILL, ['**all held**', 'every decision is held back until its conflict is resolved', 'not the same as nothing to record']);
+  has('skills/create-pr/SKILL.md', ['all held as conflicts']);
 });
