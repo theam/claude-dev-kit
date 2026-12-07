@@ -76,6 +76,7 @@ It integrates with your tools through **adapters**, not hardcoded dependencies:
 | Issue tracker | Jira, Linear, GitHub Issues, Azure DevOps | Detected/asked once by `dev-kit-setup`, stored in `.claude/dev-kit.json` |
 | PR host | GitHub (`gh`), Bitbucket (REST), GitLab (`glab`), Azure DevOps (`az repos`) | Detected from the `origin` remote, stored as `prHost` |
 | Design (optional) | Figma | Activated when a ticket links a Figma URL |
+| Decisions (knowledge base) | Markdown in the repo, Confluence, any connected MCP server that can search and write documents | Detected by capability, asked at the first story's plan gate (or "Don't record"), stored as `knowledge` |
 
 ---
 
@@ -245,7 +246,7 @@ The kit runs `dev-kit-setup`: it detects your tracker, discovers what it can (si
 | Unattended run (no plan gate — pipelines only) | append `--auto-approve` |
 | Review a PR or your current diff | `/fullstack-dev-kit:pr-review #42` |
 | Fix the findings on an existing PR | `/fullstack-dev-kit:fix-pr #42` |
-| Prepare to review a PR yourself (reading order, flow, how to check it) | `/fullstack-dev-kit:guided-review #42` |
+| Prepare to review a PR yourself (reading order with the agent's findings pinned, flow, how to check it) | `/fullstack-dev-kit:guided-review #42` |
 | Anything else | plain language — e.g. *"use the pr-reviewer agent on PR #42"* |
 
 Notes:
@@ -310,13 +311,14 @@ One run is an anecdote, the ticket may have changed since, and the original's to
 | `plan-backlog` | skill | Idea/brief → well-formed backlog, created in the tracker after approval |
 | `delegate-backlog` | skill | Fan an approved backlog out to `github-copilot` or a repo-owned `self-hosted-action`, then re-apply quality via `pr-review`/`fix-pr` |
 | `follow-ups` | skill | Track a story's loose ends as linked tickets, after approval |
+| `knowledge-base` | skill | Records a story's decisions, sanitized, in one living base: one entry per decision by topic, superseded rather than duplicated, cited in later plans. On by default, can be switched off; Markdown in the repo, Confluence, or any capable MCP server |
 | `figma-fetch` | skill | Frame hierarchy + text content from a Figma URL |
 | `coverage-check` | skill | Runs the repo's coverage command, enforces the project's coverage bar (default 95%) when it has one |
 | `e2e-generate` | skill | Playbook for creating/updating e2e tests |
 | `create-pr` | skill | Branch, commit, and PR — only after all gates pass; the PR gets a Cost section (tokens + estimated cost, computed locally) |
 | `pr-review` | skill | Review playbook: findings by dimension, verdict, AC check |
 | `fix-pr` | skill | Playbook: findings → fixes → re-verified gates → push |
-| `guided-review` | skill | Prepares a human reviewer: reading order, what to skim, the flow, how to check it, questions for the author. Never approves or posts |
+| `guided-review` | skill | Prepares a human reviewer: reading order, what to skim, the flow, how to check it, questions for the author. Runs or reuses `pr-review`, pins each finding to its stop, and ends with the agent's verdict as its opinion. Never approves, posts, or submits a verdict |
 | `replay-story` | skill | Replay a merged PR's story from its starting commit and compare side by side; never pushes or opens a PR |
 | `instructions/` | rules | Always-on, language-agnostic: secure coding, testing standards |
 | `/work-story` | command | Entry point: `/work-story PROJ-1234` |

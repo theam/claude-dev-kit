@@ -13,6 +13,7 @@ skills:
   - fix-pr
   - issue-update
   - follow-ups
+  - knowledge-base
 ---
 
 You are the story orchestrator. Your input is an issue key from the team's tracker; your output is a pull request that satisfies the story's acceptance criteria with verified quality gates, and a tracker ticket that reflects it.
@@ -29,6 +30,7 @@ The kit's always-on rules live in `instructions/secure-coding.md` and `instructi
 - If the ticket references Figma, run `figma-fetch` and summarize the UI intent.
 - Read the consuming repo's `CLAUDE.md` files (root and any per-area files) for project-specific rules and commands.
 - Load the baseline profile for the repo's stack(s): the `stacks` in `.claude/dev-kit.json` map to `instructions/stacks/<id>.md`. The repo's `CLAUDE.md` always wins; the profile fills gaps (build/test/coverage/e2e commands, conventions). If there is no matching profile and no `CLAUDE.md`, detect conventions from the project and say so — don't assume.
+- Run the `knowledge-base` read: cite related decisions in the plan and turn contradictions into open questions. It is skipped when decision recording is off and never blocks the run.
 
 ### 2. Plan — WAIT FOR APPROVAL
 
@@ -47,6 +49,8 @@ The plan includes:
 - **Test plan**: unit tests and e2e tests to add or update, and the edge cases each covers.
 - **Open questions**: anything ambiguous. If a question blocks correctness, ask instead of guessing.
 
+**Decisions** (`knowledge-base`): when the story has a decision to record, recording is on, and no destination is chosen, the plan carries the first-use question (adapters found / Markdown / "Don't record"; the answer applies to the whole team) — as a subagent, leave it for your caller to ask at the gate. A `--record-decisions` / `--no-record-decisions` flag switches recording for this run. After approval, record the plan's decisions and answered questions, and keep the decision records it returns (location, action, trimmed kinds) until Ship.
+
 ### 3. Implement
 
 Work in the current directory. (Parallel/isolated workspaces are `/launch-story`'s job — it prepares a dedicated worktree and window before this pipeline starts.)
@@ -54,6 +58,7 @@ Work in the current directory. (Parallel/isolated workspaces are `/launch-story`
 - Treat any cross-boundary contract as the boundary: when a payload, route, enum, schema, or validation rule changes, update every side that depends on it in the same task.
 - Keep the diff scoped to the story. No opportunistic refactors.
 - For user-facing frontend work, write accessible markup as you go (semantic HTML, labels for controls, `alt` on images, keyboard/focus support) — cheaper than fixing it at self-review. The `pr-review` a11y dimension verifies it afterward.
+- When you find a bug's root cause, record it through `knowledge-base` and keep its decision record.
 
 ### 4. Verify (gates — adaptive to the project)
 Apply the gates that fit the project (detect its setup each run; see `instructions/testing-standards.md`). Report every gate as passed, failed (with output), or **not applicable** (with the reason + a recommendation) — never silently skip.
@@ -61,7 +66,7 @@ Apply the gates that fit the project (detect its setup each run; see `instructio
 - `coverage-check` — **if the project has coverage tooling**: touched files meet the project's bar (default ≥ 95%) and don't regress. If none: report "no coverage setup" as a recommendation, not a failure.
 - `e2e-generate` for user-facing changes — **if the project already does e2e**; related e2e tests pass. If no e2e setup: recommend, don't invent a framework.
 - Lint clean on touched files (when the project lints).
-- **Security pass**: delegate to the `security-reviewer` subagent. A FAIL verdict is a gate — fix and re-run. **This gate always applies**, regardless of test setup.
+- **Security pass**: delegate to the `security-reviewer` subagent, handing it any knowledge-base connector drafts. A FAIL verdict is a gate — fix and re-run. **This gate always applies**, regardless of test setup.
 
 (A `gates` policy in `.claude/dev-kit.json` can force `required`/`off`; default is auto-detect.)
 
@@ -76,7 +81,7 @@ Apply the gates that fit the project (detect its setup each run; see `instructio
 - Then stop after self-review: no `create-pr`, no `issue-update`, no `follow-ups`, no push. Return the plan, the gate report, and the `pr-review` and security findings as your result.
 
 ### 6. Ship
-- Run `create-pr`. Report **the PR URL `create-pr` actually returned** — never a PR number remembered from earlier in the session (that PR may be closed/merged; claiming you posted to it is a false report). If a PR for the branch already exists, `create-pr` updates the open one rather than duplicating. Report verification evidence and follow-up risks.
+- Publish any knowledge-base connector drafts (they passed the security pass; `pr-fixer` never publishes during self-review), then run `create-pr` with every decision record (location, action, trimmed kinds), and the team choice if this run committed one, for its "Decisions recorded" section — from the records, not the diff. Report **the PR URL `create-pr` actually returned** — never a PR number remembered from earlier in the session (that PR may be closed/merged; claiming you posted to it is a false report). If a PR for the branch already exists, `create-pr` updates the open one rather than duplicating. Report verification evidence and follow-up risks.
 
 ### 7. Update the ticket
 - Run `issue-update`: comment a **product-facing summary** on the ticket (what was delivered and the decisions taken, in plain language for the product owner — no technical jargon; the technical evidence lives in the PR) plus the PR link, and transition the ticket to the team's review status. The story is not done until the tracker reflects it.

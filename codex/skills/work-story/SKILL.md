@@ -28,6 +28,9 @@ impose a stack. The always-on rules in `instructions/secure-coding.md` and
 - Read the repo's project instructions and load the baseline stack profile
   (`instructions/stacks/<id>.md` for the `stacks` in `.claude/dev-kit.json`); the repo's own
   instructions always win, the profile fills gaps.
+- Run the **`knowledge-base`** read: cite related decisions in the plan and turn
+  contradictions into open questions. It is skipped when decision recording is off and never
+  blocks the run.
 
 ## 2. Plan — WAIT FOR APPROVAL
 Validate assumptions against the running product when feasible (boot the app / exercise the
@@ -35,6 +38,12 @@ flow) before writing the plan. Then present, **in the chat**, the ticket summary
 plan — Understanding, Affected areas, numbered Implementation steps, Test plan, Open
 questions — and **wait for the user's explicit approval**. Write no code until they approve
 (unless the invocation says the plan is pre-approved, e.g. an automated run).
+- **Decisions** (`knowledge-base`): when the story has a decision to record, recording is on,
+  and no destination is chosen, ask the first-use question (adapters found / Markdown /
+  "Don't record"; the answer applies to the whole team) together with approval — never as a
+  separate pause. A `--record-decisions` / `--no-record-decisions` flag switches
+  recording for this run. After approval, record the plan's decisions and answered questions,
+  and keep the decision records it returns (location, action, trimmed kinds) until Ship.
 
 ## 3. Implement
 - Follow the repo's conventions and architecture. Keep the diff scoped to the story — no
@@ -42,6 +51,8 @@ questions — and **wait for the user's explicit approval**. Write no code until
 - Update every side of any changed contract (payload/route/enum/schema/validation) together.
 - For user-facing frontend work, write accessible markup as you go (semantic HTML, labels,
   `alt`, keyboard/focus) — cheaper than fixing it at review.
+- When you find a bug's root cause, record it through **`knowledge-base`** and keep its
+  decision record.
 
 ## 4. Verify (gates — adaptive to the project)
 Apply the gates that fit the project (detect its setup each run; see
@@ -53,8 +64,10 @@ applicable** (reason + recommendation) — never silently skip. A `gates` policy
   default ≥ 95%, no regression). If none: recommend, don't fail.
 - **`e2e-generate`** for user-facing changes — if the project already does e2e.
 - Lint clean on touched files (when the project lints).
-- **Security pass (always applies):** review the diff against `instructions/secure-coding.md`;
-  any automatic-blocker is a gate — fix and re-check.
+- **Security pass (always applies):** review the diff against `instructions/secure-coding.md`,
+  and knowledge-base entries (in the diff, or connector drafts) against
+  `instructions/knowledge-sanitizing.md`; any automatic-blocker or leak is a gate — fix and
+  re-check.
 
 ## 5. Self-review
 Run **`pr-review`** on the full diff. Fix blocking findings (its counterpart playbook is
@@ -74,10 +87,13 @@ run is never pre-approved, whatever the invocation says.
   the plan, the gate report, and the `pr-review` and security findings back to `replay-story`.
 
 ## 6. Ship
-Run **`create-pr`**. Report **the PR URL `create-pr` actually returned** — never a PR number
-remembered from earlier in the session (it may be closed/merged; claiming you posted to it is a
-false report). `create-pr` updates an existing open PR for the branch rather than duplicating.
-Report the verification evidence and any follow-up risks.
+Publish any knowledge-base connector drafts (they passed the security pass; the self-review
+`fix-pr` pass never publishes), then run **`create-pr`** with every decision record (location,
+action, trimmed kinds), and the team choice if this run committed one, for its "Decisions
+recorded" section — from the records, not the diff. Report **the PR URL `create-pr` actually
+returned** — never a PR number remembered from earlier in the session (it may be closed/merged; claiming you posted
+to it is a false report). `create-pr` updates an existing open PR for the branch rather than
+duplicating. Report the verification evidence and any follow-up risks.
 
 ## 7. Update the ticket
 Run **`issue-update`**: comment a product-facing summary (plain language) plus the PR link,
