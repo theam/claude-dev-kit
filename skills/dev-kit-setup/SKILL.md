@@ -140,6 +140,22 @@ Shape of `tracker` per type: **jira** → `site`, `cloudId`, `projectKey`, `fiel
 
 `delegation.provider` is the shape, not a vendor. `github-copilot` assigns the issue to GitHub Copilot coding agent. `self-hosted-action` dispatches a workflow the repo already has, via `workflow_dispatch`, from a maintainer. Codex and Claude are examples of that second shape, not extra values. Tokens stay in a git-ignored `.env` or in the repo's Actions secrets — never in this file. **Do not write a workflow file** from setup. The playbook is the `delegate-backlog` skill.
 
+**Optional top-level `knowledge` key** (decision recording, honored by `knowledge-base`). Do not ask this in setup and do not write it by default. Recording is **on when the key is absent**, with no destination chosen yet: `knowledge-base` asks where at the first story's plan gate (adapters found / Markdown / "Don't record") and writes the answer itself. Write the key here only when the user asks to turn recording on or off, preserving the rest of the file.
+
+```json
+{ "knowledge": { "type": "markdown", "path": "docs/decisions" } }
+```
+
+```json
+{ "knowledge": { "type": "confluence", "site": "https://<org>.atlassian.net", "cloudId": "<id>", "spaceKey": "<KEY>", "parentPageId": "<id>" } }
+```
+
+```json
+{ "knowledge": { "type": "mcp", "server": "<server name in the session>", "serverId": "<non-secret identity, e.g. its URL>", "location": { "space": "<id>" } } }
+```
+
+`type: "mcp"` is any connected document-store server whose tools can search, read, and write documents; detection is by capability, never by product name. `{ "knowledge": { "enabled": false } }` switches recording off: no read, no write, and the PR says so. No secrets here — auth stays in the MCP grant.
+
 **If the repo has no `CLAUDE.md`:** say so, proceed using the stack profile(s) + detected commands as the baseline, and suggest the user run `/init` (or let the kit propose a minimal `CLAUDE.md`) so future runs are grounded in the repo's own conventions. Never silently assume conventions the repo hasn't stated.
 
 - This file contains **no secrets** (auth lives in each developer's MCP OAuth grant or CLI login) — it is safe and intended to be committed, so one setup serves the whole team.
