@@ -14,6 +14,7 @@ Scope of a pass:
 4. **Data exposure**: DTOs over entities; no internals (stack traces, tokens, PII) in error responses or logs; export endpoints scrutinized like mutations.
 5. **External surfaces**: webhook signature verification, outbound timeouts, explicit failure modes.
 6. **Dependency risk**: new packages flagged with why they are needed and whether a maintained, mainstream alternative exists.
+7. **Knowledge-base entries**: decision entries in the diff, plus any connector drafts handed to you, checked against `instructions/knowledge-sanitizing.md`. A leak of anything under its **Remove** section is blocking.
 
 Process:
 
