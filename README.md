@@ -76,6 +76,7 @@ It integrates with your tools through **adapters**, not hardcoded dependencies:
 | Issue tracker | Jira, Linear, GitHub Issues, Azure DevOps | Detected/asked once by `dev-kit-setup`, stored in `.claude/dev-kit.json` |
 | PR host | GitHub (`gh`), Bitbucket (REST), GitLab (`glab`), Azure DevOps (`az repos`) | Detected from the `origin` remote, stored as `prHost` |
 | Design (optional) | Figma | Activated when a ticket links a Figma URL |
+| Decisions (knowledge base) | Markdown in the repo, Confluence, any connected MCP server that can search and write documents | Detected by capability, asked at the first story's plan gate (or "Don't record"), stored as `knowledge` |
 
 ---
 
@@ -296,6 +297,7 @@ Full **`/work-story <TICKET>`** flow is ticket-first (it fetches the story and m
 | `plan-backlog` | skill | Idea/brief → well-formed backlog, created in the tracker after approval |
 | `delegate-backlog` | skill | Fan an approved backlog out to `github-copilot` or a repo-owned `self-hosted-action`, then re-apply quality via `pr-review`/`fix-pr` |
 | `follow-ups` | skill | Track a story's loose ends as linked tickets, after approval |
+| `knowledge-base` | skill | Records a story's decisions, sanitized, in one living base: one entry per decision by topic, superseded rather than duplicated, cited in later plans. On by default, can be switched off; Markdown in the repo, Confluence, or any capable MCP server |
 | `figma-fetch` | skill | Frame hierarchy + text content from a Figma URL |
 | `coverage-check` | skill | Runs the repo's coverage command, enforces the project's coverage bar (default 95%) when it has one |
 | `e2e-generate` | skill | Playbook for creating/updating e2e tests |
