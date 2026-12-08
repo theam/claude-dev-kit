@@ -111,7 +111,12 @@ export function claudeUsage(files, { variantOf } = {}) {
       };
       if (totalTokens(t) === 0) continue;
       const key = msg?.id || o?.requestId || `anon:${anon++}`;
-      seen.set(key, { model, t, speed: u.speed }); // the lines of one message repeat the same usage
+      // The lines of one message repeat its usage. Should they ever differ (a partial
+      // count written mid-stream), keep the largest value of each field.
+      const prev = seen.get(key);
+      if (!prev) { seen.set(key, { model, t, speed: u.speed }); continue; }
+      for (const k of FIELDS) prev.t[k] = Math.max(prev.t[k], t[k]);
+      prev.speed ||= u.speed;
     }
   });
   for (const { model, t, speed } of seen.values()) {
@@ -191,31 +196,46 @@ export function claudeSubagentFiles(mainPath) {
   return walkFiles(dir, (n) => n.endsWith('.jsonl')).sort();
 }
 
-const newest = (paths) =>
-  paths
-    .map((p) => { try { return [p, statSync(p).mtimeMs]; } catch { return [p, -1]; } })
-    .sort((a, b) => b[1] - a[1])[0]?.[0];
-
 /**
- * The current Claude Code session: by id (`CLAUDE_CODE_SESSION_ID`), else the most
- * recently written transcript of the working directory.
+ * The current Claude Code session, by id (`CLAUDE_CODE_SESSION_ID`). Without an id, or
+ * with one that has no transcript, there is no session: several sessions can share a
+ * working directory, and a guessed transcript would report another session's cost.
  * @returns {{ main: string, subagents: string[] } | null}
  */
-export function findClaudeSession({ sessionId, cwd, projectsDir = claudeProjectsDir() }) {
-  let main;
-  if (sessionId && /^[A-Za-z0-9-]+$/.test(sessionId)) {
-    let dirs = []; try { dirs = readdirSync(projectsDir); } catch { /* none */ }
-    for (const d of dirs) {
-      const p = join(projectsDir, d, `${sessionId}.jsonl`);
-      if (existsSync(p)) { main = p; break; }
+export function findClaudeSession({ sessionId, projectsDir = claudeProjectsDir() }) {
+  if (!sessionId || !/^[A-Za-z0-9-]+$/.test(sessionId)) return null;
+  let dirs = []; try { dirs = readdirSync(projectsDir); } catch { /* none */ }
+  for (const d of dirs) {
+    const main = join(projectsDir, d, `${sessionId}.jsonl`);
+    if (existsSync(main)) return { main, subagents: claudeSubagentFiles(main) };
+  }
+  return null;
+}
+
+/**
+ * Whether a file contains `needle`, reading it in chunks and stopping at the first match.
+ * Consecutive chunks overlap by `needle.length - 1` bytes, so a match across a chunk
+ * boundary is still found.
+ */
+export function fileIncludes(path, needle, chunkSize = 64 * 1024) {
+  const pat = Buffer.from(needle, 'utf8');
+  if (!pat.length) return true;
+  let fd; try { fd = openSync(path, 'r'); } catch { return false; }
+  try {
+    const keep = pat.length - 1;
+    const buf = Buffer.alloc(keep + Math.max(chunkSize, 1));
+    let carried = 0;
+    let pos = 0;
+    for (;;) {
+      const n = readSync(fd, buf, carried, buf.length - carried, pos);
+      if (n <= 0) return false;
+      pos += n;
+      const filled = carried + n;
+      if (buf.subarray(0, filled).indexOf(pat) !== -1) return true;
+      carried = Math.min(keep, filled);
+      buf.copy(buf, 0, filled - carried, filled);
     }
-  }
-  if (!main && cwd) {
-    const dir = join(projectsDir, claudeProjectSlug(cwd));
-    let names = []; try { names = readdirSync(dir).filter((n) => n.endsWith('.jsonl')); } catch { /* none */ }
-    main = newest(names.map((n) => join(dir, n)));
-  }
-  return main ? { main, subagents: claudeSubagentFiles(main) } : null;
+  } catch { return false; } finally { closeSync(fd); }
 }
 
 /** Other Claude Code sessions, in the given working directories, that touched `branch`. */
@@ -230,7 +250,7 @@ export function otherClaudeSessions({ dirs, branch, exclude, projectsDir = claud
       if (!name.endsWith('.jsonl')) continue;
       const p = join(projectsDir, d, name);
       if (resolve(p) === skip) continue;
-      try { if (readFileSync(p, 'utf8').includes(needle)) n++; } catch { /* unreadable */ }
+      if (fileIncludes(p, needle)) n++;
     }
   }
   return n;
@@ -274,13 +294,13 @@ function codexRollouts(sessionsDir) {
 }
 
 /**
- * The current Codex session and its subagent threads. By thread id when the host
- * exposes one, else the most recently written root rollout started in `cwd` — and only
- * then in another worktree of the repo (`roots`), so a story running in a sibling
- * worktree is not mistaken for this one.
+ * The current Codex session and its subagent threads, by thread id (`CODEX_THREAD_ID`)
+ * or an explicit main rollout. Without either there is no session: several sessions can
+ * share a working directory, and a guessed rollout would report another session's cost.
  * @returns {{ main: string, subagents: string[], rootId: string, branch?: string } | null}
  */
-export function findCodexSession({ threadId, cwd, roots = [], sessionsDir = codexSessionsDir(), mainPath }) {
+export function findCodexSession({ threadId, sessionsDir = codexSessionsDir(), mainPath }) {
+  if (!mainPath && !threadId) return null;
   const all = codexRollouts(sessionsDir);
   const metas = new Map();
   const meta = (p) => { if (!metas.has(p)) metas.set(p, codexMeta(p)); return metas.get(p); };
@@ -289,22 +309,12 @@ export function findCodexSession({ threadId, cwd, roots = [], sessionsDir = code
   if (main) {
     const m = meta(main);
     rootId = m?.session_id || m?.id;
-  } else if (threadId) {
+  } else {
     for (const { path } of all) {
       const m = meta(path);
       if (m && (m.id === threadId || m.session_id === threadId)) { rootId = m.session_id || m.id; break; }
     }
     if (rootId) main = all.find(({ path }) => { const m = meta(path); return m && m.id === rootId; })?.path;
-  }
-  // A worktree nested inside this one (e.g. under .claude/worktrees/) is another story.
-  const nested = cwd ? roots.filter((r) => resolve(r) !== resolve(cwd) && within(r, [cwd])) : [];
-  const scopes = [cwd ? (d) => within(d, [cwd]) && !within(d, nested) : null, (d) => within(d, roots)];
-  for (const inScope of scopes) {
-    if (main || !inScope) continue;
-    for (const { path } of all) {
-      const m = meta(path);
-      if (m && !m.parent_thread_id && inScope(m.cwd)) { main = path; rootId = m.session_id || m.id; break; }
-    }
   }
   if (!main || !rootId) return null;
   const subagents = all
@@ -341,4 +351,21 @@ export function sessionUsage(session, agent, opts = {}) {
     return u;
   }
   return claudeUsage([readLines(session.main), ...session.subagents.map(readLines)], opts);
+}
+
+const sleepSync = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+
+/**
+ * `read()` again while it returns no usage, a few times, then give up. Codex runs a shell
+ * command while the response that asked for it is still streaming, and writes that
+ * response's token counts only when it completes — so a script run as a session's first
+ * command can find none yet.
+ */
+export function usageWithRetry(read, { attempts = 5, delayMs = 400, sleep = sleepSync } = {}) {
+  let usage = read();
+  for (let i = 1; i < attempts && !Object.keys(usage.models).length; i++) {
+    sleep(delayMs);
+    usage = read();
+  }
+  return usage;
 }

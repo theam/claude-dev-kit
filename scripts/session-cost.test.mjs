@@ -9,13 +9,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync, spawn } from 'node:child_process';
 import { createServer } from 'node:http';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync, utimesSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import {
   claudeUsage, codexUsage, usageTotals, sessionUsage, findClaudeSession, findCodexSession,
-  otherClaudeSessions, otherCodexSessions, claudeProjectSlug,
+  otherClaudeSessions, otherCodexSessions, claudeProjectSlug, fileIncludes, usageWithRetry, emptyUsage,
 } from './lib/session-usage.mjs';
 import {
   loadPriceTable, priceFor, variantOfFor, estimate, partiality, formatCostSection, formatCount, displayModel, OTHER_MODELS,
@@ -54,6 +54,15 @@ test('Claude: a message repeated across content-block lines is counted once', ()
   ];
   const t = usageTotals(claudeUsage(lines));
   assert.deepEqual(t, { input: 15, output: 120, cacheRead: 3000, cacheWrite: 50, cacheWrite1h: 0 });
+});
+
+test('Claude: when the lines of one message disagree, the largest value of each field is kept', () => {
+  const lines = [
+    claudeLine({ id: 'm', usage: u(5, 10, 100, 0) }),
+    claudeLine({ id: 'm', usage: u(5, 3, 0, 40) }), // a later line with a smaller output count
+  ];
+  assert.deepEqual(usageTotals(claudeUsage(lines)), { input: 5, output: 10, cacheRead: 100, cacheWrite: 40, cacheWrite1h: 0 });
+  assert.equal(claudeUsage(lines).models['claude-opus-5-5'].messages, 1);
 });
 
 test('Claude: per-model split; 1-hour writes split out; synthetic, zero and malformed lines skipped', () => {
@@ -144,9 +153,8 @@ test('Codex: a session is found with its subagent threads, and unrelated rollout
     w('rollout-c-other.jsonl', [codexMeta({ id: 'other', session_id: 'other', cwd: join(home, 'elsewhere') }), codexTurn('gpt-6.2-sol'), codexCount({ input_tokens: 9999, cached_input_tokens: 0, output_tokens: 9 })]);
     w('rollout-d-same-branch.jsonl', [codexMeta({ id: 'prior', session_id: 'prior', cwd: repo, git: { branch: 'feat/x' } })]);
     const sessionsDir = join(home, 'sessions');
-    const s = findCodexSession({ threadId: 'child', roots: [repo], sessionsDir });
+    const s = findCodexSession({ threadId: 'child', sessionsDir });
     assert.ok(s, 'session not found');
-    assert.equal(findCodexSession({ cwd: repo, roots: [repo], sessionsDir })?.rootId !== undefined, true, 'no session found by cwd');
     assert.equal(s.rootId, 'root');
     assert.equal(s.subagents.length, 1);
     assert.equal(usageTotals(sessionUsage(s, 'codex')).input, 150);
@@ -156,26 +164,36 @@ test('Codex: a session is found with its subagent threads, and unrelated rollout
 
 /* ----------------------------------------------------------- Claude discovery ---- */
 
-test('Codex: without a thread id, a session in this worktree wins over a newer one in a sibling worktree', () => {
+test('Codex: without a thread id, nothing is guessed', () => {
   const home = tmp();
   try {
-    const here = join(home, 'repo');
-    const sibling = join(home, 'repo-other-story');
+    const repo = join(home, 'repo');
     const day = join(home, 'sessions', '2026', '11', '01');
     mkdirSync(day, { recursive: true });
-    writeFileSync(join(day, 'rollout-1-here.jsonl'), `${codexMeta({ id: 'here', session_id: 'here', cwd: here })}\n`);
-    const later = join(day, 'rollout-2-sibling.jsonl');
-    writeFileSync(later, `${codexMeta({ id: 'sib', session_id: 'sib', cwd: sibling })}\n`);
-    const future = new Date(Date.now() + 60_000);
-    utimesSync(later, future, future); // the sibling's rollout is the most recent one
-    const s = findCodexSession({ cwd: here, roots: [here, sibling], sessionsDir: join(home, 'sessions') });
-    assert.equal(s?.rootId, 'here');
-    // A worktree nested inside this checkout is another story too.
-    const nested = join(here, '.claude', 'worktrees', 'other');
-    writeFileSync(later, `${codexMeta({ id: 'sib', session_id: 'sib', cwd: nested })}\n`);
-    utimesSync(later, future, future);
-    assert.equal(findCodexSession({ cwd: here, roots: [here, nested], sessionsDir: join(home, 'sessions') })?.rootId, 'here');
+    writeFileSync(join(day, 'rollout-1-here.jsonl'), `${codexMeta({ id: 'here', session_id: 'here', cwd: repo })}\n`);
+    const sessionsDir = join(home, 'sessions');
+    assert.equal(findCodexSession({ sessionsDir }), null);
+    assert.equal(findCodexSession({ threadId: 'unknown', sessionsDir }), null);
+    assert.equal(findCodexSession({ threadId: 'here', sessionsDir })?.rootId, 'here');
   } finally { rmSync(home, { recursive: true, force: true }); }
+});
+
+test('Codex: an empty read is retried a few times, then given up', () => {
+  const found = { ...emptyUsage(), models: { 'gpt-6.2-sol': { input: 1 } } };
+  let reads = 0; let sleeps = 0;
+  const late = usageWithRetry(() => (++reads < 3 ? emptyUsage() : found), { sleep: () => { sleeps++; } });
+  assert.equal(late, found);
+  assert.deepEqual([reads, sleeps], [3, 2]);
+
+  reads = 0; sleeps = 0;
+  const never = usageWithRetry(() => { reads++; return emptyUsage(); }, { attempts: 5, sleep: () => { sleeps++; } });
+  assert.deepEqual(never.models, {});
+  assert.deepEqual([reads, sleeps], [5, 4]);
+  assert.match(formatCostSection({ usage: never, table: TABLE }), /Not available: the session transcript has no token usage/);
+
+  reads = 0; sleeps = 0;
+  usageWithRetry(() => { reads++; return found; }, { sleep: () => { sleeps++; } });
+  assert.deepEqual([reads, sleeps], [1, 0]);
 });
 
 test('Claude: the session is found by id with its subagents; other sessions on the branch are counted', () => {
@@ -197,6 +215,33 @@ test('Claude: the session is found by id with its subagents; other sessions on t
     // sess0 only: this session's own subagent transcripts are not "other sessions"
     assert.equal(otherClaudeSessions({ dirs: [cwd], branch: 'feat/x', exclude: s.main, projectsDir }), 1);
   } finally { rmSync(home, { recursive: true, force: true }); }
+});
+
+test('Claude: without a session id, or with an unknown one, nothing is guessed', () => {
+  const home = tmp();
+  try {
+    const cwd = join(home, 'work', 'repo');
+    const proj = join(home, 'projects', claudeProjectSlug(cwd));
+    mkdirSync(proj, { recursive: true });
+    writeFileSync(join(proj, 'a.jsonl'), claudeLine({ id: 'a', usage: u(1, 1) }));
+    writeFileSync(join(proj, 'b.jsonl'), claudeLine({ id: 'b', usage: u(2, 2) }));
+    const projectsDir = join(home, 'projects');
+    assert.equal(findClaudeSession({ projectsDir }), null);
+    assert.equal(findClaudeSession({ sessionId: 'missing', projectsDir }), null);
+    assert.equal(findClaudeSession({ sessionId: 'b', projectsDir })?.main, join(proj, 'b.jsonl'));
+  } finally { rmSync(home, { recursive: true, force: true }); }
+});
+
+test('fileIncludes finds a match across a chunk boundary and stops reading', () => {
+  const dir = tmp();
+  try {
+    const p = join(dir, 't.jsonl');
+    const needle = '"gitBranch":"feat/x"';
+    writeFileSync(p, `${'x'.repeat(10)}${needle}${'y'.repeat(50)}`);
+    for (const size of [1, 3, 7, 16, 64 * 1024]) assert.equal(fileIncludes(p, needle, size), true, `chunk ${size}`);
+    assert.equal(fileIncludes(p, '"gitBranch":"main"', 4), false);
+    assert.equal(fileIncludes(join(dir, 'missing'), needle), false);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
 /* -------------------------------------------------------- price table + estimate ---- */
@@ -343,6 +388,41 @@ test('CLI: prints the section for a transcript, honours cost: off, never fails',
     assert.equal(typo.status, 0);
     assert.equal(typo.stdout, '');
     assert.match(typo.stderr, /unknown cost mode/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('CLI: without a session id, the section says so and no transcript is guessed', () => {
+  const dir = tmp();
+  try {
+    const cwd = join(dir, 'repo');
+    mkdirSync(cwd);
+    const proj = join(dir, 'config', 'projects', claudeProjectSlug(cwd));
+    mkdirSync(proj, { recursive: true });
+    writeFileSync(join(proj, 'someone-else.jsonl'), `${claudeLine({ id: 'a', usage: u(100, 10) })}\n`);
+    const claude = cli(['--agent', 'claude-code', '--cwd', cwd, '--mode', 'tokens'], { HOME: dir, CLAUDE_CONFIG_DIR: join(dir, 'config') });
+    assert.equal(claude.status, 0, claude.stderr);
+    assert.match(claude.stdout, /Not available: the host did not report a session id/);
+    assert.doesNotMatch(claude.stdout, /100 input/);
+    const codex = cli(['--agent', 'codex', '--cwd', cwd, '--mode', 'tokens'], { HOME: dir, CODEX_HOME: join(dir, 'codex') });
+    assert.equal(codex.status, 0, codex.stderr);
+    assert.match(codex.stdout, /Not available: the host did not report a session id/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('CLI: a git that hangs is cut short, and the section is still printed', { skip: process.platform === 'win32' }, () => {
+  const dir = tmp();
+  try {
+    const bin = join(dir, 'bin');
+    mkdirSync(bin);
+    writeFileSync(join(bin, 'git'), '#!/bin/sh\nexec sleep 30\n', { mode: 0o755 });
+    const t = join(dir, 'sess.jsonl');
+    writeFileSync(t, `${claudeLine({ id: 'a', usage: u(100, 10) })}\n`);
+    const started = Date.now();
+    const r = cli(['--agent', 'claude-code', '--cwd', dir, '--mode', 'tokens', '--transcript', t], { HOME: dir, PATH: `${bin}:${process.env.PATH}` });
+    const took = Date.now() - started;
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /claude-opus-5-5: 100 input · 10 output/);
+    assert.ok(took < 8_000, `took ${took} ms: git calls after the first timeout were not skipped`);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
