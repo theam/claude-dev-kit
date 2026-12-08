@@ -94,7 +94,7 @@ URL, no `.well-known/openai-apps-challenge` domain verification, no tool-annotat
 - Note: the icon PNGs are solid-background (RGB, not transparent) — fine for a listing; regenerate from the symbol SVG if a portal requires transparency. Screenshots now have the **browser chrome cropped**; the demo name (`atamanvega` / "Ataman Vega Vega") remains — design can redact it and add consistent margins if desired (drop-in replacements, same filenames).
 
 **Identity / access**
-- ✅ **OpenAI org identity — VERIFIED.** Org **The Agile Monkeys** (`org-QOGr7edHaPBb00G4Q6ufRfYL`) shows **Verifications: Verified** (business). The org name matches the listing's `developerName` ("The Agile Monkeys"). This was the slow gate — done.
+- ✅ **OpenAI org identity — VERIFIED.** Org **The Agile Monkeys** shows **Verifications: Verified** (business). The org name matches the listing's `developerName` ("The Agile Monkeys"). This was the slow gate — done.
 - ⛔ **OpenAI "Apps Management" role — the only remaining gate.** Submitting needs a role with **"Apps Management" = Write**. The submitter currently lacks `organization.write`, so an **org owner** must grant it at `platform.openai.com/settings/organization/people/roles` (or use the banner's **"Manage permissions →"**). Owners have it automatically.
 - **Support contact** (portal Info tab asks for one): `ataman@theagilemonkeys.com`.
 - Cursor / VS Code: publisher accounts for their marketplaces. **Owner: you.**
