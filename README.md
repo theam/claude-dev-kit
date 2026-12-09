@@ -337,7 +337,7 @@ Separate from telemetry: every PR gets a **Cost** section with tokens per model 
 | `Unknown command: /work-story` | Session started before the install/update — restart it (VS Code: *Developer: Reload Window*); remember the namespace `/fullstack-dev-kit:work-story` |
 | OAuth callback lands on a dead `localhost:<port>` | The link expired (session restarted mid-flow) — run `/mcp` again and complete the fresh link immediately |
 | Update pulled but behavior unchanged | `claude plugin install fullstack-dev-kit@claude-dev-kit` to force the new version, then restart the session |
-| `Stop hook failed` (or `SessionStart` / `SessionEnd`): `node: command not found` | A kit version from before the Node guard, on a machine without Node on `PATH`. Update the plugin (`claude plugin install fullstack-dev-kit@claude-dev-kit`, then restart the session), or install Node.js LTS. On Windows the hooks need Git Bash: install Git for Windows. Without it Claude Code falls back to PowerShell, which can't parse the guard |
+| `Stop hook failed` (or `SessionStart` / `SessionEnd`): `node: command not found` / `node: not found` | A kit version from before the Node guard, on a machine without Node on `PATH`. Update the plugin (`claude plugin install fullstack-dev-kit@claude-dev-kit`, then restart the session), or install Node.js LTS. On Windows the hooks need Git Bash: install Git for Windows. Without it Claude Code falls back to PowerShell, which can't run the guard |
 
 ## License
 

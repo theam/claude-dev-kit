@@ -6,7 +6,7 @@
  * telemetry script never gets to exit quietly, and every turn ends with "hook failed".
  * Each command therefore starts with a POSIX guard that exits 0 when Node is missing.
  *
- * Structural half: every command hook that runs node carries the guard, in shell form.
+ * Structural half: every command hook carries the guard, in shell form.
  * Behavioral half: each command, with ${CLAUDE_PLUGIN_ROOT} substituted the way Claude
  * Code does it, is run through the real shells — /bin/sh and /bin/bash here, Git Bash
  * on Windows (the CI `hooks-windows` job) — once with node hidden from PATH and once
@@ -46,14 +46,13 @@ test('hooks.json declares at least one command hook', () => {
 
 for (const { event, hook } of hooks) {
   if (hook.type !== 'command') continue;
-  test(`${event} hook runs node only behind the guard`, () => {
+  test(`${event} hook starts with the node guard`, () => {
     // Exec form (`args`) spawns the binary directly, so there is no shell to guard it.
     assert.equal(hook.args, undefined, `${event}: exec form cannot guard a missing node; use shell form`);
     // The guard is POSIX shell syntax; PowerShell would not parse it.
     assert.ok(hook.shell === undefined || hook.shell === 'bash', `${event}: the guard needs a POSIX shell, got shell=${hook.shell}`);
-    if (/\bnode\b/.test(hook.command)) {
-      assert.ok(hook.command.startsWith(GUARD), `${event}: command must start with "${GUARD}" — got: ${hook.command}`);
-    }
+    // Every kit hook runs a Node script (directly or by shebang), so every one carries the guard.
+    assert.ok(hook.command.startsWith(GUARD), `${event}: command must start with "${GUARD}" — got: ${hook.command}`);
   });
 }
 
@@ -94,7 +93,7 @@ function runHook(shellPath, command, { root, pathDir }) {
   return spawnSync(shellPath, ['-c', script], { env, input: '{"hook_event_name":"Stop"}', encoding: 'utf8', timeout: 20_000 });
 }
 
-const nodeHooks = hooks.filter(({ hook }) => hook.type === 'command' && /\bnode\b/.test(hook.command));
+const guardedHooks = hooks.filter(({ hook }) => hook.type === 'command');
 
 for (const shell of shells()) {
   const skip = existsSync(shell.path) ? false : `${shell.name} not found at ${shell.path}`;
@@ -104,7 +103,7 @@ for (const shell of shells()) {
     test(`${shell.name} is installed`, () => assert.fail(`${shell.name} not found at ${shell.path}`));
   }
 
-  for (const { event, hook: { command } } of nodeHooks) {
+  for (const { event, hook: { command } } of guardedHooks) {
     test(`${shell.name}: ${event} hook with node missing exits 0 and prints nothing`, { skip }, () => {
       const root = stubPluginRoot();
       try {
