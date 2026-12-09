@@ -10,6 +10,9 @@ PR merges and the tag is published. Pull requests add entries under
 
 ## [Unreleased]
 
+### Fixed
+- **Commands are shown with their namespace (#174).** Claude Code registers a plugin command only as `/fullstack-dev-kit:<command>`, so typing the command name alone does not run it. Every `Usage -` line in the `/` menu, the README examples and tables, and the hand-off text of `plan-definition`, `plan-backlog`, and `backlog-planner` now show `/fullstack-dev-kit:<command>`, and the README says why. A skill still answers to its bare name while no other command uses it; for `plan-definition`, `plan-backlog`, `delegate-backlog`, and `guided-review`, which are both a command and a skill, the bare name runs the skill and skips the command, and the README now says so. A test fails if a usage line or the README, CONTRIBUTING, or a command file shows a command without the prefix.
+
 ## [0.20.0] - 2026-12-08
 
 ### Added

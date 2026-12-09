@@ -1,10 +1,10 @@
 ---
-description: Delegate an approved backlog to the configured async provider (github-copilot or self-hosted-action), then review the resulting PRs with the kit. Trades the in-session gates for throughput; nothing auto-merges. Usage - /delegate-backlog <issue numbers | parent/epic issue>
+description: Delegate an approved backlog to the configured async provider (github-copilot or self-hosted-action), then review the resulting PRs with the kit. Trades the in-session gates for throughput; nothing auto-merges. Usage - /fullstack-dev-kit:delegate-backlog <issue numbers | parent/epic issue>
 ---
 
 Delegate the approved backlog referenced in the arguments: $ARGUMENTS
 
-Follow the `delegate-backlog` skill. It holds the playbook. This is the async, throughput-first alternative to `/work-story`.
+Follow the `delegate-backlog` skill. It holds the playbook. This is the async, throughput-first alternative to `/fullstack-dev-kit:work-story`.
 
 Rules:
 

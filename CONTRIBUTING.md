@@ -19,7 +19,7 @@ Check the troubleshooting table in the [README](README.md#troubleshooting) first
 |---|---|
 | `agents/` | Subagent definitions (orchestrator, reviewers, fixers) |
 | `skills/` | Skill playbooks — one folder per skill, each with a `SKILL.md` |
-| `commands/` | Slash commands (`/work-story`, `/launch-story`) |
+| `commands/` | Slash commands (`/fullstack-dev-kit:work-story`, `/fullstack-dev-kit:launch-story`) |
 | `instructions/` | Always-on, language-agnostic rules (secure coding, testing standards) |
 | `instructions/stacks/` | Per-stack baseline profiles (commands, coverage format, e2e, conventions) |
 | `hooks/` + `scripts/` | Opt-in telemetry hook and its script (see [TELEMETRY.md](TELEMETRY.md)) |
