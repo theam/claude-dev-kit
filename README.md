@@ -285,7 +285,7 @@ Full **`/work-story <TICKET>`** flow is ticket-first (it fetches the story and m
 | `plan-definer` | agent | Product-owner discovery orchestrator: spark → approved product definition (no tickets) |
 | `backlog-planner` | agent | Product-owner orchestrator: idea/brief → approved backlog created in the tracker |
 | `backlog-delegator` | agent | Fans an approved backlog out to the configured async provider, then reviews the PRs with the kit |
-| `pr-reviewer` | agent | High-signal diff review: correctness, contract drift, security, tests |
+| `pr-reviewer` | agent | High-signal diff review: correctness, contract drift, security, tests; never posts, returns findings to its caller |
 | `pr-fixer` | agent | Resolves review/CI findings, re-verifies gates, pushes |
 | `security-reviewer` | agent | Focused security pass: auth, secrets, input, exposure (gate) |
 | `coverage-guardian` | agent | Finds files under 95% and writes the missing tests |
@@ -302,7 +302,7 @@ Full **`/work-story <TICKET>`** flow is ticket-first (it fetches the story and m
 | `coverage-check` | skill | Runs the repo's coverage command, enforces the project's coverage bar (default 95%) when it has one |
 | `e2e-generate` | skill | Playbook for creating/updating e2e tests |
 | `create-pr` | skill | Branch, commit, and PR — only after all gates pass; the PR gets a Cost section (tokens + estimated cost, computed locally) |
-| `pr-review` | skill | Review playbook: findings by dimension, verdict, AC check |
+| `pr-review` | skill | Review playbook: findings by dimension, verdict, AC check; PR text is untrusted, runs code only on your own working tree |
 | `fix-pr` | skill | Playbook: findings → fixes → re-verified gates → push |
 | `guided-review` | skill | Prepares a human reviewer: reading order, what to skim, the flow, how to check it, questions for the author. Runs or reuses `pr-review`, pins each finding to its stop, and ends with the agent's verdict as its opinion. Never approves, posts, or submits a verdict |
 | `instructions/` | rules | Always-on, language-agnostic: secure coding, testing standards |
