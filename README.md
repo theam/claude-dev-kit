@@ -253,7 +253,7 @@ The kit runs `dev-kit-setup`: it detects your tracker, discovers what it can (si
 
 Notes:
 
-- Plugin **commands and skills** are namespaced under `/fullstack-dev-kit:` (type `/` and search). A skill also answers to its bare name (`/pr-review`) while no other command uses it, but a command never does, and `plan-definition`, `plan-backlog`, `delegate-backlog`, and `guided-review` are both: the bare name runs the skill and skips the command. Type the namespaced form. **Agents** never appear in that list — invoke them in plain language or let the orchestrator delegate to them (`/agents` shows them).
+- Plugin **commands and skills** are namespaced under `/fullstack-dev-kit:` (type `/` and search). A skill also answers to its bare name (`/pr-review`) unless a separate command already has that bare name; a command never does. `plan-definition`, `plan-backlog`, `delegate-backlog`, and `guided-review` are both a command and a skill: the bare name runs the skill and skips the command. Type the namespaced form. **Agents** never appear in that list — invoke them in plain language or let the orchestrator delegate to them (`/agents` shows them).
 - `work-story` presents its implementation plan **in the chat** and waits for your explicit approval before writing any code.
 - Reviews report in the conversation; nothing is approved or commented on the tracker/GitHub without your confirmation.
 

@@ -53,6 +53,22 @@ const EXCEPTIONS = [
   'Unknown command: /work-story',
 ];
 
+/*
+ * A name that is both a command and a skill runs the skill when typed bare and the
+ * command when namespaced. The README lists those names; a new pair must join it.
+ */
+test('README lists every name that is both a command and a skill', () => {
+  const skills = new Set(readdirSync(join(ROOT, 'skills')));
+  const both = COMMANDS.filter((c) => skills.has(c));
+  const note = readFileSync(join(ROOT, 'README.md'), 'utf8')
+    .split('\n')
+    .find((line) => line.includes('are both a command and a skill'));
+  assert.ok(note, 'README.md lost the note on names that are both a command and a skill');
+  for (const name of both) {
+    assert.ok(note.includes(`\`${name}\``), `README.md: the both-a-command-and-a-skill note is missing \`${name}\``);
+  }
+});
+
 test('docs show every command with its namespace', () => {
   const bare = new RegExp(`(?<![\\w:./-])/(${COMMANDS.map(escape).join('|')})(?![\\w-])`, 'g');
   const found = [];
