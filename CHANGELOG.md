@@ -10,6 +10,9 @@ PR merges and the tag is published. Pull requests add entries under
 
 ## [Unreleased]
 
+### Fixed
+- **`create-pr` opens the PR when the Cost section can't be computed (#177).** If `node` isn't on `PATH`, or `scripts/session-cost.mjs` exits non-zero, the PR leaves the Cost section out and says so in one line (for example "Cost: not available — Node.js isn't installed"). The agent no longer retries or estimates the figures, and the line never carries the error output. With `cost: off` nothing is added. With Node, nothing changes.
+
 ## [0.20.0] - 2026-12-08
 
 ### Added

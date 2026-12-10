@@ -101,6 +101,8 @@ node "<kit root>/scripts/session-cost.mjs" --agent codex  # Codex
 
 It reads this session's transcript and its subagents' on this machine and sends nothing anywhere. It prints the models, their tokens, and an estimated API-equivalent cost from the kit's dated price table, and marks the result **Partial** when other sessions also worked the branch. `cost` in `.claude/dev-kit.json` sets what it prints: `full` (default), `tokens`, or `off` (prints nothing — leave the section out). In a public repo the PR body is public; `tokens` or `off` limit what it shows. Don't edit the numbers, and never add a price for a model the script left as tokens only.
 
+**If the command can't run** — `node` isn't on `PATH`, or it exits non-zero — leave the Cost section out and put one line where it would go, saying it was skipped and why, with one of these lines: `Cost: not available — Node.js isn't installed.` or `Cost: not available — the cost script failed.` Never paste the error output (it can carry local paths) — no paths, usernames, or environment values — and never estimate or hand-compute the numbers; don't retry or install Node to get them. With `cost` set to `off` (or any value other than `full` or `tokens`, which the script reads as `off`), add no line. As with `off`, a missing Cost section never blocks the PR. When updating an open PR, keep the Cost section it already has; replace a `Cost: not available` line once the script runs.
+
 When updating an open PR that already has a Cost section: from the same session, replace it with the new output; from a later session, keep it and add the new output under it as `#### Later session` (without its `### Cost` heading) — a later session's figure must not replace an earlier one.
 
 ## After creation
