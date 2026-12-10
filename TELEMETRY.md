@@ -39,6 +39,8 @@ This mirrors the relay pattern used by [theam/limina](https://github.com/theam/l
 
 One event per session. Normally it's sent at `SessionEnd`. To also cover sessions that never close cleanly (a crash, or a session left open indefinitely), the client keeps a tiny **outbox**: a `Stop` hook records a lightweight per-session marker (session id + transcript path + timestamp — no token parsing, no network), and the next `SessionStart` flushes markers of *prior* sessions that went stale (unrefreshed for 10 min). A still-open parallel session keeps refreshing its marker, so it's never sent early. State lives in `~/.claude/dev-kit-telemetry/pending.json`, is created **only if you opted in**, and self-cleans once an event is sent.
 
+The hooks need Node on `PATH`. Without it, each hook exits quietly before the script runs, so nothing is recorded or sent and the session sees no error.
+
 ## Exactly what is sent
 
 One POST (to the relay), only for sessions where the kit ran, matching the contract:

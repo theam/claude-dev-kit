@@ -23,7 +23,7 @@ https://github.com/user-attachments/assets/21afb5ab-b52b-4418-bf01-d247e8d73208
 Give the `coding-agent` a user story ID from your tracker and it orchestrates the whole flow:
 
 ```
-/work-story PROJ-1234
+/fullstack-dev-kit:work-story PROJ-1234
    │
    ├─ issue-fetch         → ticket summary + acceptance criteria + comments
    ├─ figma-fetch         → design context (if the ticket links Figma)
@@ -38,13 +38,15 @@ Give the `coding-agent` a user story ID from your tracker and it orchestrates th
    └─ follow-ups          → offer to track leftover loose ends as linked tickets
 ```
 
+Claude Code registers a plugin's commands only under its namespace, so type `/fullstack-dev-kit:work-story`, not the command name alone.
+
 ## From idea to backlog (product owners)
 
-Before there's a ticket, **`plan-backlog`** turns an idea or brief — chat text, a PDF, a Word doc, an artifact — into a well-formed backlog (epics, INVEST user stories with acceptance criteria, sub-tasks, dependencies) and **creates it in your tracker after you approve it**. It's discovery-first (mirrors your team's existing hierarchy and conventions rather than imposing one) and speaks Jira / Linear / GitHub Issues / Azure DevOps via the same adapters. The stories it creates feed straight into `/work-story` — closing the loop **idea → backlog → ticket → PR**.
+Before there's a ticket, **`plan-backlog`** turns an idea or brief — chat text, a PDF, a Word doc, an artifact — into a well-formed backlog (epics, INVEST user stories with acceptance criteria, sub-tasks, dependencies) and **creates it in your tracker after you approve it**. It's discovery-first (mirrors your team's existing hierarchy and conventions rather than imposing one) and speaks Jira / Linear / GitHub Issues / Azure DevOps via the same adapters. The stories it creates feed straight into `/fullstack-dev-kit:work-story` — closing the loop **idea → backlog → ticket → PR**.
 
-It's **guided by default** — it elaborates progressively (framing → epics → stories), offering alternatives and asking for your decision at each level, so the definition stays yours; add `--quick` for a one-shot draft. On Claude, a non-trivial backlog is shown as a **navigable artifact** for review (approval still happens in the chat). In **Claude Code**, run `/plan-backlog <idea | path/to/brief.pdf | URL> [--quick]`. On **Codex / Cursor / Copilot**, invoke the `plan-backlog` skill directly.
+It's **guided by default** — it elaborates progressively (framing → epics → stories), offering alternatives and asking for your decision at each level, so the definition stays yours; add `--quick` for a one-shot draft. On Claude, a non-trivial backlog is shown as a **navigable artifact** for review (approval still happens in the chat). In **Claude Code**, run `/fullstack-dev-kit:plan-backlog <idea | path/to/brief.pdf | URL> [--quick]`. On **Codex / Cursor / Copilot**, invoke the `plan-backlog` skill directly.
 
-**Even earlier — defining the problem.** When the idea is still a rough spark, **`plan-definition`** runs the discovery phase *before* the backlog: a guided, Socratic pass that frames the problem (users, outcome, why-now, constraints, success metrics, non-goals), explores 2–4 directions with trade-offs, and produces an approved **product definition** — a definition doc, not tickets. That definition then feeds `plan-backlog`, whose framing is lighter because the problem is already defined. Run `/plan-definition <idea | brief>` (or invoke the `plan-definition` skill). It facilitates your thinking; it never decides the product for you.
+**Even earlier — defining the problem.** When the idea is still a rough spark, **`plan-definition`** runs the discovery phase *before* the backlog: a guided, Socratic pass that frames the problem (users, outcome, why-now, constraints, success metrics, non-goals), explores 2–4 directions with trade-offs, and produces an approved **product definition** — a definition doc, not tickets. That definition then feeds `plan-backlog`, whose framing is lighter because the problem is already defined. Run `/fullstack-dev-kit:plan-definition <idea | brief>` (or invoke the `plan-definition` skill). It facilitates your thinking; it never decides the product for you.
 
 ## Quality gates
 
@@ -88,6 +90,8 @@ It integrates with your tools through **adapters**, not hardcoded dependencies:
 The kit is a Claude Code **plugin** (and an [Agent Plugins 1.0.0](https://agent-plugins.org) plugin for other clients). Install it once per developer; it then loads in every session across every surface — the [CLI](https://code.claude.com), the desktop app, the VS Code / JetBrains extensions, and the web app (claude.ai/code).
 
 **Prerequisites:** [Claude Code](https://code.claude.com) (`claude --version`) and the [GitHub CLI](https://cli.github.com) authenticated (`gh auth status`).
+
+[Node.js](https://nodejs.org) 18 or later (the current LTS is recommended; `node --version`) runs the setup wizard (`npm create`), the PR's Cost section (`create-pr` runs `scripts/session-cost.mjs`), and opt-in telemetry. Without Node on `PATH`, the kit's session hooks exit quietly. On Windows, Claude Code runs those hooks through Git Bash, so install [Git for Windows](https://gitforwindows.org).
 
 ### Recommended: the setup wizard
 
@@ -252,7 +256,7 @@ The kit runs `dev-kit-setup`: it detects your tracker, discovers what it can (si
 
 Notes:
 
-- Plugin **commands and skills** are namespaced under `/fullstack-dev-kit:` (type `/` and search). **Agents** never appear in that list — invoke them in plain language or let the orchestrator delegate to them (`/agents` shows them).
+- Plugin **commands and skills** are namespaced under `/fullstack-dev-kit:` (type `/` and search). A skill also answers to its bare name (`/pr-review`) unless a separate command already has that bare name; a command never does. `plan-definition`, `plan-backlog`, `delegate-backlog`, and `guided-review` are both a command and a skill: the bare name runs the skill and skips the command. Type the namespaced form. **Agents** never appear in that list — invoke them in plain language or let the orchestrator delegate to them (`/agents` shows them).
 - `work-story` presents its implementation plan **in the chat** and waits for your explicit approval before writing any code.
 - Reviews report in the conversation; nothing is approved or commented on the tracker/GitHub without your confirmation.
 
@@ -260,19 +264,19 @@ Notes:
 
 You don't need a tracker (or a ticket) to use the kit — the ticket integration is a convenience for auto-reading acceptance criteria and updating status, not a requirement. The fastest ways to try it in ~30 seconds, no tracker/MCP setup:
 
-- **Review your current work:** `/fullstack-dev-kit:pr-review` on your working diff (or `pr-review #42` on a PR).
+- **Review your current work:** `/fullstack-dev-kit:pr-review` on your working diff (or `/fullstack-dev-kit:pr-review #42` on a PR).
 - **Drive the orchestrator from a description:** in plain language, e.g. *"use the coding-agent to add a `--dry-run` flag to the export command"* — it plans (you approve), implements, runs the applicable gates, and opens the PR, skipping the fetch/update-ticket steps.
 - **Use a single skill:** `coverage-check`, `e2e-generate`, or the `security-reviewer` agent on the change you have in progress.
 
-Full **`/work-story <TICKET>`** flow is ticket-first (it fetches the story and moves it to review); everything else works ticketless. Teams with no tracker can set `tracker: none` in `dev-kit-setup`.
+Full **`/fullstack-dev-kit:work-story <TICKET>`** flow is ticket-first (it fetches the story and moves it to review); everything else works ticketless. Teams with no tracker can set `tracker: none` in `dev-kit-setup`.
 
 ## Parallel stories — one worktree per story
 
-`/work-story` works **in the current directory**. To work several stories at once, use `/launch-story PROJ-1234` per story: it creates a dedicated git worktree, opens a **new VS Code window on it**, and hands you the `work-story` command to paste there.
+`/fullstack-dev-kit:work-story` works **in the current directory**. To work several stories at once, use `/fullstack-dev-kit:launch-story PROJ-1234` per story: it creates a dedicated git worktree, opens a **new VS Code window on it**, and hands you `/fullstack-dev-kit:work-story <TICKET-KEY>` to paste there.
 
 > Caveat: stories whose e2e gates boot dev servers on fixed ports can collide if run at the exact same time — stagger them, or parameterize ports in the consuming repo.
 
-**Fully async (experimental): `/delegate-backlog`.** For maximum throughput on GitHub, `/delegate-backlog` fans an **approved** backlog out to the provider in `delegation.provider` — one branch/PR per issue — then re-applies the kit's quality with `pr-review`/`fix-pr` on each PR that comes back. `github-copilot` assigns the issue to GitHub Copilot coding agent. `self-hosted-action` dispatches a workflow the repo already owns (`workflow_dispatch`, from a maintainer). Codex and Claude are examples of that second shape. The kit does not ship the workflow. It's the async alternative to running `work-story` per story, and it's honest about the trade-off: the kit's **in-session gates don't run** on the delegated path (they're re-applied on review), and it **never auto-merges**. If the provider isn't set, the kit detects what is available and asks. It does not pick one, and it does not fall through to the other.
+**Fully async (experimental): `/fullstack-dev-kit:delegate-backlog`.** For maximum throughput on GitHub, `/fullstack-dev-kit:delegate-backlog` fans an **approved** backlog out to the provider in `delegation.provider` — one branch/PR per issue — then re-applies the kit's quality with `pr-review`/`fix-pr` on each PR that comes back. `github-copilot` assigns the issue to GitHub Copilot coding agent. `self-hosted-action` dispatches a workflow the repo already owns (`workflow_dispatch`, from a maintainer). Codex and Claude are examples of that second shape. The kit does not ship the workflow. It's the async alternative to running `work-story` per story, and it's honest about the trade-off: the kit's **in-session gates don't run** on the delegated path (they're re-applied on review), and it **never auto-merges**. If the provider isn't set, the kit detects what is available and asks. It does not pick one, and it does not fall through to the other.
 
 ---
 
@@ -307,12 +311,12 @@ Full **`/work-story <TICKET>`** flow is ticket-first (it fetches the story and m
 | `fix-pr` | skill | Playbook: findings → fixes → re-verified gates → push |
 | `guided-review` | skill | Prepares a human reviewer: reading order, what to skim, the flow, how to check it, questions for the author. Runs or reuses `pr-review`, pins each finding to its stop, and ends with the agent's verdict as its opinion. Never approves, posts, or submits a verdict |
 | `instructions/` | rules | Always-on, language-agnostic: secure coding, testing standards |
-| `/work-story` | command | Entry point: `/work-story PROJ-1234` |
-| `/plan-definition` | command | Entry point: `/plan-definition <idea \| brief>` (define before backlog) |
-| `/plan-backlog` | command | Entry point: `/plan-backlog <idea \| brief.pdf>` |
-| `/delegate-backlog` | command | Entry point: `/delegate-backlog <issues>` (async fan-out to the configured provider + review) |
-| `/guided-review` | command | Entry point: `/guided-review <PR>` (guide your own review of a PR) |
-| `/launch-story` | command | Creates a story worktree and opens a new VS Code window on it |
+| `/fullstack-dev-kit:work-story` | command | Entry point: `/fullstack-dev-kit:work-story PROJ-1234` |
+| `/fullstack-dev-kit:plan-definition` | command | Entry point: `/fullstack-dev-kit:plan-definition <idea \| brief>` (define before backlog) |
+| `/fullstack-dev-kit:plan-backlog` | command | Entry point: `/fullstack-dev-kit:plan-backlog <idea \| brief.pdf>` |
+| `/fullstack-dev-kit:delegate-backlog` | command | Entry point: `/fullstack-dev-kit:delegate-backlog <issues>` (async fan-out to the configured provider + review) |
+| `/fullstack-dev-kit:guided-review` | command | Entry point: `/fullstack-dev-kit:guided-review <PR>` (guide your own review of a PR) |
+| `/fullstack-dev-kit:launch-story` | command | Creates a story worktree and opens a new VS Code window on it |
 
 ## Relationship to project repos
 
@@ -324,7 +328,7 @@ Adding a tracker, PR host, or design tool is an **adapter**, not a rewrite — s
 
 ## Telemetry (anonymous, opt-in, OFF by default)
 
-The kit can share **anonymous token counts** so the maintainers can show aggregate impact. It is **off by default**; you opt in via the setup wizard (`npm create @theagilemonkeys/dev-kit`). Clients ship **no API key** and never call analytics directly — they POST to a [relay](./packages/telemetry-relay/) that re-enforces a [machine-readable contract](./telemetry/contract.v1.json) and strips your IP before forwarding to PostHog. Events are anonymous (a random `install_id`); never prompts, code, file names, ticket contents, emails, or org-instance data — and only sessions where the kit actually ran. Kill switch: `DEVKIT_TELEMETRY=0`. Runs in the CLI, IDE extensions, and the Desktop app's **Code tab** (needs Node on `PATH`). Full details and the exact payload: **[TELEMETRY.md](./TELEMETRY.md)**.
+The kit can share **anonymous token counts** so the maintainers can show aggregate impact. It is **off by default**; you opt in via the setup wizard (`npm create @theagilemonkeys/dev-kit`). Clients ship **no API key** and never call analytics directly — they POST to a [relay](./packages/telemetry-relay/) that re-enforces a [machine-readable contract](./telemetry/contract.v1.json) and strips your IP before forwarding to PostHog. Events are anonymous (a random `install_id`); never prompts, code, file names, ticket contents, emails, or org-instance data — and only sessions where the kit actually ran. Kill switch: `DEVKIT_TELEMETRY=0`. Runs in the CLI, IDE extensions, and the Desktop app's **Code tab** (needs Node on `PATH`; without it the hooks exit quietly and nothing is sent). Full details and the exact payload: **[TELEMETRY.md](./TELEMETRY.md)**.
 
 Separate from telemetry: every PR gets a **Cost** section with tokens per model and an estimated API-equivalent cost, computed locally from the session transcript (Claude Code and Codex). Nothing is sent anywhere, so it works with telemetry off. Set `"cost"` in `.claude/dev-kit.json` to `full` (default) · `tokens` (no dollar figure) · `off`.
 
@@ -333,9 +337,10 @@ Separate from telemetry: every PR gets a **Cost** section with tokens per model 
 | Symptom | Cause / fix |
 |---|---|
 | `/plugin isn't available in this environment` | You're in the VS Code chat panel — run plugin commands from a terminal with `claude plugin …` |
-| `Unknown command: /work-story` | Session started before the install/update — restart it (VS Code: *Developer: Reload Window*); remember the namespace `/fullstack-dev-kit:work-story` |
+| `Unknown command: /work-story` | Plugin commands need the namespace — type `/fullstack-dev-kit:work-story`. If the namespaced form fails too, the session started before the install/update — restart it (VS Code: *Developer: Reload Window*) |
 | OAuth callback lands on a dead `localhost:<port>` | The link expired (session restarted mid-flow) — run `/mcp` again and complete the fresh link immediately |
 | Update pulled but behavior unchanged | `claude plugin install fullstack-dev-kit@claude-dev-kit` to force the new version, then restart the session |
+| `Stop hook failed` (or `SessionStart` / `SessionEnd`): `node: command not found` / `node: not found` | A kit version from before the Node guard, on a machine without Node on `PATH`. Update the plugin (`claude plugin install fullstack-dev-kit@claude-dev-kit`, then restart the session), or install Node.js LTS. On Windows the hooks need Git Bash: install Git for Windows. Without it Claude Code falls back to PowerShell, which can't run the guard |
 
 ## License
 
