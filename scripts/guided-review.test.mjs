@@ -5,7 +5,8 @@
  * pins findings to the reading order with an "Other findings" list; and it ends with
  * the agent's verdict, labelled as the agent's opinion. The pr-review run is review-only
  * and its limits travel verbatim in the subagent's prompt. PR text stays untrusted. The
- * command keeps only argument handling and the don't-delegate rule, and points at the
+ * command keeps only argument handling and the don't-delegate rule for the guide (the
+ * skill's pr-review pass may still use the pr-reviewer subagent), and points at the
  * skill (the "commands don't restate the skill" convention from the plan-* trios).
  * Phrase presence, not byte-identical prose.
  */
@@ -78,7 +79,7 @@ test("guided-review: the agent's verdict is the last section of the guide", () =
   assert.match(sections.at(-1), /^### Agent's verdict — the agent's opinion/);
 });
 
-test('guided-review: the skill names itself; the command passes arguments, follows it, and stays in this conversation', () => {
+test('guided-review: the skill names itself; the command passes arguments, follows it, keeps the guide in the main conversation, and lets the pr-review pass use the pr-reviewer subagent', () => {
   const frontmatter = read(SKILL).match(/^---\n([\s\S]*?)\n---/);
   assert.ok(frontmatter, `${SKILL} has no frontmatter block`);
   assert.match(frontmatter[1], /^name: guided-review$/m);
@@ -86,4 +87,16 @@ test('guided-review: the skill names itself; the command passes arguments, follo
   assert.ok(command.includes('`guided-review` skill'), `${COMMAND} does not name the guided-review skill`);
   assert.ok(command.includes('$ARGUMENTS'), `${COMMAND} does not pass $ARGUMENTS`);
   assert.ok(command.toLowerCase().includes("don't hand it to a subagent"), `${COMMAND} lost the don't-delegate rule`);
+  assert.ok(
+    command.toLowerCase().includes('main conversation'),
+    `${COMMAND} does not say the guide runs in the main conversation`,
+  );
+  assert.ok(
+    command.includes('`pr-reviewer` subagent'),
+    `${COMMAND} does not let the skill's pr-review pass use the pr-reviewer subagent`,
+  );
+  assert.ok(
+    !command.toLowerCase().includes("don't check out"),
+    `${COMMAND} restates the skill's review-only limits`,
+  );
 });
