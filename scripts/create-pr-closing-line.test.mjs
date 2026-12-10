@@ -1,9 +1,10 @@
 /*
  * create-pr's closing line (#186): with GitHub Issues as tracker and GitHub as PR host,
- * a story PR ends with exactly `Closes #<number>` so the issue closes on merge — or
- * `Refs #<number>` with a reason on partial delivery. Other trackers keep
- * `Issue: <link>`. pr-review treats a missing line as blocking. Phrase presence, not
- * byte-identical prose.
+ * the last line before the AI footer is exactly `Closes #<number>`, so the issue closes
+ * on merge, or `Refs #<number>` with a reason on partial delivery. Other trackers keep
+ * `Issue: <link>`. The read-back fixes the body once at most and is skipped for a PR
+ * whose base isn't the default branch. pr-review blocks only when the issue would stay
+ * open (any keyword counts). Phrase presence, not byte-identical prose.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -45,19 +46,32 @@ test('create-pr: the closing line rule covers GitHub, cross-repo, partial delive
     'Issue: <link to the tracker item>',
     'add the line if it is missing',
     '--json closingIssuesReferences',
+    'fix the body once',
+    're-read once',
+    'never loop',
+    '**Base is not the default branch**',
+    "the issue won't close on merge",
+    'retargeted to the default branch',
+    'defaultBranchRef',
     'closing line, and AI footer',
   ]) assert.ok(CREATE_PR.includes(phrase), `create-pr lost: ${phrase}`);
 });
 
-test('pr-review: a missing closing line on a GitHub-tracked story PR is blocking', () => {
+test('pr-review: blocks when the issue would stay open, not over wording', () => {
   for (const phrase of [
     '**Closing line**',
     '`tracker.type` is `github` and `prHost` is `github`',
-    '`Closes #<number>`',
-    'last line before the AI footer',
+    "in the PR's `closingIssuesReferences`",
+    'any GitHub keyword — `Closes`, `Fixes`, `Resolves`',
     '`Refs #<number>`',
-    'one-sentence reason in the Summary',
-    'closingIssuesReferences',
-    '**blocking** finding',
+    'Having neither is a **blocking** finding',
+    'at most a nit',
+    'never ask `fix-pr` to rewrite a PR body over wording',
+    "base isn't the default branch",
+    "note it, don't block",
+    'in case the PR is retargeted',
+    '`Refs <owner>/<repo>#<number>`',
+    'one-sentence reason in the body',
   ]) assert.ok(PR_REVIEW.includes(phrase), `pr-review lost: ${phrase}`);
+  assert.ok(!PR_REVIEW.includes('missing or different line is a **blocking**'), 'pr-review blocks on wording again');
 });
