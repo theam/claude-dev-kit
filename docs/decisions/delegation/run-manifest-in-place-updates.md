@@ -15,7 +15,7 @@ Once the user confirms the first manifest comment, it changes many times as runs
 
 ## Decision
 
-Later updates edit the same comment, by the comment id the first post returned, and need no new confirmation, as long as they only fill or change the table's cells with values the API returned: branch, run or assignment link, PR link, PR state and review verdict. Anything else is confirmed again, showing the new content: a new comment, another issue, a new column, a row for an issue the user didn't approve, or any free text. PR and issue text never go in the manifest. The review cell holds the verdict, not the findings. The user is told this when the first comment is confirmed.
+Later updates edit the same comment, by the comment id the first post returned, and need no new confirmation, as long as they only fill or change the table's cells: values the API returned (branch, run or assignment link, PR link, PR state) and the review's verdict word. The provider chooses the branch name, so it is written as a code span with `|` escaped, and links are built only from URLs or numbers the API returned; a value that doesn't fit is confirmed again. Anything else is confirmed again, showing the new content: a new comment, another issue, a new column, a row for an issue the user didn't approve, or any free text. PR and issue text never go in the manifest. The review cell holds the verdict, not the findings. The user is told this when the first comment is confirmed.
 
 ## Reason and alternatives
 

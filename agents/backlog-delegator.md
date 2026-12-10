@@ -25,7 +25,7 @@ Delegate only an approved backlog. No approved backlog → stop (that's `plan-ba
 Enrich, verify, trigger, and read-back the way the skill describes. The kit ships no workflow. Never scaffold one. Confirm by read-back: never report an issue delegated on an exit code, and never report a PR number the API did not return.
 
 ### 3. Review and report
-Maintain the run manifest from the skill. Confirm the run manifest before its first post. As a subagent you can't get that yes: your caller posts the first comment, and you update only that same comment's cells, by the id it gives you. If the user chose the `docs/` file, update that file instead. Return anything else (a new comment, new content) to your caller. As each draft PR appears, run `pr-review` then `fix-pr` (the PR has to be open). **Never auto-merge.** On partial failure, report exactly what was delegated, what opened, and what didn't.
+Maintain the run manifest from the skill. Confirm the run manifest before its first post. As a subagent you can't get that yes: your caller posts the first comment, and you update only that same comment's cells, by the id it gives you. If the user chose the `docs/` file, update that file instead. No comment id and no file from your caller: post no manifest, keep it in your report. Return anything else (a new comment, new content) to your caller. As each draft PR appears, run `pr-review` then `fix-pr` (the PR has to be open). **Never auto-merge.** On partial failure, report exactly what was delegated, what opened, and what didn't.
 
 ## Guardrails
 - Never fabricate a trigger or a workflow. Do not fall through to the other provider.

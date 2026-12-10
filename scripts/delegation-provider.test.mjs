@@ -95,6 +95,7 @@ test('delegate-backlog: the run manifest is confirmed before its first post', ()
   const gate = skill.slice(skill.indexOf('## 1. approval gate'), skill.indexOf('## 2. '));
   assert.ok(gate.startsWith('## 1. approval gate'), 'skill has no approval gate section');
   assert.match(gate, /run manifest's first comment/);
+  assert.match(gate, /separate answers/);
   const manifest = skill.slice(skill.indexOf('## 4. '), skill.indexOf('## 5. '));
   assert.ok(manifest.startsWith('## 4. '), 'skill has no run manifest section');
   for (const phrase of [
@@ -103,9 +104,15 @@ test('delegate-backlog: the run manifest is confirmed before its first post', ()
     'comment id',
     "don't pick an issue",
     'never put pr or issue text in the manifest',
+    'code span with `|` escaped',
+    'build links only from urls or numbers the api returned',
   ]) {
     assert.ok(manifest.includes(phrase), `skill §4 is missing ${JSON.stringify(phrase)}`);
   }
   const agent = readFileSync(join(ROOT, 'agents/backlog-delegator.md'), 'utf8').toLowerCase();
   assert.match(agent, /your caller posts the first comment/);
+  assert.match(agent, /no comment id and no file from your caller: post no manifest/);
+  const command = readFileSync(join(ROOT, 'commands/delegate-backlog.md'), 'utf8').toLowerCase();
+  assert.match(command, /post the confirmed manifest here/);
+  assert.match(command, /with the comment id the post returned/);
 });

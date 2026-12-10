@@ -19,4 +19,4 @@ Rules:
 
 ## Run it in this conversation
 
-The approval gate stays here. Show which issues go to which provider, the trade-off, and the run manifest's first comment, and delegate nothing until the user says yes. Post the confirmed manifest here. After that yes, you may hand the enrichment and the later writes, including cell updates to that same comment, to the `backlog-delegator` subagent.
+The approval gate stays here. Show which issues go to which provider, the trade-off, and the run manifest's first comment, and delegate nothing until the user says yes. Post the confirmed manifest here. After that yes, you may hand the enrichment and the later writes, including cell updates to that same comment, to the `backlog-delegator` subagent, with the comment id the post returned (or the `docs/` file path).
