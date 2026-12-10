@@ -15,6 +15,16 @@ The kit enforces the project's **own** testing standard — it never imposes tes
 
 The **plan-approval gate** and the **security pass** are *not* adaptive — they always apply.
 
+## Bounded test runs
+
+A test run that hangs is a failing gate, never a run "still in progress". Every test run — unit, coverage, e2e, and any re-run while fixing — follows these rules:
+
+- **Non-interactive.** No watch mode and no prompts: use the runner's single-run flag (e.g. `--no-watch`, `--watch=false`, `--run`) and set `CI=true` where the runner reads it.
+- **Bounded.** Give every run a time limit: `gates.tests.timeout` in `.claude/dev-kit.json` when set to a positive number (minutes); otherwise a test-run limit the repo declares (its `CLAUDE.md`, or its CI test step's timeout — not the whole job's); otherwise about three times the suite's usual duration, never under 5 minutes, and **10 minutes** when that is unknown. A value that isn't a positive number is ignored, never passed into a command. Enforce it so the process actually stops — the host's command timeout, a `timeout` wrapper, or the runner's own global-timeout option.
+- **Never in the background without a limit.** A background run carries the same limit and gets checked; a run with no output for the whole limit is hung.
+- **On a timeout:** stop the run and its child processes (the ones you started, by task or process id — never by name with `pkill`/`killall`) and report the gate as failed: `TIMED OUT after <N> min`. Then find the cause: re-run the new or changed tests first, then the tests that cover the touched files, one at a time, each with a short per-test limit (the runner's per-test timeout where it has one); fix the cause and add a test that would have caught it. Skipping or deleting the hanging test is a forbidden shortcut (below).
+- **Can't resolve it?** Stop waiting and escalate with the evidence: the command, the limit, and the suspect test go in the final report — and in the PR's "How it was verified", as a failed gate, if the user decides to open it anyway.
+
 ## Test quality
 
 - Tests assert behavior, not implementation: a rename or refactor that preserves behavior should not break them.

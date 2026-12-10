@@ -105,12 +105,14 @@ Shape of `tracker` per type: **jira** → `site`, `cloudId`, `projectKey`, `fiel
 ```json
 "gates": {
   "coverage": { "mode": "auto", "min": 95 },
-  "e2e":      { "mode": "auto" }
+  "e2e":      { "mode": "auto" },
+  "tests":    { "timeout": 20 }
 }
 ```
 
 - `mode`: **`auto`** (default — detect each run whether the project has the setup and enforce only then) · `required` (hard-fail even if absent) · `off` (skip). **Never detect-and-store `mode`** — a project's test setup changes over time, so it's resolved at runtime (see `instructions/testing-standards.md`).
 - `coverage.min`: the coverage bar for touched files (**default 95**). This is a *stable team preference*, not a moving property — so **ask it once here** and persist it: **only if you detected a test/coverage setup**, ask "Minimum coverage to hold touched files to? [95]" and store the answer under `gates.coverage.min`. If the repo has no tests, don't ask (nothing to gate). Do **not** ask `mode` — leave it auto. Teams can hand-edit `mode` to `required`/`off` later.
+- `tests.timeout`: minutes (a positive number) one test run may take before the kit stops it and fails the gate (*Bounded test runs* in `instructions/testing-standards.md`). Optional — when absent, the kit derives a limit as that section says. **Don't ask it in setup and don't write it by default**; set it only when the team asks (e.g. *"allow 20 minutes for test runs"*), preserving the rest of the file.
 
 **Optional top-level `a11y` key** (accessibility review for frontend diffs — honored by `pr-review`):
 
