@@ -15,7 +15,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, existsSync, rmSync, realpathSync } from 'node:fs';
+import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, existsSync, rmSync, realpathSync, openSync, closeSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
@@ -90,7 +90,16 @@ function runHook(shellPath, command, { root, pathDir }) {
     HOOK_TEST_OUT: join(root, 'called.json'),
     DEVKIT_TELEMETRY: '0',
   });
-  return spawnSync(shellPath, ['-c', script], { env, input: '{"hook_event_name":"Stop"}', encoding: 'utf8', timeout: 20_000 });
+  // Feed the hook payload from a file, not a pipe: a guarded hook exits without reading
+  // stdin when node is missing, and writing to that closed pipe races into EPIPE.
+  const payload = join(root, 'hook-input.json');
+  writeFileSync(payload, '{"hook_event_name":"Stop"}');
+  const stdin = openSync(payload, 'r');
+  try {
+    return spawnSync(shellPath, ['-c', script], { env, stdio: [stdin, 'pipe', 'pipe'], encoding: 'utf8', timeout: 20_000 });
+  } finally {
+    closeSync(stdin);
+  }
 }
 
 const guardedHooks = hooks.filter(({ hook }) => hook.type === 'command');
