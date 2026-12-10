@@ -52,6 +52,21 @@ test('guided-review: the v1 rules this skill reversed stay gone', () => {
   }
 });
 
+test('guided-review: a generated copy of an instruction file is skimmable only with its source in the diff', () => {
+  const text = read(SKILL).toLowerCase();
+  for (const phrase of [
+    'is always a stop',
+    'the one exception is a generated copy of such a file',
+    'its canonical source is the stop',
+    'only when the base branch confirms it is generated from that source and the source is in the diff',
+    'otherwise the copy stays a stop',
+    "a copy whose source isn't in the diff is the only place the change shows",
+    'no file is both a stop and safe to skim',
+  ]) {
+    assert.ok(text.includes(phrase), `${SKILL} is missing ${JSON.stringify(phrase)}`);
+  }
+});
+
 test('guided-review: the skill keeps every section of the guide', () => {
   const skill = read(SKILL).toLowerCase();
   for (const section of [
