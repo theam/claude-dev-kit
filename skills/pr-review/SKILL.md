@@ -16,7 +16,7 @@ Produce a high-signal review: findings a reviewer would act on, classified and o
 
 ## Review dimensions (in priority order)
 
-1. **Acceptance criteria**: does the change actually satisfy each criterion? List any criterion not covered.
+1. **Acceptance criteria**: does the change actually satisfy each criterion? List any criterion not covered. **Closing line** (only when `tracker.type` is `github` and `prHost` is `github`): if the PR's base isn't the default branch, GitHub won't close the issue whatever the body says — note it, don't block, and still expect a closing line in case the PR is retargeted. Otherwise the story's issue must be in the PR's `closingIssuesReferences` (any GitHub keyword — `Closes`, `Fixes`, `Resolves`), or the PR says `Refs #<number>` (or `Refs <owner>/<repo>#<number>`) with a one-sentence reason in the body when it delivers only part of the story. Having neither is a **blocking** finding, since the issue would stay open after merge. A different wording that still closes the issue is at most a nit — this review also runs on PRs the kit didn't write (delegated agents, colleagues), so never ask `fix-pr` to rewrite a PR body over wording. In self-review before the PR exists there is no body yet: `create-pr` writes and reads back the line, so say so rather than flag it.
 2. **Correctness**: behavioral regressions, broken edge cases, wrong logic. Read the code, don't skim the diff.
 3. **Contract drift**: routes, payloads, enums, schemas, validation, status codes — every side that depends on the contract updated together.
 4. **Security**: apply the checklist in `instructions/secure-coding.md` (auth on new endpoints, secrets, input validation, data exposure). Any automatic-blocker present is a blocking finding.

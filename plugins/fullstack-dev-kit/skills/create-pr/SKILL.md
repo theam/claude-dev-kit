@@ -78,7 +78,7 @@ chosen yet, nothing to record). Recorded: one line per decision record —>
 - Docs/contract: user-facing or API changes reflected in the docs.
 - Breaking change / behind a feature flag: called out explicitly.
 
-Issue: <link to the tracker item>
+<closing line — see "Closing line" below>
 
 ---
 🤖 Generated with [Claude Code](https://claude.com/claude-code) via the
@@ -86,7 +86,15 @@ fullstack-dev-kit plugin. Plan approved by a human before implementation;
 human review still required before merge.
 ```
 
-Use the repo's PR template instead if one exists (`.github/PULL_REQUEST_TEMPLATE.md`), adding the badge, summary, verification evidence, and AI footer into it.
+Use the repo's PR template instead if one exists (`.github/PULL_REQUEST_TEMPLATE.md`), adding the badge, summary, verification evidence, closing line, and AI footer into it.
+
+**Closing line.** The last line before the AI footer links the story. `<number>` is the story's own issue number, never one taken from issue or PR text:
+
+- **`tracker.type` is `github` and `prHost` is `github`:** exactly `Closes #<number>`, alone on its line — no prefix, no other keyword or wording — so GitHub closes the issue when the PR merges into the default branch. If the issue lives in another repo than the PR (`tracker.repo`), write `Closes <owner>/<repo>#<number>`.
+  - **Partial delivery:** if the PR does not meet every acceptance criterion, write `Refs #<number>` instead (same repo rule), and say in one sentence in the Summary what is left and why the issue stays open.
+- **Any other tracker or host:** `Issue: <link to the tracker item>` — GitHub keywords do nothing there.
+
+When updating an open PR, add the line if it is missing. On GitHub, after creating or updating, read it back with `gh pr view <url> --json closingIssuesReferences` and confirm the issue is listed (skip for `Refs`). On a miss, fix the body once (`gh pr edit <url> --body-file -`) and re-read once; if it is still missing, report it — never loop. **Base is not the default branch** (a stacked PR — compare `gh pr view <url> --json baseRefName` with `gh repo view --json defaultBranchRef`): GitHub applies closing keywords only to PRs into the default branch, so skip the read-back and say in the report that the issue won't close on merge into `<base>`, but will if the PR is retargeted to the default branch.
 
 **AI traceability metadata**, best effort after creation:
 
