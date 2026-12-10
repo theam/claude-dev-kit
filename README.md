@@ -286,7 +286,7 @@ Full **`/work-story <TICKET>`** flow is ticket-first (it fetches the story and m
 | `backlog-planner` | agent | Product-owner orchestrator: idea/brief → approved backlog created in the tracker |
 | `backlog-delegator` | agent | Fans an approved backlog out to the configured async provider, then reviews the PRs with the kit |
 | `pr-reviewer` | agent | High-signal diff review: correctness, contract drift, security, tests |
-| `pr-fixer` | agent | Resolves review/CI findings, re-verifies gates, pushes |
+| `pr-fixer` | agent | Resolves review/CI findings, re-verifies gates, pushes; returns reviewer replies to its caller, never posts them |
 | `security-reviewer` | agent | Focused security pass: auth, secrets, input, exposure (gate) |
 | `coverage-guardian` | agent | Finds files under 95% and writes the missing tests |
 | `e2e-author` | agent | E2e tests in the repo's framework, with realistic edge cases |
@@ -303,7 +303,7 @@ Full **`/work-story <TICKET>`** flow is ticket-first (it fetches the story and m
 | `e2e-generate` | skill | Playbook for creating/updating e2e tests |
 | `create-pr` | skill | Branch, commit, and PR — only after all gates pass; the PR gets a Cost section (tokens + estimated cost, computed locally) |
 | `pr-review` | skill | Review playbook: findings by dimension, verdict, AC check |
-| `fix-pr` | skill | Playbook: findings → fixes → re-verified gates → push |
+| `fix-pr` | skill | Playbook: findings → fixes → re-verified gates → push → replies posted only with your confirmation |
 | `guided-review` | skill | Prepares a human reviewer: reading order, what to skim, the flow, how to check it, questions for the author. Runs or reuses `pr-review`, pins each finding to its stop, and ends with the agent's verdict as its opinion. Never approves, posts, or submits a verdict |
 | `instructions/` | rules | Always-on, language-agnostic: secure coding, testing standards |
 | `/work-story` | command | Entry point: `/work-story PROJ-1234` |

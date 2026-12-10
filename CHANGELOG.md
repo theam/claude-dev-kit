@@ -10,6 +10,9 @@ PR merges and the tag is published. Pull requests add entries under
 
 ## [Unreleased]
 
+### Fixed
+- **`pr-fixer` and `fix-pr` running as a subagent no longer post on a caller's say-so (#158).** A subagent can't ask the user, so a caller saying the user agreed, or relaying `--auto-approve`, is not the user's consent. Running as a subagent, `fix-pr` writes nothing to the PR host or tracker except its fix commits (no reviewer reply, thread resolution, PR body edit, or deferred issue): it returns the exact replies, the PR body update, and the proposed issues to its caller, which shows them to the user and posts only on explicit confirmation; a caller that is itself a subagent passes them up unposted. Followed inline in your own session, it still asks before posting, and posts under an `--auto-approve` you passed yourself.
+
 ## [0.20.0] - 2026-12-08
 
 ### Added
