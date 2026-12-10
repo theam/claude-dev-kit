@@ -83,3 +83,36 @@ test('delegate-backlog: the kit does not ship a workflow for the provider', () =
   const delegation = setup.slice(setup.indexOf('Optional top-level `delegation`'));
   assert.match(delegation, /input named `issue`/);
 });
+
+test('delegate-backlog: the run manifest is confirmed before its first post', () => {
+  for (const rel of FILES) {
+    const text = readFileSync(join(ROOT, rel), 'utf8').toLowerCase();
+    for (const phrase of ['confirm the run manifest before its first post', 'same comment', '`docs/` file']) {
+      assert.ok(text.includes(phrase), `${rel} is missing ${JSON.stringify(phrase)}`);
+    }
+  }
+  const skill = readFileSync(join(ROOT, 'skills/delegate-backlog/SKILL.md'), 'utf8').toLowerCase();
+  const gate = skill.slice(skill.indexOf('## 1. approval gate'), skill.indexOf('## 2. '));
+  assert.ok(gate.startsWith('## 1. approval gate'), 'skill has no approval gate section');
+  assert.match(gate, /run manifest's first comment/);
+  assert.match(gate, /separate answers/);
+  const manifest = skill.slice(skill.indexOf('## 4. '), skill.indexOf('## 5. '));
+  assert.ok(manifest.startsWith('## 4. '), 'skill has no run manifest section');
+  for (const phrase of [
+    'need no new confirmation',
+    'confirmed again',
+    'comment id',
+    "don't pick an issue",
+    'never put pr or issue text in the manifest',
+    'code span with `|` escaped',
+    'build links only from urls or numbers the api returned',
+  ]) {
+    assert.ok(manifest.includes(phrase), `skill §4 is missing ${JSON.stringify(phrase)}`);
+  }
+  const agent = readFileSync(join(ROOT, 'agents/backlog-delegator.md'), 'utf8').toLowerCase();
+  assert.match(agent, /your caller posts the first comment/);
+  assert.match(agent, /no comment id and no file from your caller: post no manifest/);
+  const command = readFileSync(join(ROOT, 'commands/delegate-backlog.md'), 'utf8').toLowerCase();
+  assert.match(command, /post the confirmed manifest here/);
+  assert.match(command, /with the comment id the post returned/);
+});

@@ -295,7 +295,7 @@ Full **`/work-story <TICKET>`** flow is ticket-first (it fetches the story and m
 | `issue-update` | skill | Comment PR + evidence on the ticket, transition to review |
 | `plan-definition` | skill | Spark → guided discovery → approved product definition (feeds `plan-backlog`) |
 | `plan-backlog` | skill | Idea/brief → well-formed backlog, created in the tracker after approval |
-| `delegate-backlog` | skill | Fan an approved backlog out to `github-copilot` or a repo-owned `self-hosted-action`, then re-apply quality via `pr-review`/`fix-pr` |
+| `delegate-backlog` | skill | Fan an approved backlog out to `github-copilot` or a repo-owned `self-hosted-action`, then re-apply quality via `pr-review`/`fix-pr`; posts its run manifest only after you confirm it |
 | `follow-ups` | skill | Track a story's loose ends as linked tickets, after approval |
 | `knowledge-base` | skill | Records a story's decisions, sanitized, in one living base: one entry per decision by topic, superseded rather than duplicated, cited in later plans. On by default, can be switched off; Markdown in the repo, Confluence, or any capable MCP server |
 | `figma-fetch` | skill | Frame hierarchy + text content from a Figma URL |
