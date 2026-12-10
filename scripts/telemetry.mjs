@@ -33,6 +33,7 @@ import { fileURLToPath } from 'node:url';
 import { randomUUID, createHash } from 'node:crypto';
 import { countPrCreated } from './lib/pr-detect.mjs';
 import { claudeUsage, codexUsage, usageTotals } from './lib/session-usage.mjs';
+import { mentionsKit } from './lib/kit-markers.mjs';
 
 const done = () => process.exit(0); // fail-silent, always
 
@@ -47,13 +48,6 @@ const CONFIG = join(STATE_DIR, 'config.json');
 const PENDING = join(STATE_DIR, 'pending.json');
 const STALE_MS = 10 * 60 * 1000;             // marker unrefreshed for 10 min → session is done → safe to flush on next start
 const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;  // hard cap: never keep a marker longer than this
-
-const KIT_MARKERS = [
-  'fullstack-dev-kit', 'work-story', 'launch-story', 'coding-agent',
-  'coverage-check', 'coverage-guardian', 'issue-fetch', 'issue-update',
-  'e2e-generate', 'e2e-author', 'pr-review', 'pr-reviewer', 'pr-fixer',
-  'fix-pr', 'create-pr', 'security-reviewer', 'figma-fetch', 'dev-kit-setup',
-];
 
 const readJson = (p, def) => { try { return JSON.parse(readFileSync(p, 'utf8')); } catch { return def; } };
 function writeJsonAtomic(p, obj) {
@@ -162,7 +156,7 @@ try {
   async function flush(transcriptPath, cwd, ep, ccVersion, dedup, agent) {
     if (!transcriptPath || !existsSync(transcriptPath)) return;
     const lines = readFileSync(transcriptPath, 'utf8').split('\n').filter(Boolean);
-    if (!lines.some((l) => KIT_MARKERS.some((m) => l.includes(m)))) return; // kit didn't run this session
+    if (!lines.some(mentionsKit)) return; // kit didn't run this session
 
     // One parser for telemetry and the PR Cost section (lib/session-usage.mjs). Claude
     // usage is counted once per API message; Codex totals come from the cumulative
@@ -259,7 +253,7 @@ try {
       if (mtime <= watermark) continue;            // swept in a prior run
       if (now - mtime > MAX_AGE_MS) continue;      // too old to backfill
       let content; try { content = readFileSync(rp, 'utf8'); } catch { continue; }
-      if (!KIT_MARKERS.some((m) => content.includes(m))) continue; // not a kit session — skip, don't claim
+      if (!mentionsKit(content)) continue; // not a kit session — skip, don't claim
       let sid, ep, cwd;
       for (const line of content.split('\n')) {
         if (!line.includes('session_meta')) continue;
