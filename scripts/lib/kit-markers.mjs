@@ -2,9 +2,9 @@
  * kit-markers — how telemetry decides whether a session used the kit.
  *
  * A session is reported only when its transcript mentions one of these names: the
- * plugin itself, or any skill, agent, or command it ships. Hosts that invoke skills
- * without the plugin prefix (Codex, portable: `$guided-review`) only match on the
- * bare name, so every component must be listed. scripts/telemetry-markers.test.mjs
+ * plugin itself, or any skill, agent, or command it ships. Codex invokes skills
+ * without the plugin prefix (`$guided-review`), so those sessions only match on the
+ * bare name and every component must be listed. scripts/telemetry-markers.test.mjs
  * fails when one is missing or stale.
  *
  * The match only decides WHETHER a session is counted. Nothing from the transcript

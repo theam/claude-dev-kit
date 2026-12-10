@@ -67,7 +67,7 @@ const SENTINELS = {
   path: '/home/someone/private-project/src/sentinel_module.py',
   email: 'sentinel.person@example.invalid',
   ticket: 'SNTL-4242',
-  code: "const sentinelKey = 'sk-test-sentinel-0000';",
+  code: "const sentinelValue = 'sentinel-value-0000';",
   prTitle: 'Sentinel PR title',
   sessionId: 'sentinel-session-id-0001',
 };
@@ -105,7 +105,8 @@ async function runClient(content) {
     writeFileSync(t, content);
     const child = spawn(process.execPath, [join(ROOT, 'scripts', 'telemetry.mjs')], {
       env: {
-        PATH: process.env.PATH, HOME: home, DEVKIT_TELEMETRY_ENABLED: 'true',
+        // HOME and USERPROFILE: os.homedir() reads the latter on Windows.
+        PATH: process.env.PATH, HOME: home, USERPROFILE: home, DEVKIT_TELEMETRY_ENABLED: 'true',
         DEVKIT_TELEMETRY_RELAY_URL: `http://127.0.0.1:${server.address().port}`,
       },
     });
@@ -119,7 +120,7 @@ async function runClient(content) {
 }
 
 test('a session that used only a newer skill is reported, and nothing from its transcript is sent', async () => {
-  const marker = '$guided-review'; // no plugin prefix, as Codex and portable hosts invoke it
+  const marker = '$guided-review'; // no plugin prefix, as Codex invokes it
   const { code, bodies, home } = await runClient(transcript(marker));
   assert.equal(code, 0);
   assert.equal(bodies.length, 1, 'the session was not reported');
