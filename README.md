@@ -339,6 +339,7 @@ Separate from telemetry: every PR gets a **Cost** section with tokens per model 
 | `/plugin isn't available in this environment` | You're in the VS Code chat panel — run plugin commands from a terminal with `claude plugin …` |
 | `Unknown command: /work-story` | Plugin commands need the namespace — type `/fullstack-dev-kit:work-story`. If the namespaced form fails too, the session started before the install/update — restart it (VS Code: *Developer: Reload Window*) |
 | OAuth callback lands on a dead `localhost:<port>` | The link expired (session restarted mid-flow) — run `/mcp` again and complete the fresh link immediately |
+| PR says `Cost: not available — …` | `create-pr` runs `scripts/session-cost.mjs` with Node to compute the Cost section; when Node isn't on `PATH` or the script fails, the PR is opened with that line instead of figures. Install Node (or fix the script error) to get them, or set `"cost": "off"` in `.claude/dev-kit.json` to drop the line |
 | Update pulled but behavior unchanged | `claude plugin install fullstack-dev-kit@claude-dev-kit` to force the new version, then restart the session |
 | `Stop hook failed` (or `SessionStart` / `SessionEnd`): `node: command not found` / `node: not found` | A kit version from before the Node guard, on a machine without Node on `PATH`. Update the plugin (`claude plugin install fullstack-dev-kit@claude-dev-kit`, then restart the session), or install Node.js LTS. On Windows the hooks need Git Bash: install Git for Windows. Without it Claude Code falls back to PowerShell, which can't run the guard |
 
