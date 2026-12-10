@@ -57,6 +57,7 @@ It's **guided by default** — it elaborates progressively (framing → epics �
 **Adaptive — enforce the project's *own* standard, detected each run** (the kit never imposes tests or scaffolds a framework on a project that doesn't use one):
 
 - If the project has tests/coverage: touched files meet its bar (default ≥ 95%) and don't regress; suites pass; lint clean.
+- Every test run is non-interactive and time-limited (`gates.tests.timeout` in `.claude/dev-kit.json`, in minutes, or a limit derived from the suite): a run that hangs is stopped and fails the gate instead of stalling the story.
 - User-facing changes get e2e **when the project already does e2e**.
 - No test/e2e/lint setup → the kit **recommends** it and says so in the PR — it doesn't block. Teams wanting a hard bar set a `gates` policy (`auto` (default) · `required` · `off`) in `.claude/dev-kit.json`.
 - **Accessibility (frontend only):** when a change touches user-facing UI in a frontend stack, the review automatically covers the a11y basics (alt text, labels, accessible names, keyboard/focus, contrast, correct ARIA) — using the repo's own a11y tooling if it has any, never scaffolding one. It's **automatic and non-blocking by default**, costs nothing on backend/non-UI changes, and needs no setup. To change it, set `"a11y"` in `.claude/dev-kit.json` to `auto` (default) · `required` (make it a blocking gate) · `off` (never run) — edit it by hand, or just **ask the kit to do it** (e.g. *"make accessibility a required gate"*) and it updates the file for you.
@@ -299,8 +300,8 @@ Full **`/work-story <TICKET>`** flow is ticket-first (it fetches the story and m
 | `follow-ups` | skill | Track a story's loose ends as linked tickets, after approval |
 | `knowledge-base` | skill | Records a story's decisions, sanitized, in one living base: one entry per decision by topic, superseded rather than duplicated, cited in later plans. On by default, can be switched off; Markdown in the repo, Confluence, or any capable MCP server |
 | `figma-fetch` | skill | Frame hierarchy + text content from a Figma URL |
-| `coverage-check` | skill | Runs the repo's coverage command, enforces the project's coverage bar (default 95%) when it has one |
-| `e2e-generate` | skill | Playbook for creating/updating e2e tests |
+| `coverage-check` | skill | Runs the repo's coverage command (non-interactive, time-limited), enforces the project's coverage bar (default 95%) when it has one |
+| `e2e-generate` | skill | Playbook for creating/updating e2e tests, run non-interactively under a time limit |
 | `create-pr` | skill | Branch, commit, and PR — only after all gates pass; the PR gets a Cost section (tokens + estimated cost, computed locally) |
 | `pr-review` | skill | Review playbook: findings by dimension, verdict, AC check |
 | `fix-pr` | skill | Playbook: findings → fixes → re-verified gates → push |

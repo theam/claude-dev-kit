@@ -10,6 +10,9 @@ PR merges and the tag is published. Pull requests add entries under
 
 ## [Unreleased]
 
+### Fixed
+- **A hung test run fails the gate instead of stalling the story (#178).** A story whose test run hung (for example a new test that loops forever) used to wait on it indefinitely. `instructions/testing-standards.md` now has a *Bounded test runs* rule: tests run non-interactively (no watch mode, `CI=true` where the runner reads it) and under a time limit — `gates.tests.timeout` (minutes) in `.claude/dev-kit.json`, else a test-run limit the repo declares, else about three times the suite's usual duration (never under 5 minutes), and 10 minutes when that is unknown. A timeout stops the run it started (by id, never by process name) and fails the gate; the agent re-runs the new or changed tests, then the tests covering the touched files, one at a time to find the hanging one, fixes it, and adds a test that would have caught it. A hang it can't resolve is escalated with the evidence instead of waited on; `create-pr` opens the PR only if the user chooses to, with that gate recorded as failed. `coverage-check`, `coverage-guardian`, `e2e-generate`, `e2e-author`, `fix-pr`, and the story orchestrator point to the rule instead of repeating it.
+
 ## [0.20.0] - 2026-12-08
 
 ### Added

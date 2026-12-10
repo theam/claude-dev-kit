@@ -60,6 +60,8 @@ Apply the gates that fit the project (detect its setup each run; see
 applicable** (reason + recommendation) — never silently skip. A `gates` policy in
 `.claude/dev-kit.json` can force `required`/`off`; default is auto-detect.
 - Unit tests for touched files pass — if the project has a test framework (don't scaffold one).
+  Every test run — unit, coverage, e2e — is non-interactive and time-limited; a timeout fails
+  the gate (*Bounded test runs* in `instructions/testing-standards.md`).
 - **`coverage-check`** — if the project has coverage tooling (touched files meet the bar,
   default ≥ 95%, no regression). If none: recommend, don't fail.
 - **`e2e-generate`** for user-facing changes — if the project already does e2e.
