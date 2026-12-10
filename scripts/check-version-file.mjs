@@ -11,11 +11,17 @@
  *   node scripts/check-version-file.mjs <base-revision>
  *
  * Exits 1 when that file is in the diff against the base revision.
- * A release is the exception: branch chore/release-* and a commit subject
- * that starts with chore(release):. Both are required. Feature branches
- * stay blocked. The release job (scripts/release.mjs, .github/workflows/
- * release.yml) opens exactly that: chore/release-next with a
- * chore(release): X.Y.Z commit.
+ * A release is the exception: branch chore/release-* in this repository
+ * (not a fork) and a commit subject that starts with chore(release):. All
+ * three are required. Feature branches and fork PRs stay blocked. The
+ * release job (scripts/release.mjs, .github/workflows/release.yml) opens
+ * exactly that: chore/release-next with a chore(release): X.Y.Z commit.
+ *
+ * Same repository: on a pull_request event the check reads the event
+ * payload GitHub Actions writes to GITHUB_EVENT_PATH and compares the head
+ * repository with the base repository. A payload without a head repository
+ * (a deleted fork) counts as a fork. Outside a pull request event (a local
+ * run) the branch is local, so it counts as the same repository.
  */
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -66,29 +72,49 @@ export function headBranch(repo) {
   return result.stdout.trim();
 }
 
-// The release PR is the one place the version file changes. The branch
-// must be chore/release-* and a commit subject must start with
-// chore(release):. Both are required.
-//
-// The branch name comes from the pull request, and the person opening it
-// chooses that name and the commit subject. This guard stops accidental
-// version collisions. It assumes good faith. Merging stays a human decision.
-export function isReleaseExemption({ branch, subjects }) {
-  const releaseBranch = /^chore\/release-/.test(branch);
-  const releaseCommit = subjects.some((subject) => subject.startsWith('chore(release):'));
-  return releaseBranch && releaseCommit;
+/*
+ * Whether the pull request's head branch lives in the base repository.
+ * Fails closed: a pull_request event whose payload can't be read, or has no
+ * head repository, is treated as a fork.
+ */
+export function isSameRepoPullRequest(env = process.env) {
+  if (!String(env.GITHUB_EVENT_NAME ?? '').startsWith('pull_request')) return true;
+  try {
+    const event = JSON.parse(readFileSync(env.GITHUB_EVENT_PATH, 'utf8'));
+    const head = event.pull_request?.head?.repo?.full_name;
+    const base = event.pull_request?.base?.repo?.full_name;
+    return Boolean(head) && Boolean(base) && head === base;
+  } catch {
+    return false;
+  }
 }
 
-export function checkVersionFile({ repo, base }) {
+// The release PR is the one place the version file changes. The branch
+// must be chore/release-* in this repository, and a commit subject must
+// start with chore(release):. All three are required.
+//
+// The person opening a pull request chooses the branch name and the commit
+// subject, so those two only stop accidental version collisions. The release
+// job pushes only to this repository, so a fork PR claiming the exemption is
+// never legitimate. Merging stays a human decision.
+export function isReleaseExemption({ branch, subjects, sameRepo }) {
+  const releaseBranch = /^chore\/release-/.test(branch);
+  const releaseCommit = subjects.some((subject) => subject.startsWith('chore(release):'));
+  return sameRepo === true && releaseBranch && releaseCommit;
+}
+
+export function checkVersionFile({ repo, base, env = process.env }) {
   const source = readFileSync(join(repo, 'scripts', 'build-codex-plugin.mjs'), 'utf8');
   const file = versionFileFromBuildScript(source);
   const paths = changedPaths(repo, base);
   const touched = paths.includes(file);
+  const sameRepo = isSameRepoPullRequest(env);
   const exempt = touched && isReleaseExemption({
     branch: headBranch(repo),
     subjects: commitSubjects(repo, base),
+    sameRepo,
   });
-  return { file, touched, exempt };
+  return { file, touched, exempt, sameRepo };
 }
 
 function baseRevision() {
@@ -99,12 +125,15 @@ function baseRevision() {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    const { file, touched, exempt } = checkVersionFile({ repo: process.cwd(), base: baseRevision() });
+    const { file, touched, exempt, sameRepo } = checkVersionFile({ repo: process.cwd(), base: baseRevision() });
     if (touched && !exempt) {
       console.error(`${file} is in this pull request diff.`);
+      if (!sameRepo) {
+        console.error('This pull request comes from a fork (or its head repository could not be read). Release PRs only come from the release job in this repository, so the release exemption does not apply.');
+      }
       console.error('Feature work does not set the version. Drop that file from the branch.');
       console.error('Instead: use a conventional PR title and commit subjects (fix:, feat:, feat!:) and add your entry under CHANGELOG.md [Unreleased].');
-      console.error('The release job derives the version and opens the release PR (chore/release-* branch with a chore(release): commit).');
+      console.error('The release job derives the version and opens the release PR (a chore/release-* branch in this repository with a chore(release): commit).');
       process.exit(1);
     }
   } catch (err) {
