@@ -10,6 +10,9 @@ PR merges and the tag is published. Pull requests add entries under
 
 ## [Unreleased]
 
+### Fixed
+- **`delegate-backlog` asks before it posts its run manifest (#161).** The approval gate now also shows the manifest's first comment (the approved issues and the provider, every other cell `pending`) and the issue it goes on, and offers the `docs/` file instead. Nothing is posted without a yes, and with no parent issue it asks where. The confirmed comment is posted from the conversation right after the gate. Later updates edit that same comment in place, changing only its cells (branch, run or assignment, PR link, PR state, review verdict), and need no new confirmation. A new comment, another issue, a new column, or any free text is confirmed again, and PR or issue text never goes in the manifest. The `backlog-delegator` subagent only updates the comment its caller posted.
+
 ## [0.20.0] - 2026-12-08
 
 ### Added
