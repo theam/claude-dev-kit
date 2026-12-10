@@ -21,7 +21,7 @@ jobs:
       - name: Validate the plugin bundle
         run: node scripts/validate-codex-plugin.mjs
 
-      # 2. Zero-dep test suite (node:test): drift guard + PR-create detector + contract parity + plan-trio phrases + delegation provider + release tooling.
+      # 2. Zero-dep test suite (node:test): drift guard + PR-create detector + contract parity + plan-trio phrases + delegation provider + release tooling + hook Node guard.
       - name: Run tests
         run: node --test scripts/*.test.mjs
 
@@ -31,6 +31,22 @@ jobs:
         run: |
           node scripts/build-codex-plugin.mjs
           git diff --exit-code
+
+  # On Windows, Claude Code runs hook commands through Git Bash. This runs the hook
+  # guard test there, with the runner's real Git Bash and node.exe (#173).
+  hooks-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+      - name: Run the hook guard test under Git Bash
+        env:
+          HOOKS_TEST_REQUIRE_SHELL: '1'
+        run: node --test scripts/hooks.test.mjs
 
   # Required on main through branch protection (set there, not in this file).
   # Branch protection is a maintainer action, separate from this job.

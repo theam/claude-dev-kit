@@ -16,7 +16,7 @@ Final step of the story workflow. Runs when the **applicable** gates pass (gates
 5. A `pr-review`-style self-review found no unresolved blocking findings.
 6. Security pass has no blocking findings (**always applies**).
 
-A gate that **does not apply** (no test/e2e/lint setup) is not a blocker — but it must be **called out in the PR "How it was verified" section** as *not applicable, recommend adding*, never omitted. A gate that applies and **fails** stops the PR: report what's missing instead of opening it. (A `gates` policy in `.claude/dev-kit.json` can force `required`/`off`.)
+A gate that **does not apply** (no test/e2e/lint setup) is not a blocker — but it must be **called out in the PR "How it was verified" section** as *not applicable, recommend adding*, never omitted. A gate that applies and **fails** stops the PR: report what's missing instead of opening it — unless the user explicitly chooses to open it anyway (e.g. a test-run hang that couldn't be resolved, per *Bounded test runs* in `instructions/testing-standards.md`), and then "How it was verified" records that gate as failed. (A `gates` policy in `.claude/dev-kit.json` can force `required`/`off`.)
 
 ## Branch & commit
 

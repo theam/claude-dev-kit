@@ -1,5 +1,5 @@
 ---
-description: Turn an idea, brief, or document into a well-formed backlog and create it in your tracker after approval. Guided by default; --quick for a one-shot draft. Usage - /plan-backlog <idea text | path/to/brief.pdf | URL> [--quick]
+description: Turn an idea, brief, or document into a well-formed backlog and create it in your tracker after approval. Guided by default; --quick for a one-shot draft. Usage - /fullstack-dev-kit:plan-backlog <idea text | path/to/brief.pdf | URL> [--quick]
 ---
 
 Turn the idea/brief given in the arguments into a backlog: $ARGUMENTS
