@@ -10,6 +10,9 @@ PR merges and the tag is published. Pull requests add entries under
 
 ## [Unreleased]
 
+### Fixed
+- Telemetry now counts sessions that used only the newer skills and agents (`guided-review`, `knowledge-base`, `follow-ups`, `plan-backlog`, `plan-definition`, `delegate-backlog`, `backlog-planner`, `plan-definer`, `backlog-delegator`). On Codex, where skills are invoked without the plugin prefix (`$guided-review`), those sessions were never reported. The marker list moved to `scripts/lib/kit-markers.mjs`, and a test fails when a skill, agent, or command ships without a marker. What is sent is unchanged (#125).
+
 ## [0.20.0] - 2026-12-08
 
 ### Added
