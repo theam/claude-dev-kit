@@ -15,8 +15,9 @@ Keep the decision and its reason; drop only the identifying detail. "The payment
 
 ## References
 
-- Keep a story reference as a bare issue number or key, never a URL into a private tracker or wiki.
-- In a public repo, keep a reference only when it points somewhere public (e.g. issues of the same repo); otherwise drop it and mark the entry trimmed. List connector entries in the PR by title, not by private link.
+- **Keep bare issue numbers** (`#123`) everywhere: a number alone identifies nothing. `owner/repo#123` names a repo — keep it only when that repo is public. Never keep a URL into a private tracker or wiki.
+- A tracker key (`ENG-42`) is kept as a bare key in a private repo. In a public repo, or wherever entries are sanitized as public, keep a key whose prefix is generic — a functional word such as `ENG`, `OPS`, or `BUG`; drop a key whose prefix names, or could name, a client, a product, or a code name (when in doubt, leave it out), and drop a private URL. Drop only what identifies something, so `stories` stays filled.
+- Mark the entry trimmed ("a private reference") only when a reference was actually dropped. List connector entries in the PR by title, not by private link.
 
 ## When in doubt, leave it out
 
@@ -33,7 +34,20 @@ If a detail might identify a person, a customer, or a system, remove it. Say in 
 
 ## Public repos raise the bar
 
-Check the repo's visibility first (e.g. `gh repo view --json visibility`); if it can't be determined, treat the repo as public. In a public repo a Markdown entry is world-readable as soon as the branch is pushed, before any review — sanitize as if publishing. A connector location (a space, page, or shared document) is visible to everyone who can open it; if its sharing can't be determined, sanitize as public.
+Check the repo's visibility first, through the configured `prHost` in `.claude/dev-kit.json`:
+
+| `prHost` | Check | Public when |
+|---|---|---|
+| github | `gh repo view --json visibility` | `PUBLIC` |
+| gitlab | `glab api projects/<url-encoded path>` | `visibility` is `public` |
+| bitbucket | `GET /2.0/repositories/{workspace}/{repo_slug}`, authenticated with `BITBUCKET_TOKEN` from the environment | `is_private` is `false` |
+| azure | `az devops project show --org https://dev.azure.com/<org> --project <project> --query visibility` | `public` |
+
+Take the path, workspace and slug, or org and project from the `origin` remote (e.g. `dev.azure.com/<org>/<project>/_git/<repo>`), never from the tracker config: the tracker can live in a different project. Never print or expand a token in a command line or report.
+
+`internal` counts as not public. With no remote, another host, or a check that fails, treat the repo as public, and say so **once in the run report** ("repo visibility unknown — sanitized as public"), not on every entry. In a public repo a Markdown entry is world-readable as soon as the branch is pushed, before any review — sanitize as if publishing.
+
+A connector location (a space, page, or shared document) is visible to everyone who can open it. Decide the level **before writing**, from the `audience` saved with the connector: a public audience is sanitized as public, and so is an explicit value that no read-back earlier in this run has shown applied (nothing is stored between runs, so each run's first write is sanitized as public). `inherit` follows the level of the sharing the person confirmed at first use, public included, for documents created in that location; when the server reports the location's sharing, re-check it every run, and sanitize as public if it is now wider than what the person confirmed. A connector sanitized as public follows the public-repo reference rules above.
 
 ## Review
 

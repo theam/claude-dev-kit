@@ -149,14 +149,14 @@ Shape of `tracker` per type: **jira** → `site`, `cloudId`, `projectKey`, `fiel
 ```
 
 ```json
-{ "knowledge": { "type": "confluence", "site": "https://<org>.atlassian.net", "cloudId": "<id>", "spaceKey": "<KEY>", "parentPageId": "<id>" } }
+{ "knowledge": { "type": "confluence", "site": "https://<org>.atlassian.net", "cloudId": "<id>", "spaceKey": "<KEY>", "parentPageId": "<id>", "audience": "inherit" } }
 ```
 
 ```json
-{ "knowledge": { "type": "mcp", "server": "<server name in the session>", "serverId": "<non-secret identity, e.g. its URL>", "location": { "space": "<id>" } } }
+{ "knowledge": { "type": "mcp", "server": "<server name in the session>", "serverId": "<non-secret identity, e.g. its URL>", "location": { "space": "<id>" }, "audience": "<the server's own value, or inherit>" } }
 ```
 
-`type: "mcp"` is any connected document-store server whose tools can search, read, and write documents; detection is by capability, never by product name. `{ "knowledge": { "enabled": false } }` switches recording off: no read, no write, and the PR says so. No secrets here — auth stays in the MCP grant.
+`type: "mcp"` is any connected document-store server whose tools can search, read, and write documents; detection is by capability, never by product name. A connector also stores `audience`, who can open the documents it creates; `knowledge-base` says how it is chosen and used. `{ "knowledge": { "enabled": false } }` switches recording off: no read, no write, and the PR says so. No secrets here — auth stays in the MCP grant.
 
 **If the repo has no `CLAUDE.md`:** say so, proceed using the stack profile(s) + detected commands as the baseline, and suggest the user run `/init` (or let the kit propose a minimal `CLAUDE.md`) so future runs are grounded in the repo's own conventions. Never silently assume conventions the repo hasn't stated.
 
