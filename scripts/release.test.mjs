@@ -81,6 +81,14 @@ test('1.0.0 is only reached by hand', () => {
   assert.throws(() => plan(['fix: a'], { override: 'huge' }), /Unknown bump/);
 });
 
+test('--bump can only raise the bump the commits call for', () => {
+  assert.throws(() => plan(['fix: a', 'feat: b'], { override: 'patch' }), /below the minor bump .* can only raise/);
+  assert.throws(() => plan(['feat!: a'], { current: '1.2.3', latestTag: 'v1.2.3', override: 'minor' }), /below the major bump/);
+  assert.equal(plan(['feat: b'], { override: 'minor' }).next, '0.20.0');
+  assert.equal(plan(['feat: b'], { override: 'major' }).next, '1.0.0');
+  assert.equal(plan([], { override: 'patch' }).release, false);
+});
+
 test('an unconventional subject counts as a patch and is flagged', () => {
   const p = plan(['Update README']);
   assert.equal(p.bump, 'patch');
@@ -166,22 +174,25 @@ function git(cwd, args) {
   return result.stdout;
 }
 
-/* The sandbox's own copy of a script, run inside the sandbox. */
-const node = (cwd, script, args = [], from = cwd) =>
-  spawnSync(process.execPath, [join(from, 'scripts', script), ...args], {
-    cwd,
-    encoding: 'utf8',
-    env: { ...process.env, GITHUB_HEAD_REF: '' },
-  });
+/*
+ * The sandbox's own copy of a script, run inside the sandbox. The pull request context of
+ * the CI run that executes these tests (a fork's event payload, say) must not leak in.
+ */
+const node = (cwd, script, args = [], from = cwd) => {
+  const env = { ...process.env, GITHUB_HEAD_REF: '' };
+  for (const key of ['GITHUB_EVENT_NAME', 'GITHUB_EVENT_PATH']) delete env[key];
+  return spawnSync(process.execPath, [join(from, 'scripts', script), ...args], { cwd, encoding: 'utf8', env });
+};
 
 const readVersion = (dir, file) => JSON.parse(readFileSync(join(dir, file), 'utf8')).version;
 
 /*
  * A copy of the repo whose history is: base (tagged with the copy's version)
- * then one `feat:` commit that adds an [Unreleased] entry. The entry is written
- * here so the test does not depend on what the real [Unreleased] holds today.
+ * then one commit (`feat:` unless `subject` says otherwise) that adds an
+ * [Unreleased] entry. The entry is written here so the test does not depend on
+ * what the real [Unreleased] holds today.
  */
-function sandbox({ tag = true } = {}) {
+function sandbox({ tag = true, subject = 'feat: a sandbox feature' } = {}) {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), 'dev-kit-release-')));
   for (const tree of TREES) {
     if (existsSync(join(ROOT, tree))) cpSync(join(ROOT, tree), join(dir, tree), { recursive: true });
@@ -193,8 +204,8 @@ function sandbox({ tag = true } = {}) {
   git(dir, ['commit', '-q', '-m', 'chore: base']);
   if (tag) git(dir, ['tag', `v${version}`]);
   writeFileSync(join(dir, 'CHANGELOG.md'), CHANGELOG);
-  git(dir, ['commit', '-q', '-am', 'feat: a sandbox feature']);
-  return { dir, version, next: bumpVersion(version, 'minor') };
+  git(dir, ['commit', '-q', '-am', subject]);
+  return { dir, version, next: bumpVersion(version, subject.startsWith('feat') ? 'minor' : 'patch') };
 }
 
 function inSandbox(options, fn) {
@@ -350,5 +361,89 @@ test('an empty [Unreleased] stops prepare with what to do', () => {
     const result = node(dir, 'release.mjs', ['prepare', '--dry-run']);
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /add the user-facing entries under \[Unreleased\]/);
+  });
+});
+
+/* Prepare the release on chore/release-next and commit it there. Returns the release commit. */
+function prepareReleaseBranch(dir, next) {
+  git(dir, ['checkout', '-q', '-b', 'chore/release-next']);
+  const prepared = node(dir, 'release.mjs', ['prepare', '--date', '2026-11-23']);
+  assert.equal(prepared.status, 0, prepared.stderr);
+  git(dir, ['add', '-A']);
+  git(dir, ['commit', '-q', '-m', `chore(release): ${next}`]);
+  return git(dir, ['rev-parse', 'HEAD']).trim();
+}
+
+test('a merged, untagged version stops the next release PR until publish tags it (#166 item 3)', () => {
+  inSandbox({}, ({ dir, version, next }) => {
+    prepareReleaseBranch(dir, next);
+    // The release PR merged; this checkout of main is ahead of the run that tags it.
+    git(dir, ['checkout', '-q', 'main']);
+    git(dir, ['merge', '-q', '--ff-only', 'chore/release-next']);
+    git(dir, ['commit', '-q', '--allow-empty', '-m', 'feat: landed right after the release']);
+    const p = JSON.parse(node(dir, 'release.mjs', ['plan']).stdout);
+    assert.equal(p.release, false);
+    assert.equal(p.currentTagged, false);
+    assert.equal(p.current, next);
+    assert.equal(p.latestTag, `v${version}`);
+    assert.match(p.reason, /merged but not tagged yet/);
+
+    // Once publish tags it, the next plan is a release again.
+    git(dir, ['tag', `v${next}`, git(dir, ['log', '-1', '--format=%H', '--', '.claude-plugin/plugin.json']).trim()]);
+    assert.equal(JSON.parse(node(dir, 'release.mjs', ['plan']).stdout).release, true);
+  });
+});
+
+test('a version file behind the latest tag is not mistaken for a release awaiting its tag', () => {
+  inSandbox({}, ({ dir, version }) => {
+    // A reverted release: the version file is behind a newer tag (the sandbox's feat commit follows it).
+    git(dir, ['tag', 'v99.0.0', git(dir, ['rev-list', '--max-parents=0', 'HEAD']).trim()]);
+    const p = JSON.parse(node(dir, 'release.mjs', ['plan']).stdout);
+    assert.equal(p.latestTag, 'v99.0.0');
+    assert.equal(p.current, version);
+    assert.doesNotMatch(p.reason ?? '', /not tagged yet/);
+    assert.equal(p.release, true);
+    const prepared = node(dir, 'release.mjs', ['prepare', '--dry-run']);
+    assert.notEqual(prepared.status, 0, 'prepare accepted a version file behind the latest tag');
+    assert.match(prepared.stderr, /release job owns the version/);
+  });
+});
+
+test('Guard #2 fails a release PR merged after a feat it did not count (#166 item 1)', () => {
+  inSandbox({ subject: 'fix: a sandbox fix' }, ({ dir, version, next }) => {
+    assert.equal(next, bumpVersion(version, 'patch'));
+    prepareReleaseBranch(dir, next);
+    // A feat lands on main, then the stale release PR is squash-merged before the job refreshes it.
+    git(dir, ['checkout', '-q', 'main']);
+    git(dir, ['commit', '-q', '--allow-empty', '-m', 'feat: landed before the refresh']);
+    git(dir, ['merge', '-q', '--squash', 'chore/release-next']);
+    git(dir, ['commit', '-q', '-m', `chore(release): ${next} (#1)`]);
+    const target = git(dir, ['rev-parse', 'HEAD']).trim();
+    const result = node(dir, 'release.mjs', ['verify', next, '--at', target]);
+    assert.notEqual(result.status, 0, 'Guard #2 tagged a patch over a feat');
+    assert.match(result.stderr, new RegExp(`${next.replaceAll('.', '\\.')} under-counts the release: .* minor bump`));
+    assert.match(result.stderr, /feat: landed before the refresh/);
+    assert.doesNotMatch(result.stderr, /does not validate/);
+  });
+});
+
+test('Guard #2 validates the bundle at the target commit, not the working tree (#166 item 2)', () => {
+  inSandbox({}, ({ dir, next }) => {
+    prepareReleaseBranch(dir, next);
+    // The target commit carries the version but a stale bundle copy; a later commit fixes it.
+    const readme = join(dir, 'instructions', 'secure-coding.md');
+    writeFileSync(readme, `${readFileSync(readme, 'utf8')}\nEdited without a rebuild.\n`);
+    git(dir, ['commit', '-q', '-am', 'docs: edit a source without rebuilding']);
+    const stale = git(dir, ['rev-parse', 'HEAD']).trim();
+    assert.equal(node(dir, 'build-codex-plugin.mjs').status, 0);
+    git(dir, ['commit', '-q', '-am', 'fix: rebuild the bundle']);
+    const fixed = git(dir, ['rev-parse', 'HEAD']).trim();
+
+    const atStale = node(dir, 'release.mjs', ['verify', next, '--at', stale]);
+    assert.notEqual(atStale.status, 0, 'Guard #2 passed a target whose bundle does not validate');
+    assert.match(atStale.stderr, new RegExp(`bundle at ${stale} does not validate`));
+    const atFixed = node(dir, 'release.mjs', ['verify', next, '--at', fixed]);
+    assert.equal(atFixed.status, 0, atFixed.stderr);
+    assert.equal(git(dir, ['worktree', 'list', '--porcelain']).match(/^worktree /gm).length, 1, 'a temporary worktree was left behind');
   });
 });

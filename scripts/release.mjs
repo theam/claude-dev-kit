@@ -13,8 +13,9 @@
  *   node scripts/release.mjs notes <X.Y.Z>
  *       That version's CHANGELOG section, used as the GitHub Release notes.
  *   node scripts/release.mjs verify <X.Y.Z> [--at <commit>]
- *       Before tagging (Guard #2): newer than every tag, not tagged yet, and
- *       every manifest carries it.
+ *       Before tagging (Guard #2): newer than every tag, not tagged yet, at
+ *       least the bump the commits since the previous tag call for, every
+ *       manifest carries it, and the bundle at that commit validates.
  *   node scripts/release.mjs verify-tag <X.Y.Z>
  *       After tagging (Guard #3): the tagged tree carries that version.
  *
@@ -22,15 +23,17 @@
  *   0.x:    feat!, a BREAKING CHANGE footer, or feat -> minor. Anything else -> patch.
  *   >= 1.0: breaking -> major, feat -> minor, anything else -> patch.
  * 1.0.0 is never reached on its own: from 0.x a major bump only comes from
- * --bump major. A subject that is not conventional counts as a patch and the
- * report flags it. Breaking commits are always listed, even when they share
- * the bump with a feat.
+ * --bump major. --bump can only raise the bump, never lower it below what the
+ * commits call for. A subject that is not conventional counts as a patch and
+ * the report flags it. Breaking commits are always listed, even when they
+ * share the bump with a feat.
  *
  * The release commit carries the version file, the moved CHANGELOG section and
  * the rebuilt manifests together, so CI's rebuild-and-diff stays clean.
  */
 import { spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync, realpathSync } from 'node:fs';
+import { readFileSync, writeFileSync, realpathSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { versionFileFromBuildScript } from './check-version-file.mjs';
@@ -106,6 +109,13 @@ export function planRelease({ current, latestTag, commits, override = null }) {
     return { release: false, reason: `No commits since ${latestTag ?? 'the first commit'}.`, base, latestTag };
   }
   const derived = rows.reduce((top, r) => (LEVELS.indexOf(r.level) > LEVELS.indexOf(top) ? r.level : top), 'patch');
+  // Guard #2 recomputes the bump before tagging, so a lower override would only fail later, after the merge.
+  if (override !== null && LEVELS.indexOf(override) < LEVELS.indexOf(derived)) {
+    throw new Error(
+      `--bump ${override} is below the ${derived} bump the commits since ${latestTag ?? 'the first commit'} call for. ` +
+        '--bump can only raise the bump.',
+    );
+  }
   const bump = override ?? derived;
   return {
     release: true,
@@ -211,9 +221,13 @@ function git(repo, args) {
 
 const isReleaseTag = (tag) => /^v\d+\.\d+\.\d+$/.test(tag);
 
-/* Highest vX.Y.Z tag. merged: only tags in HEAD's history (what the bump counts from). */
+/*
+ * Highest vX.Y.Z tag. merged: only tags in HEAD's history (what the bump counts
+ * from), or in the history of the commit it names; false: every tag.
+ */
 export function latestTag(repo, { merged = true } = {}) {
-  const args = ['tag', '--list', 'v*', ...(merged ? ['--merged', 'HEAD'] : [])];
+  const ref = merged === true ? 'HEAD' : merged;
+  const args = ['tag', '--list', 'v*', ...(ref ? ['--merged', ref] : [])];
   const tags = git(repo, args).split('\n').filter(isReleaseTag).sort(compareVersions);
   return tags.at(-1) ?? null;
 }
@@ -222,8 +236,8 @@ export function tagExists(repo, tag) {
   return spawnSync('git', ['rev-parse', '-q', '--verify', `refs/tags/${tag}`], { cwd: repo }).status === 0;
 }
 
-export function commitsSince(repo, tag) {
-  const out = git(repo, ['log', '--format=%h%x1f%s%x1f%b%x1e', ...(tag ? [`${tag}..HEAD`] : ['HEAD'])]);
+export function commitsSince(repo, tag, head = 'HEAD') {
+  const out = git(repo, ['log', '--format=%h%x1f%s%x1f%b%x1e', ...(tag ? [`${tag}..${head}`] : [head])]);
   return out
     .split('\x1e')
     .map((record) => record.trim())
@@ -248,7 +262,19 @@ export function repoPlan(repo, { override = null } = {}) {
   const current = readVersion(repo, file);
   parseVersion(current); // a malformed version stops here, before it reaches the workflow's outputs
   const tag = latestTag(repo);
-  const plan = planRelease({ current, latestTag: tag, commits: commitsSince(repo, tag), override });
+  let plan = planRelease({ current, latestTag: tag, commits: commitsSince(repo, tag), override });
+  // The version file is ahead of the latest tag: a release PR merged and the publish job has not
+  // tagged it yet (or this checkout is newer than the run that tags it). No new release PR until then.
+  // A version behind the latest tag is not this case: it reaches prepare, which refuses it loudly.
+  if (tag && compareVersions(current, tag) > 0 && !tagExists(repo, `v${current}`)) {
+    plan = {
+      ...plan,
+      release: false,
+      reason:
+        `${file} says ${current}, but the latest tag is ${tag}: ${current} is merged but not tagged yet. ` +
+        'The publish job tags it first; the release PR is recomputed on the next push.',
+    };
+  }
   const changelog = readFileSync(join(repo, 'CHANGELOG.md'), 'utf8');
   return {
     ...plan,
@@ -353,7 +379,39 @@ export function prepare({ repo = ROOT, dryRun = false, override = null, date = t
 }
 
 /*
- * Guard #2, before tagging: the version is new, untagged, and every manifest carries it.
+ * The bump the commits between the previous tag and `ref` call for, when `version`
+ * falls short of it. A release PR merged after a feat landed, but before the job
+ * recomputed it, would otherwise tag the older, smaller bump. Null when it is enough.
+ */
+export function underCount(repo, version, ref) {
+  const tag = latestTag(repo, { merged: ref });
+  if (!tag || tag === `v${version}`) return null; // first release, or already tagged (reported separately)
+  const plan = planRelease({ current: version, latestTag: tag, commits: commitsSince(repo, tag, ref) });
+  if (!plan.release) return null;
+  const required = bumpVersion(plan.base, plan.derived);
+  if (compareVersions(version, required) >= 0) return null;
+  return (
+    `${version} under-counts the release: the commits since ${tag} call for a ${plan.derived} bump ` +
+    `(at least ${required}), from:\n${plan.drivers.map((c) => `  ${c.sha} ${c.subject}`).join('\n')}`
+  );
+}
+
+/* Run the bundle validator from the tree of `at`, in a temporary worktree. */
+function validateAt(repo, at) {
+  const dir = mkdtempSync(join(tmpdir(), 'dev-kit-verify-'));
+  try {
+    git(repo, ['worktree', 'add', '--quiet', '--detach', dir, at]);
+    return spawnSync(process.execPath, [join(dir, 'scripts', 'validate-codex-plugin.mjs')], { cwd: dir, encoding: 'utf8' });
+  } finally {
+    spawnSync('git', ['worktree', 'remove', '--force', dir], { cwd: repo });
+    rmSync(dir, { recursive: true, force: true });
+    spawnSync('git', ['worktree', 'prune'], { cwd: repo });
+  }
+}
+
+/*
+ * Guard #2, before tagging: the version is new, untagged, at least the bump the commits
+ * call for, every manifest carries it, and the bundle validates.
  * `at` names the commit about to be tagged; its tree is checked instead of the working tree.
  */
 export function verifyBeforeTag({ repo = ROOT, version, at = null }) {
@@ -367,8 +425,12 @@ export function verifyBeforeTag({ repo = ROOT, version, at = null }) {
   if (tagExists(repo, `v${version}`)) errors.push(`v${version} is already tagged.`);
   const top = latestTag(repo, { merged: false });
   if (top && compareVersions(version, top) <= 0) errors.push(`${version} is not newer than the latest tag ${top}.`);
-  const validate = spawnSync(process.execPath, [join(repo, 'scripts', 'validate-codex-plugin.mjs')], { encoding: 'utf8' });
-  if (validate.status !== 0) errors.push(`The bundle does not validate:\n${validate.stderr || validate.stdout}`);
+  const short = underCount(repo, version, at ?? 'HEAD');
+  if (short) errors.push(short);
+  const validate = at
+    ? validateAt(repo, at)
+    : spawnSync(process.execPath, [join(repo, 'scripts', 'validate-codex-plugin.mjs')], { encoding: 'utf8' });
+  if (validate.status !== 0) errors.push(`The bundle ${at ? `at ${at} ` : ''}does not validate:\n${validate.stderr || validate.stdout}`);
   return errors;
 }
 

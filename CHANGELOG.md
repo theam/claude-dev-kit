@@ -10,6 +10,9 @@ PR merges and the tag is published. Pull requests add entries under
 
 ## [Unreleased]
 
+### Fixed
+- **Release workflow follow-ups (#166, #109).** For maintainers who cut kit releases; installed clients see no change. Guard #2 now fails instead of tagging a version smaller than the commits since the previous tag call for (a release PR merged before it was refreshed), and it validates the bundle at the commit it tags rather than the runner's checkout. A dispatched `--bump` can only raise the bump. The release PR job does nothing while a merged version waits for its tag, and skips the force-push when `chore/release-next` already has the same tree. When the release App is configured but its token can't be created, the run fails after the `GITHUB_TOKEN` fallback instead of staying green. `forbid-version-file` grants the release exemption only to branches in this repository, so a fork PR can no longer claim it by naming its branch `chore/release-*` and adding a `chore(release):` commit (the check runs the PR's own copy of the script, so a PR that also edits the check still needs review to catch it). CONTRIBUTING explains how to recover when Guard #2 or Guard #3 fails.
+
 ## [0.20.0] - 2026-12-08
 
 ### Added

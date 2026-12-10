@@ -4,16 +4,22 @@ name: Release
 # This workflow owns it, with scripts/release.mjs doing the work:
 #
 # - publish: when the version file on main names a version with no tag yet
-#   (a release PR just merged), check Guard #2, tag it, publish the GitHub
+#   (a release PR just merged), check Guard #2 (including that the version is
+#   at least the bump the commits call for), tag it, publish the GitHub
 #   Release from its CHANGELOG section, then check Guard #3.
 # - release-pr: recompute the next version from the commits since the latest
 #   tag and keep one `chore(release): X.Y.Z` PR open from chore/release-next.
+#   It does nothing while a merged version waits for its tag, and skips the
+#   push when the release commit's tree is already on chore/release-next.
 #
 # release-pr opens the PR with a GitHub App token, not GITHUB_TOKEN: a PR that
 # GITHUB_TOKEN opens or pushes to does not run pull_request workflows, so the
 # required verify and forbid-version-file checks would never report on it.
-# Without the App, release-pr still pushes chore/release-next with GITHUB_TOKEN
-# and a maintainer opens the PR by hand. Setup: CONTRIBUTING.md -> Releases.
+# Without the App (RELEASE_APP_CLIENT_ID unset), release-pr still pushes
+# chore/release-next with GITHUB_TOKEN and a maintainer opens the PR by hand.
+# With the variable set, a failed App token still takes that fallback, then
+# fails the run so an expired key or a missing install shows up.
+# Setup and recovery: CONTRIBUTING.md -> Releases.
 
 on:
   push:
@@ -59,7 +65,7 @@ jobs:
             echo "target=$(jq -r .versionCommit "$RUNNER_TEMP/plan.json")"
           } >> "$GITHUB_OUTPUT"
 
-      - name: Guard 2 - the version is new and every manifest carries it
+      - name: Guard 2 - the version is new, covers the commits' bump, and every manifest and the bundle at the target check out
         if: steps.state.outputs.tagged == 'false'
         env:
           VERSION: ${{ steps.state.outputs.version }}
@@ -97,6 +103,7 @@ jobs:
     steps:
       # Optional: when the App is missing or not installed, the push step falls back to
       # GITHUB_TOKEN and a maintainer opens the PR by hand, so the required checks run.
+      # continue-on-error lets that fallback run; the last step fails the run afterwards.
       - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: app
         if: vars.RELEASE_APP_CLIENT_ID != ''
@@ -166,9 +173,19 @@ jobs:
           auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
           echo "::add-mask::$auth"
           # The header goes through the environment, not argv, so no process listing shows it.
-          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader \
-            GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" \
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth"
+          # Same tree as the open branch (a queued run on the same tip of main, a re-run):
+          # skip the push, so checks don't re-run and approvals stay.
+          pushed=true
+          if git fetch --quiet origin chore/release-next 2>/dev/null \
+            && [ "$(git rev-parse 'HEAD^{tree}')" = "$(git rev-parse 'FETCH_HEAD^{tree}')" ]; then
+            echo "chore/release-next already carries this release commit's tree; not pushing."
+            pushed=false
+          else
             git push --force origin chore/release-next
+          fi
+          unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
           # --head matches a branch name in any fork. Only a PR from this repository's own
           # branch is the release PR; a fork's chore/release-next must never be rewritten.
           pr=$(gh pr list --head chore/release-next --base main --state open --json number,isCrossRepository \
@@ -176,7 +193,9 @@ jobs:
           if [ -z "$APP_TOKEN" ]; then
             # A push or PR from GITHUB_TOKEN runs no pull_request workflows: a human has to.
             cat "$RUNNER_TEMP/body.md" >> "$GITHUB_STEP_SUMMARY"
-            if [ -n "$pr" ]; then
+            if [ -n "$pr" ] && [ "$pushed" = false ]; then
+              echo "Release PR #$pr is already open on this tree; nothing to update."
+            elif [ -n "$pr" ]; then
               echo "::warning::No release App token, so release PR #$pr has no checks on the new commit. Set its title to 'chore(release): $NEXT' and its body from this run's summary, then close and reopen it to run the required checks."
             else
               echo "::warning::No release App token, so no PR was opened. Open it by hand (title 'chore(release): $NEXT', body from this run's summary) so the required checks run: https://github.com/$REPO/compare/main...chore/release-next?expand=1"
@@ -188,3 +207,12 @@ jobs:
           else
             gh pr create --base main --head chore/release-next --title "chore(release): $NEXT" --body-file "$RUNNER_TEMP/body.md"
           fi
+
+      # RELEASE_APP_CLIENT_ID is set, so the App is expected: a failed token (an expired key,
+      # an App that is not installed) fails the run after the fallback above, instead of
+      # leaving it green. To run without the App on purpose, unset the variable.
+      - name: Fail when the release App token could not be created
+        if: ${{ !cancelled() && steps.app.outcome == 'failure' }}
+        run: |
+          echo "::error::RELEASE_APP_CLIENT_ID is set but the release App token could not be created (expired key, or the App is not installed on this repository). chore/release-next was handled with GITHUB_TOKEN instead. Fix the App, or unset RELEASE_APP_CLIENT_ID to run without it. See CONTRIBUTING.md -> Releases."
+          exit 1

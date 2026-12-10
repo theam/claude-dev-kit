@@ -82,11 +82,11 @@ Users only receive a change once it ships in a release: a new `version` in `.cla
 
 **How a release is cut** (`.github/workflows/release.yml`, running `scripts/release.mjs`):
 
-1. On every push to `main` (and on manual dispatch, which can override the bump), the job computes the next version from the commits since the latest `v*` tag, writes it to `.claude-plugin/plugin.json`, moves `[Unreleased]` under `## [X.Y.Z] - <date>`, and rebuilds the bundle so every generated manifest matches.
-2. It keeps one PR open: `chore(release): X.Y.Z` from `chore/release-next`. The commit subject and the branch are what let it through `forbid-version-file`. The PR body lists the commits that drove the bump and flags breaking ones.
-3. **Merging that PR is the release decision.** The publish job checks the version is newer than every tag (Guard #2), tags `vX.Y.Z`, publishes the GitHub Release as Latest with that CHANGELOG section as notes, then checks the tag carries the version in every manifest (Guard #3).
+1. On every push to `main` (and on manual dispatch, which can raise the bump), the job computes the next version from the commits since the latest `v*` tag, writes it to `.claude-plugin/plugin.json`, moves `[Unreleased]` under `## [X.Y.Z] - <date>`, and rebuilds the bundle so every generated manifest matches. While a merged release is waiting for its tag, it does nothing. When the release commit's tree is already on `chore/release-next`, it skips the push, so checks don't re-run.
+2. It keeps one PR open: `chore(release): X.Y.Z` from `chore/release-next`. The commit subject and a branch in this repository are what let it through `forbid-version-file`; a fork PR never gets that exemption (#109). The check runs the copy of the script in the PR, so a PR that edits the check itself (or `ci.yml`) is caught by review, not by the check. The PR body lists the commits that drove the bump and flags breaking ones.
+3. **Merging that PR is the release decision.** The publish job runs Guard #2 on the merged commit: the version is newer than every tag, it is at least the bump the commits since the previous tag call for, every manifest carries it, and the bundle at that commit validates. Then it tags `vX.Y.Z`, publishes the GitHub Release as Latest with that CHANGELOG section as notes, and checks the tag carries the version in every manifest (Guard #3).
 
-Every push to `main` recomputes the release PR, so a bump overridden by dispatch lasts only until the next push: merge it before anything else lands, or dispatch again. Merge the release PR only when its last update came after the latest push to `main`.
+A dispatched `--bump` can only raise the bump, never lower it below what the commits call for: Guard #2 would refuse that version. Every push to `main` recomputes the release PR, so a raised bump lasts only until the next push: merge it before anything else lands, or dispatch again. Merge the release PR only when its last update came after the latest push to `main`. If a `feat:` lands after that update and you merge anyway, Guard #2 fails instead of tagging the smaller bump.
 
 Preview locally, without writing anything: `node scripts/release.mjs prepare --dry-run`. If commits landed but `[Unreleased]` is empty, the job opens no PR and leaves a warning on the run.
 
@@ -98,7 +98,14 @@ Preview locally, without writing anything: `node scripts/release.mjs prepare --d
 
 Do not add the App to any bypass list for `main` (branch protection or rulesets): the release PR must pass the same required checks and review as every other PR. `publish` needs no App.
 
-**Without the App** (not set up yet, or not installed), `release-pr` still pushes `chore/release-next` with `GITHUB_TOKEN` and leaves a warning on the run instead of opening the PR. Open it by hand from the compare link in that warning, titled `chore(release): X.Y.Z` with the run summary as the body: a PR a person opens runs the required checks. If the release PR is already open, the new commit has no checks: update its title and body, then close and reopen it.
+**Without the App**, `release-pr` still pushes `chore/release-next` with `GITHUB_TOKEN` and leaves a warning on the run instead of opening the PR. Open it by hand from the compare link in that warning, titled `chore(release): X.Y.Z` with the run summary as the body: a PR a person opens runs the required checks. If the release PR is already open, the new commit has no checks: update its title and body, then close and reopen it.
+
+Setting `RELEASE_APP_CLIENT_ID` means the App is expected. If its token can't be created (an expired key, or the App is not installed on the repo), `release-pr` takes the same fallback and then fails the run, so the problem is visible instead of a green run. Fix the App, or unset `RELEASE_APP_CLIENT_ID` to run without it on purpose.
+
+**When a guard fails:**
+
+- **Guard #2** (before tagging): nothing was tagged or published. Every later push to `main` fails at `publish` again, and `release-pr` doesn't run, until it passes. The guard checks the commit that last changed `.claude-plugin/plugin.json`, so the fix must change that file again. Fix any broken bundle on `main` first (a normal `fix:` PR). Then open a PR from a `chore/release-*` branch in this repository, with a `chore(release): X.Y.Z` commit that sets the version file to the version the error asks for (for a bundle failure alone, the patch after the untagged version, which is then skipped), renames the CHANGELOG heading to match, moves any entries that landed under `[Unreleased]` since (the late `feat:` among them) under that heading, and rebuilds (`node scripts/build-codex-plugin.mjs`). `release.mjs prepare` refuses to run while the version is untagged, so make this commit by hand. Merging it lets the next `publish` run tag it.
+- **Guard #3** (after tagging): the tag and the GitHub Release exist, but the tagged tree doesn't carry the version. Delete both (`gh release delete vX.Y.Z --cleanup-tag`), fix the cause, then dispatch the Release workflow on `main` (Actions → Release → Run workflow). `publish` tags it again.
 
 **Still manual:**
 
