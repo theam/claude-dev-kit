@@ -10,6 +10,9 @@ PR merges and the tag is published. Pull requests add entries under
 
 ## [Unreleased]
 
+### Fixed
+- **The kit's hooks no longer fail on machines without Node (#173).** The telemetry hooks (`SessionStart`, `Stop`, `SessionEnd`) ran `node` for every user, even with telemetry off, so without Node on `PATH` every turn ended with "Stop hook failed". Each hook now checks for `node` first and exits quietly when it is missing. The check is POSIX shell, so it runs in `sh` on macOS and Linux and in Git Bash on Windows; a test pins it on every hook, and a Windows CI job runs that test under Git Bash. The README now lists Node.js as a prerequisite, with what needs it, and adds the error to the troubleshooting table.
+
 ## [0.20.0] - 2026-12-08
 
 ### Added
