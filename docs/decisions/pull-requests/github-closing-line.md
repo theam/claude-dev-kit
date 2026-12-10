@@ -1,5 +1,5 @@
 ---
-title: Story PRs end with `Closes #<number>` when GitHub is both tracker and PR host
+title: Story PRs carry a `Closes #<number>` line when GitHub is both tracker and PR host
 topic: pull-requests
 status: accepted
 date: 2026-12-10
@@ -15,7 +15,7 @@ GitHub closes an issue on merge only when the PR body has a closing keyword. `cr
 
 ## Decision
 
-When `tracker.type` is `github` and `prHost` is `github`, the PR body ends with exactly `Closes #<number>` (`Closes <owner>/<repo>#<number>` for an issue in another repo), and `create-pr` confirms it by reading back `closingIssuesReferences`. Every other tracker or host keeps `Issue: <link>`. `pr-review` treats a missing or different line on such a story PR as a blocking finding.
+When `tracker.type` is `github` and `prHost` is `github`, the PR body's last line before the AI footer is exactly `Closes #<number>` (`Closes <owner>/<repo>#<number>` for an issue in another repo), and `create-pr` confirms it by reading back `closingIssuesReferences`. Every other tracker or host keeps `Issue: <link>`. `pr-review` treats a missing or different line on such a story PR as a blocking finding.
 
 ## Reason and alternatives
 

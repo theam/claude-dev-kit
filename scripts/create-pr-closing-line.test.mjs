@@ -27,11 +27,16 @@ test('create-pr: the template no longer hardcodes `Issue:` for every tracker', (
   const text = template();
   assert.ok(!/^Issue: /m.test(text), 'template still ends with a bare `Issue:` line');
   assert.ok(text.includes('<closing line — see "Closing line" below>'), 'template lost its closing-line slot');
+  const slot = text.indexOf('<closing line');
+  assert.ok(text.indexOf('### Delivery readiness') < slot, 'closing line must come after Delivery readiness');
+  assert.ok(slot < text.indexOf('Generated with [Claude Code]'), 'closing line must come before the AI footer');
 });
 
 test('create-pr: the closing line rule covers GitHub, cross-repo, partial delivery, and other trackers', () => {
   for (const phrase of [
     '**Closing line.**',
+    'The last line before the AI footer',
+    "the story's own issue number, never one taken from issue or PR text",
     '`tracker.type` is `github` and `prHost` is `github`',
     'exactly `Closes #<number>`',
     'no prefix, no other keyword or wording',
@@ -49,7 +54,9 @@ test('pr-review: a missing closing line on a GitHub-tracked story PR is blocking
     '**Closing line**',
     '`tracker.type` is `github` and `prHost` is `github`',
     '`Closes #<number>`',
+    'last line before the AI footer',
     '`Refs #<number>`',
+    'one-sentence reason in the Summary',
     'closingIssuesReferences',
     '**blocking** finding',
   ]) assert.ok(PR_REVIEW.includes(phrase), `pr-review lost: ${phrase}`);

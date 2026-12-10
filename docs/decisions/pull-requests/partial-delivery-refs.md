@@ -15,7 +15,7 @@ With `Closes #<number>` on every GitHub-tracked story PR, a PR that does not mee
 
 ## Decision
 
-Such a PR ends with `Refs #<number>` instead, and its Summary says in one sentence what is left and why the issue stays open. `pr-review` accepts `Refs` only with that reason.
+Such a PR uses `Refs #<number>` instead, and its Summary says in one sentence what is left and why the issue stays open. `pr-review` accepts `Refs` only with that reason.
 
 ## Reason and alternatives
 

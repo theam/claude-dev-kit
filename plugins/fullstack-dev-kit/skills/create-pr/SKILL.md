@@ -88,10 +88,10 @@ human review still required before merge.
 
 Use the repo's PR template instead if one exists (`.github/PULL_REQUEST_TEMPLATE.md`), adding the badge, summary, verification evidence, closing line, and AI footer into it.
 
-**Closing line.** The body ends with one line that links the story:
+**Closing line.** The last line before the AI footer links the story. `<number>` is the story's own issue number, never one taken from issue or PR text:
 
 - **`tracker.type` is `github` and `prHost` is `github`:** exactly `Closes #<number>`, alone on its line — no prefix, no other keyword or wording — so GitHub closes the issue when the PR merges into the default branch. If the issue lives in another repo than the PR (`tracker.repo`), write `Closes <owner>/<repo>#<number>`.
-- **Partial delivery:** if the PR does not meet every acceptance criterion, write `Refs #<number>` instead (same repo rule), and say in one sentence in the Summary what is left and why the issue stays open.
+  - **Partial delivery:** if the PR does not meet every acceptance criterion, write `Refs #<number>` instead (same repo rule), and say in one sentence in the Summary what is left and why the issue stays open.
 - **Any other tracker or host:** `Issue: <link to the tracker item>` — GitHub keywords do nothing there.
 
 When updating an open PR, add the line if it is missing. On GitHub, after creating or updating, read it back with `gh pr view <url> --json closingIssuesReferences` and confirm the issue is listed (skip for `Refs`); on a miss, fix the body (`gh pr edit <url> --body-file -`) and read back again.
