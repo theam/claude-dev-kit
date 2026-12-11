@@ -1,6 +1,6 @@
 /*
- * Each plan-* trio is a skill, a command, and an agent. The playbook lives in the
- * skill. The command and the agent still have to carry the same guardrail phrases,
+ * Each trio is a skill, a command, and an agent (plan-definition, plan-backlog,
+ * delegate-backlog). The playbook lives in the skill. The command and the agent still have to carry the same guardrail phrases,
  * or a host that loads only one of the files drops the rule.
  *
  * Byte-identical text is the wrong check for this prose. The phrases already differ
@@ -51,6 +51,31 @@ const TRIOS = [
       'navigable artifact',
       'ships no workflow runner',
       'no `/builder` comments, no `codex-builder.yml`',
+    ],
+  },
+  {
+    name: 'delegate-backlog',
+    files: [
+      'skills/delegate-backlog/SKILL.md',
+      'commands/delegate-backlog.md',
+      'agents/backlog-delegator.md',
+    ],
+    // The provider-contract phrases ("never auto-merge", "read-back", "do not fall
+    // through", "ships no workflow", "untrusted", "workflow_dispatch", ...) are pinned
+    // in delegation-provider.test.mjs and are not repeated here.
+    // Left unpinned on purpose: "verify" is too generic to pin (read-back and "do not
+    // fall through" carry it); the run "manifest" is post-approval progress tracking
+    // the skill and agent run, not a safety rule; "one branch" per issue is what the
+    // provider produces, not something the command enforces.
+    phrases: [
+      'approved backlog',
+      'approval gate',
+      'pr-review',
+      'fix-pr',
+      'in-session gates',
+      'never scaffold one',
+      'never report a pr number the api did not return',
+      'never fabricate a trigger',
     ],
   },
 ];
