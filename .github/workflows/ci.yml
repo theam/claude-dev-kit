@@ -21,7 +21,7 @@ jobs:
       - name: Validate the plugin bundle
         run: node scripts/validate-codex-plugin.mjs
 
-      # 2. Zero-dep test suite (node:test): drift guard + PR-create detector + contract parity + plan-trio phrases + delegation provider + release tooling + hook Node guard.
+      # 2. Zero-dep test suite (node:test): drift guard + PR-create detector + contract parity + trio phrases + delegation provider + release tooling + hook Node guard.
       - name: Run tests
         run: node --test scripts/*.test.mjs
 
