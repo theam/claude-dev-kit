@@ -91,7 +91,7 @@ The kit is a Claude Code **plugin** (and an [Agent Plugins 1.0.0](https://agent-
 
 **Prerequisites:** [Claude Code](https://code.claude.com) (`claude --version`) and the [GitHub CLI](https://cli.github.com) authenticated (`gh auth status`).
 
-[Node.js](https://nodejs.org) 18 or later (the current LTS is recommended; `node --version`) runs the setup wizard (`npm create`), the PR's Cost section (`create-pr` runs `scripts/session-cost.mjs`), and opt-in telemetry. Without Node on `PATH`, the kit's session hooks exit quietly. On Windows, Claude Code runs those hooks through Git Bash, so install [Git for Windows](https://gitforwindows.org).
+[Node.js](https://nodejs.org) 18 or later (the current LTS is recommended; `node --version`) runs the setup wizard (`npm create`), the PR description's fixed text and its Cost section (`create-pr` runs `scripts/pr-body.mjs`, which runs `scripts/session-cost.mjs`; without Node the agent writes that text by hand and runs the same check with `grep`), and opt-in telemetry. Without Node on `PATH`, the kit's session hooks exit quietly. On Windows, Claude Code runs those hooks through Git Bash, so install [Git for Windows](https://gitforwindows.org).
 
 ### Recommended: the setup wizard
 
@@ -306,7 +306,7 @@ Full **`/fullstack-dev-kit:work-story <TICKET>`** flow is ticket-first (it fetch
 | `figma-fetch` | skill | Frame hierarchy + text content from a Figma URL |
 | `coverage-check` | skill | Runs the repo's coverage command (non-interactive, time-limited), enforces the project's coverage bar (default 95%) when it has one |
 | `e2e-generate` | skill | Playbook for creating/updating e2e tests, run non-interactively under a time limit |
-| `create-pr` | skill | Branch, commit, and PR — only after all gates pass; the PR gets a Cost section (tokens + estimated cost, computed locally); with GitHub Issues it ends `Closes #N`, so the issue closes on merge |
+| `create-pr` | skill | Branch, commit, and PR — only after all gates pass. The agent writes only the free text; `scripts/pr-body.mjs` adds the badge, headings, closing line, Cost section (tokens + estimated cost, computed locally) and AI footer, and checks they're all there before the PR is created; with GitHub Issues it ends `Closes #N`, so the issue closes on merge |
 | `pr-review` | skill | Review playbook: findings by dimension, verdict, AC check (incl. whether a GitHub-tracked story PR closes its issue) |
 | `fix-pr` | skill | Playbook: findings → fixes → re-verified gates → push |
 | `guided-review` | skill | Prepares a human reviewer: reading order, what to skim, the flow, how to check it, questions for the author. Runs or reuses `pr-review`, pins each finding to its stop, and ends with the agent's verdict as its opinion. Never approves, posts, or submits a verdict |

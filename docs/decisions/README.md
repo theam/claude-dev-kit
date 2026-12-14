@@ -5,4 +5,6 @@ Generated from the entries in this folder and rebuilt on every write. Do not edi
 ## pull-requests
 
 - [A PR that delivers part of a story uses `Refs #<number>`](pull-requests/partial-delivery-refs.md) — accepted — #186
+- [A script writes the PR description's fixed text and checks it before the PR is created](pull-requests/pr-body-built-by-script.md) — accepted — #191
 - [Story PRs carry a `Closes #<number>` line when GitHub is both tracker and PR host](pull-requests/github-closing-line.md) — accepted — #186
+- [Without Node, the PR description check is a list of `grep` commands pinned to the script](pull-requests/pr-body-check-without-node.md) — accepted — #191
