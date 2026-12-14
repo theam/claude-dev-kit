@@ -67,9 +67,14 @@ const GROUPS = [
     phrases: ['cutoff'],
   },
   {
-    name: 'replay-story reads when the original PR opened',
+    name: 'replay-story skill: cutoff source and blindness',
     files: ['skills/replay-story/SKILL.md'],
-    phrases: ['createdat'],
+    phrases: [
+      'createdat',
+      // Blindness: PR text never reaches the model, and the replay runs in an isolated agent.
+      'only the key reaches you',
+      'delegate the run to the `coding-agent` subagent',
+    ],
   },
 ];
 

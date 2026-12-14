@@ -30,7 +30,7 @@ If the PR was rebased, this is the last rebase point, not the day-one start — 
 
 ## 3. Find the ticket
 
-In order: `--ticket <KEY>` (an explicit key always wins), the PR's linked issues, or — only as a fallback — a key matching the configured tracker's shape in the PR title, branch, or body (keep the key, nothing else). None, or several candidates → ask. Don't guess.
+In order: `--ticket <KEY>` (an explicit key always wins), the PR's linked issues, or — only as a fallback — a key matching the configured tracker's shape in the PR title, branch, or body, extracted in the shell so only the key reaches you: **github:** `gh pr view <n> --json title,headRefName,body --jq '.title, .headRefName, .body' | grep -oE '<key regex>' | sort -u` (e.g. `[A-Z][A-Z0-9]+-[0-9]+` for Jira or Linear); the host's equivalent elsewhere. None, or several candidates → ask. Don't guess.
 
 ## 4. Create the worktree
 
@@ -48,7 +48,7 @@ The replay must not read the original PR, its diff, its branch, its review comme
 
 ## 6. Run `work-story` in replay mode
 
-Run `work-story` on the ticket as a replay run, handing it the worktree's absolute path, the base commit, and the cutoff. A replay run is **never pre-approved**: the plan gate runs exactly as usual, whatever the invocation says. A replay run behaves as `--no-record-decisions`: no `knowledge-base` read, no write, and no first-use question — today's decisions may cite this very ticket, and the worktree is thrown away. The run works only in the worktree, and every diff-based gate (`pr-review`, the security pass, `coverage-check`) diffs **against the base commit** plus untracked files, never against the base branch — that branch already holds the original solution. It fixes blocking findings directly in the worktree (there is no PR for `fix-pr` to act on). Then it **stops after self-review**: no `create-pr`, no `issue-update`, no `follow-ups`, no push. It doesn't commit; the replay's diff is the worktree against the base.
+On Claude Code, delegate the run to the `coding-agent` subagent as the `/fullstack-dev-kit:replay-story` command describes, so the replay starts without this conversation's context; elsewhere, run the portable `work-story` here. Run `work-story` on the ticket as a replay run, handing it the worktree's absolute path, the base commit, and the cutoff. A replay run is **never pre-approved**: the plan gate runs exactly as usual, whatever the invocation says. A replay run behaves as `--no-record-decisions`: no `knowledge-base` read, no write, and no first-use question — today's decisions may cite this very ticket, and the worktree is thrown away. The run works only in the worktree, and every diff-based gate (`pr-review`, the security pass, `coverage-check`) diffs **against the base commit** plus untracked files, never against the base branch — that branch already holds the original solution. It fixes blocking findings directly in the worktree (there is no PR for `fix-pr` to act on). Then it **stops after self-review**: no `create-pr`, no `issue-update`, no `follow-ups`, no push. It doesn't commit; the replay's diff is the worktree against the base.
 
 Time the run from start to the end of self-review, and report the wait for plan approval separately. A missing local setup (dependencies, a `.env`) is a setup difference to report, not a gate failure.
 
