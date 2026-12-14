@@ -55,6 +55,22 @@ const GROUPS = [
     ],
     phrases: ['replay run behaves as `--no-record-decisions`'],
   },
+  {
+    // The ticket may carry the original's delivery summary; the cutoff is when that PR opened.
+    name: 'replay cutoff for ticket comments',
+    files: [
+      'skills/replay-story/SKILL.md',
+      'commands/replay-story.md',
+      'agents/coding-agent.md',
+      'codex/skills/work-story/SKILL.md',
+    ],
+    phrases: ['cutoff'],
+  },
+  {
+    name: 'replay-story reads when the original PR opened',
+    files: ['skills/replay-story/SKILL.md'],
+    phrases: ['createdat'],
+  },
 ];
 
 for (const group of GROUPS) {

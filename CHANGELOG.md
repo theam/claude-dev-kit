@@ -11,7 +11,7 @@ PR merges and the tag is published. Pull requests add entries under
 ## [Unreleased]
 
 ### Added
-- **`replay-story` — replay a merged PR's story with the kit and compare (#116).** `/fullstack-dev-kit:replay-story <merged PR>` creates a detached worktree at the commit the PR started from, runs `work-story` on the same ticket with the plan gate, stops after self-review, and prints a side-by-side comparison with the original: diff size and shape, tests, gates, review findings, and which original review comments the gates caught. The replay stays blind to the original until it finishes. It never pushes, opens a PR, or touches the ticket; the summary is saved as Markdown only on request. `coding-agent` and the portable `work-story` honor the replay run, and a test pins that contract. The README gains "Compare it on your own repo".
+- **`replay-story` — replay a merged PR's story with the kit and compare (#116).** `/fullstack-dev-kit:replay-story <merged PR>` creates a detached worktree at the commit the PR started from, runs `work-story` on the same ticket with the plan gate, stops after self-review, and prints a side-by-side comparison with the original: diff size and shape, tests, gates, review findings, and which original review comments the gates caught. The replay stays blind to the original until it finishes: it records no decisions (it runs as `--no-record-decisions`), and it reads only the ticket comments made before the original PR opened. It never pushes, opens a PR, or touches the ticket; the summary is saved as Markdown only on request. `coding-agent` and the portable `work-story` honor the replay run, and a test pins that contract. The README gains "Compare it on your own repo".
 
 ## [0.20.1] - 2026-12-14
 

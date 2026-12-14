@@ -75,8 +75,8 @@ applicable** (reason + recommendation) — never silently skip. A `gates` policy
 Run **`pr-review`** on the full diff. Fix blocking findings (its counterpart playbook is
 **`fix-pr`**) and re-verify; note the non-blocking ones.
 
-**Replay runs.** When run by `replay-story`, you get a worktree path and a base commit. A replay
-run is never pre-approved, whatever the invocation says.
+**Replay runs.** When run by `replay-story`, you get a worktree path, a base commit, and a cutoff
+(when the original PR opened). A replay run is never pre-approved, whatever the invocation says.
 - A replay run behaves as `--no-record-decisions`: no `knowledge-base` read, no write, and no
   first-use question. Today's decisions may cite this very ticket, and the worktree is thrown
   away.
@@ -85,7 +85,10 @@ run is never pre-approved, whatever the invocation says.
 - Every diff-based gate (`pr-review`, the security pass, `coverage-check`) diffs against the base
   commit plus untracked files, never against the base branch — it already holds the original
   solution.
-- Don't read the original PR, ticket comments made after it opened, or any later commit.
+- Don't read the original PR or any later commit. Drop every ticket comment created at or after
+  the cutoff before reading the ticket, comparing in UTC — on GitHub, in the shell:
+  `--jq '.comments |= map(select(.createdAt < "<cutoff>"))'`. Ignore the ticket's status and any
+  linked-PR or close events.
 - Run steps 1–5. Fix blocking findings yourself in the worktree and don't run `fix-pr` — there is
   no PR, and it commits, replies, and files tracker issues. Don't commit.
 - Then stop after self-review: no `create-pr`, no `issue-update`, no `follow-ups`, no push. Hand
