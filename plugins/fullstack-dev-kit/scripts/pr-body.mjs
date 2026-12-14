@@ -5,8 +5,10 @@
  * create-pr writes only the free-text sections (a JSON file); this script adds every
  * fixed piece the model used to copy by hand: the AI badge, the title and section
  * headings, the closing line (#186), the Cost section (from session-cost.mjs) and the
- * AI footer. `check` confirms those pieces are in a body; with `--fix` it adds each
- * missing one once, re-checks once, and reports what is still missing. Zero deps.
+ * AI footer. `check` confirms those pieces are in a body, and that no other closing
+ * keyword would close a different issue; with `--fix` it adds each missing piece once
+ * (and drops stray closing-keyword lines), re-checks once, and reports what is still
+ * missing. Zero deps.
  *
  *   node <kit>/scripts/pr-body.mjs build --sections <file|-> [--issue <n>] [--partial]
  *        [--issue-url <url>] [--agent claude-code|codex] [--cost-file <file>]
@@ -52,6 +54,9 @@ const REQUIRED = [
   ['decisions', HEADINGS[4]],
 ];
 const REPO_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+/* A GitHub closing keyword and the issue it closes (GitHub acts on these anywhere in a body). */
+const KEYWORD_SRC = '\\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\\b:?\\s+(?:[A-Za-z0-9_.-]+\\/[A-Za-z0-9_.-]+)?#\\d+\\b';
+const KEYWORD_LINE = new RegExp(`^\\s*${KEYWORD_SRC}\\s*$`, 'i');
 const AGENTS = ['claude-code', 'codex'];
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -82,7 +87,7 @@ export function closingLine({ config = {}, origin = '', issue, partial = false, 
     const sameRepo = !repo || (origin && origin.toLowerCase() === String(repo).toLowerCase());
     return `${partial ? 'Refs' : 'Closes'} ${sameRepo ? '' : repo}#${issue}`;
   }
-  if (!/^https?:\/\/[^\s<>`]+$/.test(String(issueUrl ?? ''))) {
+  if (!/^https?:\/\/[A-Za-z0-9\-._~:/?#[\]@!&+,;=%]+$/.test(String(issueUrl ?? ''))) {
     throw new InputError('--issue-url must be the tracker item\'s http(s) link (no spaces) for this tracker/host');
   }
   return `Issue: ${issueUrl}`;
@@ -109,7 +114,11 @@ export function validateSections(raw) {
       if (!s || !oneLine(s.heading) || typeof s.body !== 'string') {
         throw new InputError('each templateSections item needs a one-line heading and a string body');
       }
-      out.templateSections.push({ heading: s.heading.trim().replace(/^#+\s*/, ''), body: lf(s.body).trim() });
+      const heading = s.heading.trim().replace(/^#+\s*/, '');
+      if ([...HEADINGS, DELIVERY_HEADING].some((h) => h.slice(4).toLowerCase() === heading.toLowerCase())) {
+        throw new InputError(`templateSections: "${heading}" is a kit heading — put that text in the kit's section instead`);
+      }
+      out.templateSections.push({ heading, body: lf(s.body).trim() });
     }
   }
   return out;
@@ -144,6 +153,19 @@ function withoutFooterFragments(lines) {
   return out;
 }
 
+/* Closing keywords outside code that would close an issue other than through the expected line. */
+function strayKeywords(lines, expectedClosing) {
+  const found = [];
+  let fenced = false;
+  for (const line of lines) {
+    if (/^\s*(```|~~~)/.test(line)) { fenced = !fenced; continue; }
+    if (fenced || line === expectedClosing) continue;
+    const prose = line.replace(/`[^`]*`/g, '');
+    for (const m of prose.matchAll(new RegExp(KEYWORD_SRC, 'gi'))) found.push(m[0]);
+  }
+  return found;
+}
+
 /* What a body lacks: a list of names ('badge', a heading, 'closing line: …', 'footer'). */
 export function checkBody(body, expectedClosing) {
   const lines = lf(body).split('\n');
@@ -160,6 +182,7 @@ export function checkBody(body, expectedClosing) {
   if (foot === -1) missing.push('footer');
   const before = (foot === -1 ? withoutFooterFragments(lines) : lines.slice(0, foot)).filter((l) => l.trim() !== '');
   if (before[before.length - 1] !== expectedClosing) missing.push(`closing line: ${expectedClosing}`);
+  for (const k of strayKeywords(lines, expectedClosing)) missing.push(`stray closing keyword: ${k}`);
   return missing;
 }
 
@@ -177,6 +200,11 @@ export function fixBody(body, expectedClosing) {
     lines = withoutFooterFragments(lines);
     lines.push('', SEPARATOR, ...FOOTER_LINES);
     added.push('footer');
+  }
+  if (missing.some((m) => m.startsWith('stray closing keyword'))) {
+    // A line that is only a closing keyword is the script's to write; one inside prose stays reported.
+    lines = lines.filter((l) => l === expectedClosing || !KEYWORD_LINE.test(l));
+    added.push('removed stray closing-keyword lines');
   }
   if (missing.some((m) => m.startsWith('closing line'))) {
     let foot = footerAt(lines);
@@ -276,7 +304,7 @@ function main(argv) {
       const fixed = fixBody(body, closing);
       body = fixed.body;
       writeFileSync(opts.body, body);
-      for (const a of fixed.added) process.stdout.write(`added: ${a}\n`);
+      for (const a of fixed.added) process.stdout.write(a.startsWith('removed ') ? `${a}\n` : `added: ${a}\n`);
       missing = checkBody(body, closing); // one re-check, never a loop
       for (const m of missing) process.stdout.write(`still missing: ${m}\n`);
     } else {

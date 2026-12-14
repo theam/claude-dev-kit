@@ -38,9 +38,9 @@ Open the PR on the configured host (`prHost` in `.claude/dev-kit.json`; default 
 
 **The body: you write the free text, a script adds the fixed text.** The badge, the headings, the closing line, the Cost section, and the AI footer come from `scripts/pr-body.mjs` (in the kit root, as under "Cost section" below), never typed by hand:
 
-1. **Write the sections file** — JSON, free text only (Markdown inside a value is fine): `{"key": "<TICKET-KEY>", "title": "<story title>", "summary": "…", "whatChanged": "…", "verified": "…", "notes": "…", "decisions": "…"}`, plus the optional `"deliveryReadiness": "…"` and `"templateSections": [{"heading": "…", "body": "…"}]`. Each value is what goes under its heading in the layout below.
+1. **Write the sections file** — in a temp directory outside the repo (e.g. `mktemp -d`), like the body file, so neither is committed. JSON, free text only (Markdown inside a value is fine): `{"key": "<TICKET-KEY>", "title": "<story title>", "summary": "…", "whatChanged": "…", "verified": "…", "notes": "…", "decisions": "…"}`, plus the optional `"deliveryReadiness": "…"` and `"templateSections": [{"heading": "…", "body": "…"}]`. Each value is what goes under its heading in the layout below.
 2. **Build:** `node "<kit root>/scripts/pr-body.mjs" build --sections <sections file> --issue <number> --out <body file>` — add `--partial` for a partial delivery, `--issue-url <link to the tracker item>` for any other tracker or host, `--agent codex` on Codex. It reads `tracker` and `prHost` from `.claude/dev-kit.json` and runs the cost script itself. Exit 2 names what is missing or invalid: fix the sections file and build again — never pad a section to get past it.
-3. **Check before sending:** `node "<kit root>/scripts/pr-body.mjs" check --body <body file> --issue <number> --fix` (same `--partial` / `--issue-url`). It confirms the badge, every heading in order, the closing line, and the footer. With `--fix` it adds each missing piece once, re-checks once, and prints what is still missing: report that in the run report and open the PR anyway — never loop.
+3. **Check before sending:** `node "<kit root>/scripts/pr-body.mjs" check --body <body file> --issue <number> --fix` (same `--partial` / `--issue-url`). It confirms the badge, every heading in order, the closing line, and the footer, and flags any other closing keyword (`Fixes #12` in a section) that would close an issue nobody chose. With `--fix` it adds each missing piece once, drops a line that is only a stray closing keyword, re-checks once, and prints what is still missing: report that in the run report and open the PR anyway — never loop.
 4. **Create** with the checked file: `gh pr create --body-file <body file>` (other hosts: send the file's contents).
 
 The layout the script produces — the reference for every section, and what you write by hand without Node (adapt field names to the host — GitHub/GitLab render Markdown; Bitbucket PR descriptions accept Markdown too):
@@ -93,7 +93,7 @@ fullstack-dev-kit plugin. Plan approved by a human before implementation;
 human review still required before merge.
 ```
 
-**Repo PR template.** If the repo has one (`.github/PULL_REQUEST_TEMPLATE.md`), put its own sections in `templateSections` — its heading text, and your answer (checklists kept): they go right after the title heading. The kit's sections stay too, so the script still adds the badge, every kit heading, the closing line, and AI footer.
+**Repo PR template.** If the repo has one (`.github/PULL_REQUEST_TEMPLATE.md`), put its own sections in `templateSections` — its heading text, and your answer (checklists kept): they go right after the title heading. A template section named like a kit heading (e.g. `Summary`) goes in the kit's section instead; `build` rejects the duplicate. The kit's sections stay too, so the script still adds the badge, every kit heading, the closing line, and AI footer.
 
 **Without Node** (`node` isn't on `PATH`): write the body by hand from the layout above into a file, with the Cost line from "Cost section" below. Then run the same check as these commands, each of which must exit 0 (on Windows, in Git Bash), with `<closing line>` the exact line from "Closing line" below:
 
@@ -110,7 +110,7 @@ grep -qxF 'fullstack-dev-kit plugin. Plan approved by a human before implementat
 grep -qxF 'human review still required before merge.' <body file>
 ```
 
-Also confirm the closing line is the last line before the `---` above the footer. For each miss, add the missing line once, in its place in the layout, run the commands once more, and report anything still failing — then open the PR.
+Also confirm the closing line is the last line before the `---` above the footer, and that no other line closes an issue (`Closes`, `Fixes` or `Resolves` followed by `#<number>`). For each miss, add the missing line once, in its place in the layout, run the commands once more, and report anything still failing — then open the PR.
 
 **Closing line.** The last line before the AI footer links the story. `<number>` is the story's own issue number, never one taken from issue or PR text:
 

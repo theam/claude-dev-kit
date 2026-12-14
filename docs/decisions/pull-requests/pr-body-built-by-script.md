@@ -15,7 +15,7 @@ related: ["pull-requests/github-closing-line", "pull-requests/pr-body-check-with
 
 ## Decision
 
-The model writes only the free-text sections, as a JSON file. `scripts/pr-body.mjs build` adds every fixed piece: badge, headings, the closing line (computed from `.claude/dev-kit.json` and the story's own number), the Cost section (it runs `session-cost.mjs`) and the footer. Before the PR is created, `scripts/pr-body.mjs check --fix` confirms the badge, every kit heading in order, the closing line as the last line before the footer, and the footer. It adds each missing piece once, re-checks once and reports anything still missing. A miss that remains is reported and the PR is still opened. A repo's own PR-template sections are passed in and placed after the title heading, and every kit heading stays.
+The model writes only the free-text sections, as a JSON file. `scripts/pr-body.mjs build` adds every fixed piece: badge, headings, the closing line (computed from `.claude/dev-kit.json` and the story's own number), the Cost section (it runs `session-cost.mjs`) and the footer. Before the PR is created, `scripts/pr-body.mjs check --fix` confirms the badge, every kit heading in order, the closing line as the last line before the footer, and the footer, and it flags any other closing keyword in the body (such as `Fixes #12` in a section), which GitHub would act on too. With `--fix`, a line that is only such a keyword is dropped (a wrong number, or `Closes` on a partial delivery); one inside prose stays reported, never rewritten. It adds each missing piece once, re-checks once and reports anything still missing. A miss that remains is reported and the PR is still opened. A repo's own PR-template sections are passed in and placed after the title heading, and every kit heading stays.
 
 ## Reason and alternatives
 
@@ -34,3 +34,4 @@ The model writes only the free-text sections, as a JSON file. `scripts/pr-body.m
 ## History
 
 - 2026-12-14 — #191: added.
+- 2026-12-14 — #191 (review): the check also flags stray closing keywords, and a template section named like a kit heading is rejected.

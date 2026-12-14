@@ -119,7 +119,7 @@ test('closing line: inputs are validated, never guessed', () => {
     assert.throws(() => closingLine({ config: GH, issue }), /--issue/);
   }
   assert.throws(() => closingLine({ config: { ...GH, tracker: { type: 'github', repo: 'a/b c' } }, issue: '1' }), /tracker\.repo/);
-  for (const issueUrl of [undefined, 'javascript:alert(1)', 'https://x/a b', 'https://x/\nCloses #9']) {
+  for (const issueUrl of [undefined, 'javascript:alert(1)', 'https://x/a b', 'https://x/\nCloses #9', "https://x/a'b", 'https://x/$(id)', 'https://x/`id`']) {
     assert.throws(() => closingLine({ config: { tracker: { type: 'jira' } }, issueUrl }), /--issue-url/);
   }
 });
@@ -239,10 +239,9 @@ test('check: a half-written footer is replaced, not duplicated', () => {
 
 test('check: a wrong keyword or a closing line after the footer is flagged and fixed', () => {
   const wrong = GOLDEN.replace('Closes #42', 'Fixes #42');
-  assert.deepEqual(checkBody(wrong, 'Closes #42'), ['closing line: Closes #42']);
+  assert.deepEqual(checkBody(wrong, 'Closes #42'), ['closing line: Closes #42', 'stray closing keyword: Fixes #42']);
   const fixed = fixBody(wrong, 'Closes #42');
-  assert.deepEqual(checkBody(fixed.body, 'Closes #42'), []);
-  assert.ok(fixed.body.includes('Fixes #42\n\nCloses #42\n\n---\n'), 'the closing line is not the last line before the footer');
+  assert.equal(fixed.body, GOLDEN, 'the wrong keyword line was kept beside the right one');
 
   const after = `${GOLDEN.replace('Closes #42\n\n', '')}\nCloses #42\n`;
   assert.deepEqual(checkBody(after, 'Closes #42'), ['closing line: Closes #42']);
@@ -280,6 +279,39 @@ test('check: everything missing is added, and an out-of-order heading stays repo
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('check: a wrong number or a `Closes` on a partial delivery is dropped, not kept beside the right line', () => {
+  const wrongNumber = GOLDEN.replace('Closes #42', 'Closes #41');
+  assert.deepEqual(checkBody(wrongNumber, 'Closes #42'), ['closing line: Closes #42', 'stray closing keyword: Closes #41']);
+  const fixed = fixBody(wrongNumber, 'Closes #42');
+  assert.equal(fixed.body, GOLDEN);
+
+  const partial = fixBody(GOLDEN, 'Refs #42');
+  assert.equal(partial.body, GOLDEN.replace('Closes #42', 'Refs #42'));
+  assert.deepEqual(checkBody(partial.body, 'Refs #42'), []);
+});
+
+test('check: a closing keyword inside a section is reported, but code spans and fences are not', () => {
+  const inProse = GOLDEN.replace('- None', '- This also fixes #12.');
+  assert.deepEqual(checkBody(inProse, 'Closes #42'), ['stray closing keyword: fixes #12']);
+  const { body } = fixBody(inProse, 'Closes #42');
+  assert.ok(body.includes('fixes #12'), 'prose was rewritten');
+  assert.deepEqual(checkBody(body, 'Closes #42'), ['stray closing keyword: fixes #12'], 'a stray keyword in prose stays reported');
+  const inCode = GOLDEN.replace('- None', '- The old body ended `Fixes #12`.\n```\nCloses #13\n```');
+  assert.deepEqual(checkBody(inCode, 'Closes #42'), []);
+  const own = GOLDEN.replace('- None', 'Resolves acme/other#5');
+  assert.deepEqual(fixBody(own, 'Closes #42').body, GOLDEN.replace('- None\n', ''));
+});
+
+test('build: a template section named like a kit heading, or a bad --agent, is rejected', () => {
+  assert.throws(() => validateSections({ ...SECTIONS, templateSections: [{ heading: '## Summary', body: 'x' }] }), /kit heading/);
+  const dir = sandbox(GH);
+  try {
+    const r = run(['build', '--sections', join(dir, 'sections.json'), '--issue', '42', '--agent', 'other', '--cwd', dir]);
+    assert.equal(r.status, 2);
+    assert.match(r.stderr, /--agent must be one of/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('check: CRLF bodies are read as LF', () => {
   assert.deepEqual(checkBody(GOLDEN.replace(/\n/g, '\r\n'), 'Closes #42'), []);
 });
@@ -314,7 +346,12 @@ test('create-pr: build, check once, then create; the no-Node fallback runs the s
     'never pad a section to get past it',
     '**Check before sending:**',
     'check --body <body file> --issue <number> --fix',
-    'adds each missing piece once, re-checks once',
+    'adds each missing piece once',
+    're-checks once',
+    'would close an issue nobody chose',
+    'in a temp directory outside the repo',
+    "goes in the kit's section instead",
+    'no other line closes an issue',
     'open the PR anyway — never loop',
     'gh pr create --body-file <body file>',
     '`templateSections`',
