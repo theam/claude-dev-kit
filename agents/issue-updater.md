@@ -1,6 +1,6 @@
 ---
 name: issue-updater
-description: Story step subagent. Posts the approved delivery comment on the work item, ensures its owner, and moves it to review with issue-update, using only the content the user approved at the Ship gate. Launched by the main conversation in the work-story flow, never by another subagent.
+description: Story step subagent. Posts the approved delivery comment on the work item, ensures its owner, and moves it to review with issue-update, using only the content the user approved. Launched by coding-agent in the story flow.
 model: inherit
 skills:
   - issue-update

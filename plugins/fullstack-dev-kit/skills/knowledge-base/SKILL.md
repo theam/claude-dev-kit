@@ -20,7 +20,7 @@ Called by the story flow (`coding-agent` / the `work-story` playbook) and by `fi
 | After plan approval | **Write** the plan's decisions and answered questions |
 | Root cause found | **Write** the root cause |
 | After `fix-pr` | **Write** what was fixed, deferred, or discarded, and why |
-| Ship | After the security pass and the Ship gate: the main conversation publishes connector drafts, then `create-pr` gets the §7 report |
+| Ship | After the security pass: publish connector drafts, then `create-pr` gets the §7 report |
 
 Also on request: "turn on decision recording" / "stop recording decisions", and "record this decision".
 
@@ -92,7 +92,7 @@ At each write point, when recording is on and a destination is chosen:
 3. **Sanitize** the entry, any edited entry, and the index per `instructions/knowledge-sanitizing.md`, and collect the kinds of detail you trimmed (its **Trimmed note**) into the entry's record.
 4. **Write or stage** through the adapter, then **rebuild the index**.
    - Markdown is written to the working tree and committed with the story's PR — reviewers see each entry in the diff. Nothing is pushed before the security pass has checked it.
-   - A connector entry is held as a draft, handed to the security pass, and published only after it passes. In the story flow the main conversation publishes at the Ship gate, after the user approves — never `coding-agent` as a subagent, and never `fix-pr` during self-review. Choosing a connector as the destination is consent to publish sanitized entries there; when you run in the main conversation, also show the drafts before publishing. A subagent lists them in its report. Verify each publish by read-back, then run `create-pr` with the records; once the PR exists, you may add its link to the pages.
+   - A connector entry is held as a draft, handed to the security pass, and published only after it passes. In the story flow the orchestrator publishes at Ship — never `fix-pr` during self-review. Choosing a connector as the destination is consent to publish sanitized entries there; when you run in the main conversation, also show the drafts before publishing. A subagent lists them in its report. Verify each publish by read-back, then run `create-pr` with the records; once the PR exists, you may add its link to the pages.
 5. **Return a record per entry** — the decision record: `location` (already PR-safe: the path for Markdown; for a connector the page link only where the sanitizing rules allow it, otherwise the title — "the configured knowledge base" for `type: "mcp"`), `action` (added / updated / superseded), `trimmed` (the kinds, empty when nothing was cut). It holds kinds only, never values. Say the records in your output right after the write, so they survive until Ship; the caller carries them to `create-pr`.
 
 ## 7. Report for the PR

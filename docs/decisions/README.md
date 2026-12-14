@@ -4,8 +4,7 @@ Generated from the entries in this folder and rebuilt on every write. Do not edi
 
 ## orchestration
 
-- [One Ship gate approves everything posted outside before a subagent posts it](orchestration/ship-gate-before-posting.md) — accepted — #190
-- [Story step subagents are launched from the main conversation, never nested](orchestration/step-subagents-from-main-conversation.md) — accepted — #190
+- [Story steps run as subagents of coding-agent, behind a Ship gate](orchestration/step-subagents-behind-ship-gate.md) — accepted — #190
 
 ## pull-requests
 

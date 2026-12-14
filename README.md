@@ -20,27 +20,24 @@ https://github.com/user-attachments/assets/21afb5ab-b52b-4418-bf01-d247e8d73208
 
 ## The issue-to-PR flow
 
-Give `/fullstack-dev-kit:work-story` a user story ID from your tracker and it orchestrates the whole flow from the main conversation. The `coding-agent` does the thinking (plan, implement, verify, self-review); the mechanical steps run as their own subagents, launched from the main conversation so nothing nests:
+Give the `coding-agent` a user story ID from your tracker and it orchestrates the whole flow:
 
 ```
-/fullstack-dev-kit:work-story PROJ-1234          (main conversation)
+/fullstack-dev-kit:work-story PROJ-1234
    │
-   ├─ issue-fetcher  ▸ issue-fetch   → ticket summary + acceptance criteria + comments
-   ├─ coding-agent, phase 1          → figma-fetch (if linked) + PLAN
+   ├─ issue-fetcher       → subagent: issue-fetch → ticket summary + acceptance criteria + comments
+   ├─ figma-fetch         → design context (if the ticket links Figma)
    ├─ PLAN + user approval (mandatory gate)
-   ├─ coding-agent, phase 2
-   │    ├─ implement           → follows the consuming repo's conventions & subagents
-   │    ├─ coverage-check      → touched files meet the project's bar (default ≥ 95%)
-   │    ├─ e2e-generate        → e2e tests (repo's framework) incl. edge cases
-   │    ├─ security-reviewer   → authorization / secrets / input / exposure pass (gate)
-   │    └─ pr-review → pr-fixer → self-review, then fix the blocking findings
-   ├─ SHIP GATE: the PR text, tracker comment and status shown, user approves
-   ├─ pr-creator     ▸ create-pr     → branch + commit + PR with verification evidence and cost
-   ├─ issue-updater  ▸ issue-update  → comment PR link on the ticket + move it to review
-   └─ follow-ups                     → offer to track leftover loose ends as linked tickets
+   ├─ implement           → follows the consuming repo's conventions & subagents
+   ├─ coverage-check      → touched files meet the project's bar (default ≥ 95%)
+   ├─ e2e-generate        → e2e tests (repo's framework) incl. edge cases
+   ├─ security-reviewer   → authorization / secrets / input / exposure pass (gate)
+   ├─ pr-review → pr-fixer → self-review, then fix the blocking findings
+   ├─ SHIP GATE           → everything to be posted is shown; user approves (mandatory gate)
+   ├─ pr-creator          → subagent: create-pr → branch + commit + PR with verification evidence and cost
+   ├─ issue-updater       → subagent: issue-update → comment PR link on the ticket + move it to review
+   └─ follow-ups          → offer to track leftover loose ends as linked tickets
 ```
-
-Nothing goes outside — PR, tracker comment, status change — before you have seen and approved it at the Ship gate (`--auto-approve` counts as that approval in pipeline runs). The step subagents sit one level below the main conversation, within every host's default nesting limit (Claude Code, Codex's `agents.max_depth = 1`, the Agent SDK), so the kit never asks you to change a nesting setting. On a host where the `work-story` skill can't spawn subagents, the same steps run inline, after the same gate.
 
 Claude Code registers a plugin's commands only under its namespace, so type `/fullstack-dev-kit:work-story`, not the command name alone.
 
@@ -270,7 +267,7 @@ Notes:
 You don't need a tracker (or a ticket) to use the kit — the ticket integration is a convenience for auto-reading acceptance criteria and updating status, not a requirement. The fastest ways to try it in ~30 seconds, no tracker/MCP setup:
 
 - **Review your current work:** `/fullstack-dev-kit:pr-review` on your working diff (or `/fullstack-dev-kit:pr-review #42` on a PR).
-- **Drive the orchestrator from a description:** in plain language, e.g. *"use the coding-agent to add a `--dry-run` flag to the export command"* — it plans (you approve), implements, runs the applicable gates, and hands back the PR it would open; you approve it at the Ship gate and it is opened, skipping the fetch/update-ticket steps.
+- **Drive the orchestrator from a description:** in plain language, e.g. *"use the coding-agent to add a `--dry-run` flag to the export command"* — it plans (you approve), implements, runs the applicable gates, shows you what it will post, and opens the PR once you approve, skipping the fetch/update-ticket steps.
 - **Use a single skill:** `coverage-check`, `e2e-generate`, or the `security-reviewer` agent on the change you have in progress.
 
 Full **`/fullstack-dev-kit:work-story <TICKET>`** flow is ticket-first (it fetches the story and moves it to review); everything else works ticketless. Teams with no tracker can set `tracker: none` in `dev-kit-setup`.
@@ -291,10 +288,10 @@ Full **`/fullstack-dev-kit:work-story <TICKET>`** flow is ticket-first (it fetch
 
 | Component | Type | Purpose |
 |---|---|---|
-| `coding-agent` | agent | Story orchestrator: plan (approval gate) → implement → gates → self-review, then hands the Ship package back for the Ship gate |
-| `issue-fetcher` | agent | Step subagent: runs `issue-fetch`, read-only. Launched from the main conversation |
-| `pr-creator` | agent | Step subagent: runs `create-pr` with only the content approved at the Ship gate. Launched from the main conversation |
-| `issue-updater` | agent | Step subagent: runs `issue-update` with only the comment and status approved at the Ship gate. Launched from the main conversation |
+| `coding-agent` | agent | Orchestrator: story ID → PR → updated ticket, with plan-approval and Ship gates |
+| `issue-fetcher` | agent | Step subagent launched by `coding-agent`: runs `issue-fetch`, read-only |
+| `pr-creator` | agent | Step subagent launched by `coding-agent`: runs `create-pr` with only the approved content |
+| `issue-updater` | agent | Step subagent launched by `coding-agent`: runs `issue-update` with only the approved comment and status |
 | `plan-definer` | agent | Product-owner discovery orchestrator: spark → approved product definition (no tickets) |
 | `backlog-planner` | agent | Product-owner orchestrator: idea/brief → approved backlog created in the tracker |
 | `backlog-delegator` | agent | Fans an approved backlog out to the configured async provider, then reviews the PRs with the kit |
@@ -319,7 +316,7 @@ Full **`/fullstack-dev-kit:work-story <TICKET>`** flow is ticket-first (it fetch
 | `fix-pr` | skill | Playbook: findings → fixes → re-verified gates → push |
 | `guided-review` | skill | Prepares a human reviewer: reading order, what to skim, the flow, how to check it, questions for the author. Runs or reuses `pr-review`, pins each finding to its stop, and ends with the agent's verdict as its opinion. Never approves, posts, or submits a verdict |
 | `instructions/` | rules | Always-on, language-agnostic: secure coding, testing standards |
-| `/fullstack-dev-kit:work-story` | command | Entry point: `/fullstack-dev-kit:work-story PROJ-1234`. Orchestrates from the main conversation: plan gate, Ship gate, and the step subagents |
+| `/fullstack-dev-kit:work-story` | command | Entry point: `/fullstack-dev-kit:work-story PROJ-1234` |
 | `/fullstack-dev-kit:plan-definition` | command | Entry point: `/fullstack-dev-kit:plan-definition <idea \| brief>` (define before backlog) |
 | `/fullstack-dev-kit:plan-backlog` | command | Entry point: `/fullstack-dev-kit:plan-backlog <idea \| brief.pdf>` |
 | `/fullstack-dev-kit:delegate-backlog` | command | Entry point: `/fullstack-dev-kit:delegate-backlog <issues>` (async fan-out to the configured provider + review) |

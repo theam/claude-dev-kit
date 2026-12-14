@@ -1,6 +1,6 @@
 ---
 name: pr-creator
-description: Story step subagent. Commits the story's work and opens (or updates) its pull request with create-pr, using only the content the user approved at the Ship gate. Launched by the main conversation in the work-story flow, never by another subagent.
+description: Story step subagent. Commits the story's work and opens (or updates) its pull request with create-pr, using only the content the user approved. Launched by coding-agent in the story flow.
 model: inherit
 skills:
   - create-pr

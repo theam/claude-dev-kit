@@ -1,6 +1,6 @@
 ---
 name: issue-fetcher
-description: Story step subagent. Fetches one work item (summary, acceptance criteria, comments) from the configured tracker and returns the summary. Read-only. Launched by the main conversation in the work-story flow, never by another subagent.
+description: Story step subagent. Fetches one work item (summary, acceptance criteria, comments) from the configured tracker and returns the summary. Read-only. Launched by coding-agent in the story flow.
 model: inherit
 skills:
   - issue-fetch
