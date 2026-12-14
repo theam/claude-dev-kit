@@ -1,7 +1,8 @@
 /*
  * Each trio is a skill, a command, and an agent (plan-definition, plan-backlog,
- * delegate-backlog). The playbook lives in the skill. The command and the agent still have to carry the same guardrail phrases,
- * or a host that loads only one of the files drops the rule.
+ * delegate-backlog). The playbook lives in the skill. The command and the agent
+ * still have to carry the same guardrail phrases, or a host that loads only one
+ * of the files drops the rule.
  *
  * Byte-identical text is the wrong check for this prose. The phrases already differ
  * in capitalization, and the FigJam caveat is not one shared sentence. What fails
