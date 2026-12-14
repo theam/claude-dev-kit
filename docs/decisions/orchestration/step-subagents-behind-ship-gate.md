@@ -20,7 +20,7 @@ related: ["pull-requests/pr-body-built-by-script"]
 ## Reason and alternatives
 
 - Only subagents can change model.
-- Claude Code nests subagents three levels below the main conversation by default, and the kit already depends on depth 2 (`security-reviewer` and `pr-fixer` under `coding-agent`). The step subagents are also at depth 2.
+- Claude Code nests subagents three levels below the main conversation by default (https://code.claude.com/docs/en/sub-agents#let-subagents-spawn-their-own-subagents), and the kit already depends on depth 2 (`security-reviewer` and `pr-fixer` under `coding-agent`). The step subagents are also at depth 2.
 - Rejected: moving orchestration into the main conversation so the steps sit at depth 1. It was a larger change made for a Codex limit that doesn't apply: on Codex there is no `coding-agent`, the `work-story` playbook runs in the main session, and its steps would be at depth 1 anyway. Codex step subagents are deferred to #194.
 - Codex's `agents.max_depth` is not enforced on its V2 runtime (openai/codex#32027, open), so nesting currently works there on most models, but only through an unfixed bug. Don't rely on it.
 - One Ship gate for everything posted keeps interactive runs to one extra stop.
