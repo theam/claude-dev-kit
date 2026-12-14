@@ -55,7 +55,7 @@ const REQUIRED = [
 ];
 const REPO_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 /* A GitHub closing keyword and the issue it closes (GitHub acts on these anywhere in a body). */
-const KEYWORD_SRC = '\\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\\b:?\\s*(?:(?:[A-Za-z0-9_.-]+\\/[A-Za-z0-9_.-]+)?#|https?:\\/\\/\\S+\\/issues\\/)\\d+\\b';
+const KEYWORD_SRC = '\\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\\b:?\\s*(?:(?:[A-Za-z0-9_.-]+\\/[A-Za-z0-9_.-]+)?#|https?:\\/\\/[^\\s/]+\\/[^\\s/]+\\/[^\\s/]+\\/issues\\/)\\d+\\b';
 const KEYWORD_LINE = new RegExp(`^\\s*${KEYWORD_SRC}\\s*$`, 'i');
 const AGENTS = ['claude-code', 'codex'];
 const HERE = dirname(fileURLToPath(import.meta.url));
