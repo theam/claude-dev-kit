@@ -35,20 +35,20 @@ Never collapse these two steps into one dialog. Only if the arguments contain `-
 
 **Decisions.** When the plan carries the `knowledge-base` first-use question (a decision to record, recording on, no destination chosen), ask it in this same gate: the adapters found, Markdown in the repo, or "Don't record" — saying the answer applies to the whole team and is committed with the PR. With `--auto-approve` ask nothing — nothing is recorded until someone has chosen. Pass `--record-decisions` / `--no-record-decisions` from the arguments to the coding-agent; they switch recording for this run only.
 
-**Phase 2 — execution.** On approval (or auto-approve), continue the SAME coding-agent (resume it with the approval, the decisions answer if one was asked, and any user adjustments) so it keeps its context, and let it implement, verify the gates, and self-review. It stops before Ship and returns the **Ship package**: the PR content (branch, base, commit message, title, the sections file for `scripts/pr-body.mjs`, partial or full delivery), the verification evidence, every decision record (location, action, trimmed kinds) and the team choice if the run committed one, any knowledge-base connector drafts, the product-facing tracker comment, and the loose ends. If a gate failed, it says so instead — relay that and stop unless the user chooses to go on.
+**Phase 2 — execution.** On approval (or auto-approve), continue the SAME coding-agent (resume it with the approval, the decisions answer if one was asked, and any user adjustments) so it keeps its context, and let it implement, verify the gates, and self-review. It stops before Ship and returns the **Ship package** (its fields are listed in `coding-agent` §6: PR content, verification evidence, decisions, connector drafts, tracker comment with owner and status, loose ends). A gate that applies and failed is listed at the top of the package: stop there unless the user chooses at the Ship gate to open the PR anyway — that choice is then part of the approved content, and "How it was verified" records the gate as failed.
 
 **Ship gate — one gate for everything that goes outside, same two steps as the plan gate:**
 
 1. **FIRST, print** exactly what will be posted: the PR title, base and closing line, every free-text section, the label; the tracker comment (the PR URL is filled in after the PR exists — nothing else changes), the owner, and the review status or label; any connector drafts and where they will be published.
-2. **THEN** ask the user to approve, edit, or stop. Edits change the Ship package; posting waits for approval.
+2. **THEN** ask the user to approve, edit, or stop. Apply an edit to the Ship package yourself (the sections file and comment are text), print the changed parts again, and ask again; posting waits for approval of what will actually be posted.
 
-With `--auto-approve`, the flag is the approval: post without the gate, and the final report lists exactly what was posted.
+With `--auto-approve`, the flag is the approval: post without the gate, and the final report lists exactly what was posted. The flag approves the Ship gate only — it never overrides a failed gate: a pipeline run stops there and reports it.
 
 **Ship.** After approval:
 
 1. Publish any approved knowledge-base connector drafts here, and read each one back.
 2. Launch `pr-creator` with the approved PR content. Use **the PR URL it returns** — never a number remembered from earlier.
-3. Fill that URL into the approved tracker comment and launch `issue-updater` with the comment, owner, and status. If it returns the available states because none matched, ask the user once and resume it for the transition only.
+3. Fill that URL into the approved tracker comment and launch `issue-updater` with the comment, owner, and status. If it returns the available states because none matched, ask the user once, save the choice under `tracker.reviewState` in `.claude/dev-kit.json`, and resume it for the transition only.
 4. If the story left loose ends, run `follow-ups` here: it is approval-gated with the user and creates nothing until they approve.
 
 A step subagent that hits something needing a choice returns it to you: ask the user, then resume it. Never answer for them.

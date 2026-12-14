@@ -15,7 +15,7 @@ A subagent can't ask the user, and a message from its caller is not the user's c
 
 ## Decision
 
-After `coding-agent` returns the Ship package, the main conversation holds one **Ship gate**: it first prints the PR title, base, closing line, every free-text section and label, the tracker comment, owner and status, and any knowledge-base connector drafts, then asks to approve, edit, or stop. The PR URL is filled into the approved tracker comment mechanically once the PR exists. `pr-creator` and `issue-updater` post only the approved content and return anything that needs a choice (for example a review status that doesn't exist, after posting the comment). With `--auto-approve`, the flag is the approval and the report lists exactly what was posted. `follow-ups` and connector-draft publishing run in the main conversation.
+After `coding-agent` returns the Ship package, the main conversation holds one **Ship gate**: it first prints the PR title, base, closing line, every free-text section and label, the tracker comment, owner and status, and any knowledge-base connector drafts, then asks to approve, edit, or stop. The PR URL is filled into the approved tracker comment mechanically once the PR exists. `pr-creator` and `issue-updater` post only the approved content and return anything that needs a choice (for example a review status that doesn't exist, after posting the comment). With `--auto-approve`, the flag is the approval of the Ship gate only (never of a failed quality gate) and the report lists exactly what was posted. A failed gate is shown first; opening the PR over it is the user's choice at the gate and travels with the approved content. `follow-ups` and connector-draft publishing run in the main conversation.
 
 ## Reason and alternatives
 
@@ -31,3 +31,4 @@ After `coding-agent` returns the Ship package, the main conversation holds one *
 ## History
 
 - 2026-12-14 — #190: added.
+- 2026-12-14 — #190 (review): `--auto-approve` never overrides a failed quality gate; opening over one is the user's choice at the Ship gate, carried in the approved content; an edited package is shown again; the review-status choice is saved.

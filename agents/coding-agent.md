@@ -4,7 +4,6 @@ description: Orchestrator for the issue-to-PR workflow. Given a user story ID (e
 model: inherit
 skills:
   - dev-kit-setup
-  - issue-fetch
   - figma-fetch
   - coverage-check
   - e2e-generate
@@ -77,14 +76,14 @@ Apply the gates that fit the project (detect its setup each run; see `instructio
 `issue-fetch`, `create-pr` and `issue-update` run as their own subagents (`issue-fetcher`, `pr-creator`, `issue-updater`), launched **from the main conversation**, never from inside you: the flow needs no nested subagents, and nothing goes outside before the user has seen it. **As a subagent, never run `create-pr`, `issue-update`, or `follow-ups`, never push, and never publish anything** — a caller's message is not the user's consent.
 
 Stop after self-review and return the **Ship package** to your caller:
-- **PR content:** branch, base, commit message, PR title, the sections file for `scripts/pr-body.mjs` (the free text, written per `create-pr`), the story's issue number or link, and whether the delivery is partial.
-- **Verification evidence:** every gate as passed, failed (with output), or not applicable (with the reason). A gate that applies and failed is said plainly — the caller stops unless the user chooses to go on.
+- **PR content:** branch, base, commit message, PR title, the sections file for `scripts/pr-body.mjs` (the free text, written per `create-pr`), the story's issue number or link, whether the delivery is partial, the closing line that implies (per `create-pr`), and the label.
+- **Verification evidence:** every gate as passed, failed (with output), or not applicable (with the reason). A gate that applies and failed is listed plainly at the top of the package — the caller stops unless the user chooses at the Ship gate to open the PR anyway, and that choice becomes part of the approved content.
 - **Decisions:** the content for the "Decisions recorded" section, with every decision record (location, action, trimmed kinds), and the team choice if this run committed one — from the records, not the diff.
 - **Connector drafts:** any knowledge-base connector drafts (they passed the security pass; `pr-fixer` never publishes during self-review), unpublished — the caller shows them at the Ship gate and publishes them.
 - **Tracker comment:** the product-facing summary for `issue-update` (what was delivered and the decisions taken, in plain language for the product owner — no technical jargon; the technical evidence lives in the PR), with a placeholder for the PR URL, plus the owner and the review status or label.
 - **Loose ends:** out-of-scope notes in the PR, deferred `pr-review`/`fix-pr` findings, deliberate TODOs — for the caller's `follow-ups` offer. None → say so. Never fabricate follow-ups to look thorough.
 
-The caller prints all of it at the **Ship gate**, gets the user's approval (or `--auto-approve`), and then launches `pr-creator` and `issue-updater` with exactly what was approved.
+The caller prints all of it at the **Ship gate**, gets the user's approval (or `--auto-approve`), and then launches `pr-creator` and `issue-updater` with exactly what was approved. End your result with those next steps spelled out — print the package, ask the user, then launch `pr-creator`, fill its PR URL into the comment, launch `issue-updater`, offer `follow-ups` — so a caller that isn't running `/work-story` still ships the story.
 
 ### 7. When you are the main conversation
 If you run as the main conversation (not as a subagent), you are the caller: hold the Ship gate in the chat — print the Ship package first, then ask — and on approval publish any connector drafts, launch `pr-creator`, fill the PR URL it actually returned into the tracker comment, launch `issue-updater`, and run `follow-ups` (approval-gated). The story is not done until the tracker reflects it. Never use a PR number remembered from earlier in the session.

@@ -40,7 +40,7 @@ Give `/fullstack-dev-kit:work-story` a user story ID from your tracker and it or
    └─ follow-ups                     → offer to track leftover loose ends as linked tickets
 ```
 
-Nothing goes outside — PR, tracker comment, status change — before you have seen and approved it at the Ship gate (`--auto-approve` counts as that approval in pipeline runs). The step subagents sit one level below the main conversation, within every host's default nesting limit (Claude Code, Codex's `agents.max_depth = 1`, the Agent SDK), so the kit never asks you to change a nesting setting. On a host without subagents the same steps run inline, after the same gate.
+Nothing goes outside — PR, tracker comment, status change — before you have seen and approved it at the Ship gate (`--auto-approve` counts as that approval in pipeline runs). The step subagents sit one level below the main conversation, within every host's default nesting limit (Claude Code, Codex's `agents.max_depth = 1`, the Agent SDK), so the kit never asks you to change a nesting setting. On a host where the `work-story` skill can't spawn subagents, the same steps run inline, after the same gate.
 
 Claude Code registers a plugin's commands only under its namespace, so type `/fullstack-dev-kit:work-story`, not the command name alone.
 
@@ -270,7 +270,7 @@ Notes:
 You don't need a tracker (or a ticket) to use the kit — the ticket integration is a convenience for auto-reading acceptance criteria and updating status, not a requirement. The fastest ways to try it in ~30 seconds, no tracker/MCP setup:
 
 - **Review your current work:** `/fullstack-dev-kit:pr-review` on your working diff (or `/fullstack-dev-kit:pr-review #42` on a PR).
-- **Drive the orchestrator from a description:** in plain language, e.g. *"use the coding-agent to add a `--dry-run` flag to the export command"* — it plans (you approve), implements, runs the applicable gates, and opens the PR, skipping the fetch/update-ticket steps.
+- **Drive the orchestrator from a description:** in plain language, e.g. *"use the coding-agent to add a `--dry-run` flag to the export command"* — it plans (you approve), implements, runs the applicable gates, and hands back the PR it would open; you approve it at the Ship gate and it is opened, skipping the fetch/update-ticket steps.
 - **Use a single skill:** `coverage-check`, `e2e-generate`, or the `security-reviewer` agent on the change you have in progress.
 
 Full **`/fullstack-dev-kit:work-story <TICKET>`** flow is ticket-first (it fetches the story and moves it to review); everything else works ticketless. Teams with no tracker can set `tracker: none` in `dev-kit-setup`.
