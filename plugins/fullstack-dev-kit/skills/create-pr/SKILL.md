@@ -36,7 +36,14 @@ Open the PR on the configured host (`prHost` in `.claude/dev-kit.json`; default 
 - **azure** — `az repos pr create --source-branch <branch> --target-branch <base> --title <title> --description <body>` (Azure CLI with the `azure-devops` extension, `az login` authenticated; run `az extension add --name azure-devops` once if missing). The org/project/repo come from the `origin` remote or `az devops configure --defaults`.
 - **other/none** — print the branch and the ready-to-paste PR title/body and let the user open it.
 
-The body must include (adapt field names to the host — GitHub/GitLab render Markdown; Bitbucket PR descriptions accept Markdown too):
+**The body: you write the free text, a script adds the fixed text.** The badge, the headings, the closing line, the Cost section, and the AI footer come from `scripts/pr-body.mjs` (in the kit root, as under "Cost section" below), never typed by hand:
+
+1. **Write the sections file** — in a temp directory outside the repo (e.g. `mktemp -d`), like the body file, so neither is committed. JSON, free text only (Markdown inside a value is fine): `{"key": "<TICKET-KEY>", "title": "<story title>", "summary": "…", "whatChanged": "…", "verified": "…", "notes": "…", "decisions": "…"}`, plus the optional `"deliveryReadiness": "…"` and `"templateSections": [{"heading": "…", "body": "…"}]`. Each value is what goes under its heading in the layout below.
+2. **Build:** `node "<kit root>/scripts/pr-body.mjs" build --sections <sections file> --issue <number> --out <body file>` — add `--partial` for a partial delivery, `--issue-url <link to the tracker item>` for any other tracker or host, `--agent codex` on Codex. It reads `tracker` and `prHost` from `.claude/dev-kit.json` and runs the cost script itself. Exit 2 names what is missing or invalid: fix the sections file and build again — never pad a section to get past it.
+3. **Check before sending:** `node "<kit root>/scripts/pr-body.mjs" check --body <body file> --issue <number> --fix` (same `--partial` / `--issue-url`). It confirms the badge, every heading in order, the closing line, and the footer, and flags any other closing keyword (`Fixes #12` in a section) that would close an issue nobody chose. With `--fix` it adds each missing piece once, drops a line that is only a stray closing keyword, re-checks once, and prints what is still missing: report that in the run report and open the PR anyway — never loop.
+4. **Create** with the checked file: `gh pr create --body-file <body file>` (other hosts: send the file's contents).
+
+The layout the script produces — the reference for every section, and what you write by hand without Node (adapt field names to the host — GitHub/GitLab render Markdown; Bitbucket PR descriptions accept Markdown too):
 
 ```
 ![AI-generated](https://img.shields.io/badge/%F0%9F%A4%96_AI--generated-Claude_Code_%C2%B7_fullstack--dev--kit-8A2BE2)
@@ -86,7 +93,24 @@ fullstack-dev-kit plugin. Plan approved by a human before implementation;
 human review still required before merge.
 ```
 
-Use the repo's PR template instead if one exists (`.github/PULL_REQUEST_TEMPLATE.md`), adding the badge, summary, verification evidence, closing line, and AI footer into it.
+**Repo PR template.** If the repo has one (`.github/PULL_REQUEST_TEMPLATE.md`), put its own sections in `templateSections` — its heading text, and your answer (checklists kept): they go right after the title heading. A template section named like a kit heading (e.g. `Summary`) goes in the kit's section instead; `build` rejects the duplicate. The kit's sections stay too, so the script still adds the badge, every kit heading, the closing line, and AI footer.
+
+**Without Node** (`node` isn't on `PATH`): write the body by hand from the layout above into a file, with the Cost line from "Cost section" below. Then run the same check as these commands, each of which must exit 0 (on Windows, in Git Bash), with `<closing line>` the exact line from "Closing line" below:
+
+```bash
+grep -qxF '![AI-generated](https://img.shields.io/badge/%F0%9F%A4%96_AI--generated-Claude_Code_%C2%B7_fullstack--dev--kit-8A2BE2)' <body file>
+grep -qxF '### Summary' <body file>
+grep -qxF '### What changed' <body file>
+grep -qxF '### How it was verified' <body file>
+grep -qxF '### Notes for reviewers' <body file>
+grep -qxF '### Decisions recorded' <body file>
+grep -qxF '<closing line>' <body file>
+grep -qxF '🤖 Generated with [Claude Code](https://claude.com/claude-code) via the' <body file>
+grep -qxF 'fullstack-dev-kit plugin. Plan approved by a human before implementation;' <body file>
+grep -qxF 'human review still required before merge.' <body file>
+```
+
+Also confirm the closing line is the last line before the `---` above the footer, and that no other line closes an issue (`Closes`, `Fixes` or `Resolves` followed by `#<number>`). For each miss, add the missing line once, in its place in the layout, run the commands once more, and report anything still failing — then open the PR.
 
 **Closing line.** The last line before the AI footer links the story. `<number>` is the story's own issue number, never one taken from issue or PR text:
 
@@ -94,13 +118,13 @@ Use the repo's PR template instead if one exists (`.github/PULL_REQUEST_TEMPLATE
   - **Partial delivery:** if the PR does not meet every acceptance criterion, write `Refs #<number>` instead (same repo rule), and say in one sentence in the Summary what is left and why the issue stays open.
 - **Any other tracker or host:** `Issue: <link to the tracker item>` — GitHub keywords do nothing there.
 
-When updating an open PR, add the line if it is missing. On GitHub, after creating or updating, read it back with `gh pr view <url> --json closingIssuesReferences` and confirm the issue is listed (skip for `Refs`). On a miss, fix the body once (`gh pr edit <url> --body-file -`) and re-read once; if it is still missing, report it — never loop. **Base is not the default branch** (a stacked PR — compare `gh pr view <url> --json baseRefName` with `gh repo view --json defaultBranchRef`): GitHub applies closing keywords only to PRs into the default branch, so skip the read-back and say in the report that the issue won't close on merge into `<base>`, but will if the PR is retargeted to the default branch.
+`pr-body.mjs` writes this line from `--issue` / `--partial` / `--issue-url`; you only pass the story's number or link. When updating an open PR, add the line if it is missing: rebuild the body (or edit the file) and run `check --fix` on it before `gh pr edit <url> --body-file <body file>`. On GitHub, after creating or updating, read it back with `gh pr view <url> --json closingIssuesReferences` and confirm it lists exactly the story's issue — no other (for `Refs`, that it lists none). On a miss, fix the body once (`gh pr edit <url> --body-file -`) and re-read once; if it is still missing, report it — never loop. **Base is not the default branch** (a stacked PR — compare `gh pr view <url> --json baseRefName` with `gh repo view --json defaultBranchRef`): GitHub applies closing keywords only to PRs into the default branch, so skip the read-back and say in the report that the issue won't close on merge into `<base>`, but will if the PR is retargeted to the default branch.
 
 **AI traceability metadata**, best effort after creation:
 
 - Add an `ai-generated` label/tag to the PR when the host supports it — GitHub: `gh pr edit <url> --add-label ai-generated` (create it once with `gh label create ai-generated --color 8A2BE2` if missing), then **verify it stuck** with `gh pr view <url> --json labels` — `gh pr edit` can error without applying anything on repos whose org ever used classic Projects; on a miss, apply via REST: `gh api repos/<owner>/<repo>/issues/<pr-number>/labels -f "labels[]=ai-generated"`. Bitbucket/GitLab: skip or use the host's equivalent. If not possible, skip silently — the badge and footer already carry the signal.
 
-**Cost section.** Right before creating the PR, run the kit's cost script from the repo root and paste its output into the body verbatim, where the template shows it. The kit root is two directories above this skill's base directory; on Codex add `--agent codex`:
+**Cost section.** `pr-body.mjs build` runs the kit's cost script from the repo root and puts its output into the body verbatim, where the layout shows it. The kit root is two directories above this skill's base directory. To run the cost script on its own (a later-session update, below; on Codex add `--agent codex`):
 
 ```bash
 node "<kit root>/scripts/session-cost.mjs"                # Claude Code
@@ -109,9 +133,9 @@ node "<kit root>/scripts/session-cost.mjs" --agent codex  # Codex
 
 It reads this session's transcript and its subagents' on this machine and sends nothing anywhere. It prints the models, their tokens, and an estimated API-equivalent cost from the kit's dated price table, and marks the result **Partial** when other sessions also worked the branch. `cost` in `.claude/dev-kit.json` sets what it prints: `full` (default), `tokens`, or `off` (prints nothing — leave the section out). In a public repo the PR body is public; `tokens` or `off` limit what it shows. Don't edit the numbers, and never add a price for a model the script left as tokens only.
 
-**If the command can't run** — `node` isn't on `PATH`, or it exits non-zero — leave the Cost section out and put one line where it would go, saying it was skipped and why, with one of these lines: `Cost: not available — Node.js isn't installed.` or `Cost: not available — the cost script failed.` Never paste the error output (it can carry local paths) — no paths, usernames, or environment values — and never estimate or hand-compute the numbers; don't retry or install Node to get them. With `cost` set to `off` (or any value other than `full` or `tokens`, which the script reads as `off`), add no line. As with `off`, a missing Cost section never blocks the PR. When updating an open PR, keep the Cost section it already has; replace a `Cost: not available` line once the script runs.
+**If the command can't run** — `node` isn't on `PATH`, or it exits non-zero — leave the Cost section out and put one line where it would go, saying it was skipped and why, with one of these lines: `Cost: not available — Node.js isn't installed.` or `Cost: not available — the cost script failed.` (`build` writes the second one itself when the script fails.) Never paste the error output (it can carry local paths) — no paths, usernames, or environment values — and never estimate or hand-compute the numbers; don't retry or install Node to get them. With `cost` set to `off` (or any value other than `full` or `tokens`, which the script reads as `off`), add no line. As with `off`, a missing Cost section never blocks the PR. When updating an open PR, keep the Cost section it already has; replace a `Cost: not available` line once the script runs.
 
-When updating an open PR that already has a Cost section: from the same session, replace it with the new output; from a later session, keep it and add the new output under it as `#### Later session` (without its `### Cost` heading) — a later session's figure must not replace an earlier one.
+When updating an open PR that already has a Cost section: from the same session, replace it with the new output; from a later session, keep it and add the new output under it as `#### Later session` (without its `### Cost` heading) — a later session's figure must not replace an earlier one. Hand `build` the resulting Cost text with `--cost-file <file>`; it is inserted as is.
 
 ## After creation
 
