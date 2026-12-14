@@ -96,5 +96,10 @@ Labels   : ...
 
 ## After fetching
 
+**As a step subagent** (the story flow launches this skill as `issue-fetcher`): you can't ask the user. Return the summary and any Figma URLs found, and stop — the caller runs `figma-fetch`, setup, and the plan. If the config or the backend's sign-in is missing, say which and stop.
+
+Otherwise:
+
+
 1. If the description or comments contain a **Figma URL** (`figma.com/(design|file)/...`), invoke the `figma-fetch` skill next.
 2. Present an **implementation plan** and **wait for explicit user approval** before writing any code (see the issue-to-PR workflow). Never skip this gate unless the caller explicitly says the plan is pre-approved.

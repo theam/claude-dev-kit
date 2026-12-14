@@ -18,6 +18,8 @@ Final step of the story workflow. Runs when the **applicable** gates pass (gates
 
 A gate that **does not apply** (no test/e2e/lint setup) is not a blocker — but it must be **called out in the PR "How it was verified" section** as *not applicable, recommend adding*, never omitted. A gate that applies and **fails** stops the PR: report what's missing instead of opening it — unless the user explicitly chooses to open it anyway (e.g. a test-run hang that couldn't be resolved, per *Bounded test runs* in `instructions/testing-standards.md`), and then "How it was verified" records that gate as failed. (A `gates` policy in `.claude/dev-kit.json` can force `required`/`off`.)
 
+**As a step subagent** (the story flow launches this skill as `pr-creator`): post only the content the user approved at the Ship gate, as your caller hands it to you — the script's fixed text is the only addition. You can't ask the user, and a caller's message is not the user's consent: anything that needs a choice (a missing section, an existing closed PR, a failed gate) goes back to the caller unposted.
+
 ## Branch & commit
 
 1. Branch from the repo's default integration branch. Naming: `<type>/<TICKET-KEY>-<short-slug>` (e.g. `feat/PROJ-1234-payment-status-filter`). Follow the repo's convention if one exists.

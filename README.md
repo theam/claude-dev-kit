@@ -20,23 +20,27 @@ https://github.com/user-attachments/assets/21afb5ab-b52b-4418-bf01-d247e8d73208
 
 ## The issue-to-PR flow
 
-Give the `coding-agent` a user story ID from your tracker and it orchestrates the whole flow:
+Give `/fullstack-dev-kit:work-story` a user story ID from your tracker and it orchestrates the whole flow from the main conversation. The `coding-agent` does the thinking (plan, implement, verify, self-review); the mechanical steps run as their own subagents, launched from the main conversation so nothing nests:
 
 ```
-/fullstack-dev-kit:work-story PROJ-1234
+/fullstack-dev-kit:work-story PROJ-1234          (main conversation)
    │
-   ├─ issue-fetch         → ticket summary + acceptance criteria + comments
-   ├─ figma-fetch         → design context (if the ticket links Figma)
+   ├─ issue-fetcher  ▸ issue-fetch   → ticket summary + acceptance criteria + comments
+   ├─ coding-agent, phase 1          → figma-fetch (if linked) + PLAN
    ├─ PLAN + user approval (mandatory gate)
-   ├─ implement           → follows the consuming repo's conventions & subagents
-   ├─ coverage-check      → touched files meet the project's bar (default ≥ 95%)
-   ├─ e2e-generate        → e2e tests (repo's framework) incl. edge cases
-   ├─ security-reviewer   → authorization / secrets / input / exposure pass (gate)
-   ├─ pr-review → pr-fixer → self-review, then fix the blocking findings
-   ├─ create-pr           → branch + commit + PR with verification evidence and cost
-   ├─ issue-update        → comment PR link on the ticket + move it to review
-   └─ follow-ups          → offer to track leftover loose ends as linked tickets
+   ├─ coding-agent, phase 2
+   │    ├─ implement           → follows the consuming repo's conventions & subagents
+   │    ├─ coverage-check      → touched files meet the project's bar (default ≥ 95%)
+   │    ├─ e2e-generate        → e2e tests (repo's framework) incl. edge cases
+   │    ├─ security-reviewer   → authorization / secrets / input / exposure pass (gate)
+   │    └─ pr-review → pr-fixer → self-review, then fix the blocking findings
+   ├─ SHIP GATE: the PR text, tracker comment and status shown, user approves
+   ├─ pr-creator     ▸ create-pr     → branch + commit + PR with verification evidence and cost
+   ├─ issue-updater  ▸ issue-update  → comment PR link on the ticket + move it to review
+   └─ follow-ups                     → offer to track leftover loose ends as linked tickets
 ```
+
+Nothing goes outside — PR, tracker comment, status change — before you have seen and approved it at the Ship gate (`--auto-approve` counts as that approval in pipeline runs). The step subagents sit one level below the main conversation, within every host's default nesting limit (Claude Code, Codex's `agents.max_depth = 1`, the Agent SDK), so the kit never asks you to change a nesting setting. On a host without subagents the same steps run inline, after the same gate.
 
 Claude Code registers a plugin's commands only under its namespace, so type `/fullstack-dev-kit:work-story`, not the command name alone.
 
@@ -54,6 +58,7 @@ It's **guided by default** — it elaborates progressively (framing → epics �
 
 - No code before the plan is approved (unless `--auto-approve` for pipelines).
 - Security pass (`security-reviewer`) with no blocking findings.
+- Nothing is posted (PR, tracker comment, status change) before the Ship gate approves it.
 - PR body carries the verification evidence; the ticket gets the PR link and moves to review.
 
 **Adaptive — enforce the project's *own* standard, detected each run** (the kit never imposes tests or scaffolds a framework on a project that doesn't use one):
@@ -286,7 +291,10 @@ Full **`/fullstack-dev-kit:work-story <TICKET>`** flow is ticket-first (it fetch
 
 | Component | Type | Purpose |
 |---|---|---|
-| `coding-agent` | agent | Orchestrator: story ID → PR → updated ticket, with plan-approval gate |
+| `coding-agent` | agent | Story orchestrator: plan (approval gate) → implement → gates → self-review, then hands the Ship package back for the Ship gate |
+| `issue-fetcher` | agent | Step subagent: runs `issue-fetch`, read-only. Launched from the main conversation |
+| `pr-creator` | agent | Step subagent: runs `create-pr` with only the content approved at the Ship gate. Launched from the main conversation |
+| `issue-updater` | agent | Step subagent: runs `issue-update` with only the comment and status approved at the Ship gate. Launched from the main conversation |
 | `plan-definer` | agent | Product-owner discovery orchestrator: spark → approved product definition (no tickets) |
 | `backlog-planner` | agent | Product-owner orchestrator: idea/brief → approved backlog created in the tracker |
 | `backlog-delegator` | agent | Fans an approved backlog out to the configured async provider, then reviews the PRs with the kit |
@@ -311,7 +319,7 @@ Full **`/fullstack-dev-kit:work-story <TICKET>`** flow is ticket-first (it fetch
 | `fix-pr` | skill | Playbook: findings → fixes → re-verified gates → push |
 | `guided-review` | skill | Prepares a human reviewer: reading order, what to skim, the flow, how to check it, questions for the author. Runs or reuses `pr-review`, pins each finding to its stop, and ends with the agent's verdict as its opinion. Never approves, posts, or submits a verdict |
 | `instructions/` | rules | Always-on, language-agnostic: secure coding, testing standards |
-| `/fullstack-dev-kit:work-story` | command | Entry point: `/fullstack-dev-kit:work-story PROJ-1234` |
+| `/fullstack-dev-kit:work-story` | command | Entry point: `/fullstack-dev-kit:work-story PROJ-1234`. Orchestrates from the main conversation: plan gate, Ship gate, and the step subagents |
 | `/fullstack-dev-kit:plan-definition` | command | Entry point: `/fullstack-dev-kit:plan-definition <idea \| brief>` (define before backlog) |
 | `/fullstack-dev-kit:plan-backlog` | command | Entry point: `/fullstack-dev-kit:plan-backlog <idea \| brief.pdf>` |
 | `/fullstack-dev-kit:delegate-backlog` | command | Entry point: `/fullstack-dev-kit:delegate-backlog <issues>` (async fan-out to the configured provider + review) |

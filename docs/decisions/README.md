@@ -2,6 +2,11 @@
 
 Generated from the entries in this folder and rebuilt on every write. Do not edit by hand.
 
+## orchestration
+
+- [One Ship gate approves everything posted outside before a subagent posts it](orchestration/ship-gate-before-posting.md) — accepted — #190
+- [Story step subagents are launched from the main conversation, never nested](orchestration/step-subagents-from-main-conversation.md) — accepted — #190
+
 ## pull-requests
 
 - [A PR that delivers part of a story uses `Refs #<number>`](pull-requests/partial-delivery-refs.md) — accepted — #186

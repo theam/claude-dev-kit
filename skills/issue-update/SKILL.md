@@ -13,6 +13,8 @@ Close the loop: after the code ships, the tracker must reflect it without anyone
 - The adapter's backend is authenticated (MCP connector authorized, or `gh`/`az` logged in) — otherwise tell the user how to authenticate and stop.
 - A PR URL and a product-facing summary of the delivered work are available from the delivery flow.
 
+**As a step subagent** (the story flow launches this skill as `issue-updater`): post the comment, owner, and status exactly as the user approved them at the Ship gate. You can't ask the user: when no status matches, post the comment, apply no transition, and return the available states to your caller.
+
 ## 1. Comment the delivery summary
 
 **Audience: product owners and other non-technical readers.** The comment explains what was delivered and why, in user terms — no test counts, coverage percentages, lint, or tooling jargon. All technical evidence lives in the PR, which is linked.
