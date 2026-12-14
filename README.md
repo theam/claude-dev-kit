@@ -256,7 +256,7 @@ The kit runs `dev-kit-setup`: it detects your tracker, discovers what it can (si
 
 Notes:
 
-- Plugin **commands and skills** are namespaced under `/fullstack-dev-kit:` (type `/` and search). A skill also answers to its bare name (`/pr-review`) unless a separate command already has that bare name; a command never does. `plan-definition`, `plan-backlog`, `delegate-backlog`, and `guided-review` are both a command and a skill: the bare name runs the skill and skips the command. Type the namespaced form. **Agents** never appear in that list — invoke them in plain language or let the orchestrator delegate to them (`/agents` shows them).
+- Plugin **commands and skills** are namespaced under `/fullstack-dev-kit:` (type `/` and search). A skill also answers to its bare name (`/pr-review`) unless a separate command already has that bare name; a command never does. `plan-definition`, `plan-backlog`, `delegate-backlog`, `guided-review`, and `replay-story` are both a command and a skill: the bare name runs the skill and skips the command. Type the namespaced form. **Agents** never appear in that list — invoke them in plain language or let the orchestrator delegate to them (`/agents` shows them).
 - `work-story` presents its implementation plan **in the chat** and waits for your explicit approval before writing any code.
 - Reviews report in the conversation; nothing is approved or commented on the tracker/GitHub without your confirmation.
 
@@ -274,7 +274,7 @@ Full **`/fullstack-dev-kit:work-story <TICKET>`** flow is ticket-first (it fetch
 
 A demo project won't answer your objections; your own merged work can. `/fullstack-dev-kit:replay-story <merged PR>` creates a temporary worktree at the commit that PR started from, runs `work-story` on the same ticket (plan gate as usual), and prints a side-by-side comparison with the original. **Nothing is pushed, no PR is opened, and the ticket is not touched**; the worktree is removed at the end unless you keep it.
 
-To do it by hand: run a task once with your usual prompt and once with `/work-story`, from the same commit. Then compare:
+To do it by hand: run a task once with your usual prompt and once with `/fullstack-dev-kit:work-story`, from the same commit. Then compare:
 
 - diff size and scope: files touched, lines, unrelated changes;
 - tests added, and whether they would fail without the change;
