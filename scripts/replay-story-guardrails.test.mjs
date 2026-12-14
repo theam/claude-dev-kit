@@ -44,6 +44,17 @@ const GROUPS = [
     files: ['agents/coding-agent.md'],
     phrases: ["don't delegate to `pr-fixer`", 'give every subagent you delegate to the worktree path'],
   },
+  {
+    // A replay must not read today's decisions (they may cite this ticket) or write into the worktree.
+    name: 'replay run records no decisions',
+    files: [
+      'skills/replay-story/SKILL.md',
+      'commands/replay-story.md',
+      'agents/coding-agent.md',
+      'codex/skills/work-story/SKILL.md',
+    ],
+    phrases: ['replay run behaves as `--no-record-decisions`'],
+  },
 ];
 
 for (const group of GROUPS) {
