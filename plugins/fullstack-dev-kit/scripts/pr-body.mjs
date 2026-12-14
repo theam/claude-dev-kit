@@ -159,10 +159,16 @@ function withoutFooterFragments(lines) {
  * closes an issue nobody chose.
  */
 function strayKeywords(lines, expectedClosing) {
+  // Naming the issue this PR already closes is harmless; with `Refs` (or `Issue:`) any close is stray.
+  const same = /^Closes (\S+)$/.exec(expectedClosing)?.[1].toLowerCase();
   const found = [];
   for (const line of lines) {
     if (line === expectedClosing) continue;
-    for (const m of line.matchAll(new RegExp(KEYWORD_SRC, 'gi'))) found.push(m[0]);
+    for (const m of line.matchAll(new RegExp(KEYWORD_SRC, 'gi'))) {
+      const ref = m[0].replace(/^[a-z]+:?\s*/i, '').toLowerCase();
+      if (same && ref === same) continue;
+      found.push(m[0]);
+    }
   }
   return found;
 }
@@ -202,15 +208,16 @@ export function fixBody(body, expectedClosing) {
     lines.push('', SEPARATOR, ...FOOTER_LINES);
     added.push('footer');
   }
-  if (missing.some((m) => m.startsWith('stray closing keyword'))) {
-    // A line that is only a closing keyword is the script's to write; one inside prose or a
+  if (missing.some((m) => m.startsWith('stray closing keyword') || m.startsWith('closing line'))) {
+    // A line that is only a closing keyword is the script's to write (even for this issue); one inside prose or a
     // code fence (a quoted commit, say) is never rewritten and stays reported.
     let fenced = false;
-    lines = lines.filter((l) => {
+    const kept = lines.filter((l) => {
       if (/^\s*(```|~~~)/.test(l)) fenced = !fenced;
       return fenced || l === expectedClosing || !KEYWORD_LINE.test(l);
     });
-    added.push('removed stray closing-keyword lines');
+    if (kept.length < lines.length) added.push(`removed ${lines.length - kept.length} stray closing-keyword line(s)`);
+    lines = kept;
   }
   if (missing.some((m) => m.startsWith('closing line'))) {
     let foot = footerAt(lines);

@@ -239,7 +239,7 @@ test('check: a half-written footer is replaced, not duplicated', () => {
 
 test('check: a wrong keyword or a closing line after the footer is flagged and fixed', () => {
   const wrong = GOLDEN.replace('Closes #42', 'Fixes #42');
-  assert.deepEqual(checkBody(wrong, 'Closes #42'), ['closing line: Closes #42', 'stray closing keyword: Fixes #42']);
+  assert.deepEqual(checkBody(wrong, 'Closes #42'), ['closing line: Closes #42']);
   const fixed = fixBody(wrong, 'Closes #42');
   assert.equal(fixed.body, GOLDEN, 'the wrong keyword line was kept beside the right one');
 
@@ -293,7 +293,8 @@ test('check: a wrong number or a `Closes` on a partial delivery is dropped, not 
 test('check: a closing keyword anywhere in a section is reported; only keyword-only lines outside fences are dropped', () => {
   const inProse = GOLDEN.replace('- None', '- This also fixes #12.');
   assert.deepEqual(checkBody(inProse, 'Closes #42'), ['stray closing keyword: fixes #12']);
-  const { body } = fixBody(inProse, 'Closes #42');
+  const { body, added } = fixBody(inProse, 'Closes #42');
+  assert.deepEqual(added, [], 'reported a removal that did not happen');
   assert.ok(body.includes('fixes #12'), 'prose was rewritten');
   assert.deepEqual(checkBody(body, 'Closes #42'), ['stray closing keyword: fixes #12'], 'a stray keyword in prose stays reported');
   const inCode = GOLDEN.replace('- None', '- The old body ended `Fixes #12`.\n```\nCloses #13\n```');
@@ -307,6 +308,13 @@ test('check: a closing keyword anywhere in a section is reported; only keyword-o
   ]) assert.deepEqual(checkBody(GOLDEN.replace('- None', text), 'Closes #42'), [`stray closing keyword: ${hit}`], text);
   const own = GOLDEN.replace('- None', 'Resolves acme/other#5');
   assert.deepEqual(fixBody(own, 'Closes #42').body, GOLDEN.replace('- None\n', ''));
+});
+
+test('check: naming the issue this PR closes is fine, but not on a partial delivery', () => {
+  const mention = GOLDEN.replace('- None', "- `Closes #42` won't close it on merge into a non-default base.");
+  assert.deepEqual(checkBody(mention, 'Closes #42'), []);
+  assert.deepEqual(checkBody(mention.replace('\nCloses #42\n', '\nRefs #42\n'), 'Refs #42'), ['stray closing keyword: Closes #42']);
+  assert.deepEqual(checkBody(GOLDEN.replace('- None', 'fixes acme/shop#42'), 'Closes #42'), ['stray closing keyword: fixes acme/shop#42']);
 });
 
 test('build: a template section named like a kit heading, or a bad --agent, is rejected', () => {
