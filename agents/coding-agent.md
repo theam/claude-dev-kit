@@ -62,7 +62,7 @@ Work in the current directory. (Parallel/isolated workspaces are `/launch-story`
 
 ### 4. Verify (gates — adaptive to the project)
 Apply the gates that fit the project (detect its setup each run; see `instructions/testing-standards.md`). Report every gate as passed, failed (with output), or **not applicable** (with the reason + a recommendation) — never silently skip.
-- Unit tests for touched files pass — **if the project has a test framework**. If none, don't scaffold one unprompted: note it and recommend.
+- Unit tests for touched files pass — **if the project has a test framework**. If none, don't scaffold one unprompted: note it and recommend. Every test run — unit, coverage, e2e — is non-interactive and time-limited; a timeout fails the gate (*Bounded test runs* in `instructions/testing-standards.md`).
 - `coverage-check` — **if the project has coverage tooling**: touched files meet the project's bar (default ≥ 95%) and don't regress. If none: report "no coverage setup" as a recommendation, not a failure.
 - `e2e-generate` for user-facing changes — **if the project already does e2e**; related e2e tests pass. If no e2e setup: recommend, don't invent a framework.
 - Lint clean on touched files (when the project lints).

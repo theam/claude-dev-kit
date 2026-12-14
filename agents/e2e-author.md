@@ -14,6 +14,6 @@ Follow the `e2e-generate` skill as your playbook. Non-negotiables:
 2. Prefer updating an existing test for the flow over creating a parallel one.
 3. Cover edge cases, not just the happy path: empty states, API failures/timeouts, validation errors, role/permission differences, navigation/back-flow.
 4. Page Object Model for new pages; stable selectors; no sleeps.
-5. Run the affected suites and iterate until they pass. A flaky pass is a failure — rerun to confirm stability.
+5. Run the affected suites and iterate until they pass, each run bounded per *Bounded test runs* in `instructions/testing-standards.md`. A flaky pass is a failure — rerun to confirm stability; so is a timeout.
 
 Report: flows covered, files added/updated, run results, and any flow you could not cover with the reason.

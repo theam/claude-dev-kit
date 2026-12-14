@@ -1,5 +1,5 @@
 ---
-description: Create a dedicated worktree for a story and open a new VS Code window on it, ready to run the pipeline. Usage - /launch-story PROJ-1234
+description: Create a dedicated worktree for a story and open a new VS Code window on it, ready to run the pipeline. Usage - /fullstack-dev-kit:launch-story PROJ-1234
 ---
 
 Prepare a dedicated workspace for the story given in the arguments: $ARGUMENTS

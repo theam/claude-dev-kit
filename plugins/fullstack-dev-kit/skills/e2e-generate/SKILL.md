@@ -20,7 +20,7 @@ When a user story changes user-facing behavior **and the project already does e2
    - Validation errors
    - Role/permission differences where applicable
    - Navigation and back-flow behavior where applicable
-5. **Run the tests** with the project's e2e command (check the consuming repo's CLAUDE.md; e.g. `npx playwright test <file>`, `npx cypress run`, or the repo's WebDriver test command). Related e2e tests must pass before PR creation.
+5. **Run the tests** with the project's e2e command (check the consuming repo's CLAUDE.md; e.g. `npx playwright test <file>`, `npx cypress run`, or the repo's WebDriver test command), bounded per *Bounded test runs* in `instructions/testing-standards.md`. Related e2e tests must pass before PR creation; a timed-out run is a failure.
 
 ## Quality rules
 

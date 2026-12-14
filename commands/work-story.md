@@ -1,5 +1,5 @@
 ---
-description: Work a user story end to end — fetch the ticket, plan, implement, verify gates, and open the PR. Usage - /work-story PROJ-1234 [--auto-approve] [--record-decisions | --no-record-decisions]
+description: Work a user story end to end — fetch the ticket, plan, implement, verify gates, and open the PR. Usage - /fullstack-dev-kit:work-story PROJ-1234 [--auto-approve] [--record-decisions | --no-record-decisions]
 ---
 
 Work the user story given in the arguments: $ARGUMENTS
@@ -10,7 +10,7 @@ Rules:
 
 - If no issue reference is present in the arguments, ask for one — do not guess. Accept the reference shapes the configured tracker uses (e.g. `PROJ-1234` for Jira, `ENG-42` for Linear, `#123` for GitHub Issues / Azure DevOps).
 
-The story is worked **in the current directory** — no worktree is created here. To run several stories in parallel, use `/launch-story` first: it prepares a dedicated worktree and opens a new window, and this command runs inside it.
+The story is worked **in the current directory** — no worktree is created here. To run several stories in parallel, use `/fullstack-dev-kit:launch-story` first: it prepares a dedicated worktree and opens a new window, and this command runs inside it.
 
 **Phase 1 — context and plan.** Instruct the coding-agent to fetch the ticket (and any linked designs), build its implementation plan, and RETURN the ticket summary and the full plan as its result — telling it explicitly NOT to ask for approval itself and NOT to write any code yet.
 
@@ -26,4 +26,4 @@ Never collapse these two steps into one dialog. Only if the arguments contain `-
 **Phase 2 — execution.** On approval (or auto-approve), continue the SAME coding-agent (resume it with the approval, the decisions answer if one was asked, and any user adjustments) so it keeps its context, and let it run the remaining workflow: implement, verify gates, self-review, create the PR, and update the tracker ticket.
 
 - Relay the coding-agent's final report to the user: PR URL, verification evidence (unit tests, coverage table, e2e results, lint, security pass), tracker transition applied, and follow-up risks.
-- If the current directory is a `/launch-story` worktree, remind the user to remove it (`git worktree remove <path>`) once the PR merges.
+- If the current directory is a `/fullstack-dev-kit:launch-story` worktree, remind the user to remove it (`git worktree remove <path>`) once the PR merges.

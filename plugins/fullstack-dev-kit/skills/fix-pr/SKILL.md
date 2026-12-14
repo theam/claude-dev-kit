@@ -58,7 +58,7 @@ Reply to each human/bot comment with the decision taken, then resolve the thread
 For each `DEFER_TO_ISSUE`, confirm the batch with the user, then create a tracked issue **via the configured tracker** (the `issue-*` adapters / `.claude/dev-kit.json`) — or the PR host's issues — and link it from the reply.
 
 ## 8. Re-verify the gates
-Same as `create-pr`, adaptive to the project: unit tests for touched files pass; `coverage-check` holds the project's bar with no regression; related e2e pass if user-facing and the project does e2e; lint clean; no suppressions to dodge a gate; the security pass, including any knowledge-base entries.
+Same as `create-pr`, adaptive to the project, every test run bounded per *Bounded test runs* in `testing-standards.md`: unit tests for touched files pass; `coverage-check` holds the project's bar with no regression; related e2e pass if user-facing and the project does e2e; lint clean; no suppressions to dodge a gate; the security pass, including any knowledge-base entries.
 
 ## 9. Watch for late feedback, then loop
 Bots and CI often post minutes after a push. Right after pushing, run the bundled watcher in the background. It ships with the kit at `scripts/watch-pr-feedback.sh`; resolve its path from the kit install — `$CLAUDE_PLUGIN_ROOT` on Claude Code, the kit checkout path on Codex:

@@ -36,7 +36,7 @@ Build the draft per the `plan-backlog` skill.
 On approval, create the items the way the `plan-backlog` skill describes, and verify writes by read-back where the CLI can silently no-op. Ground everything in the source and the user's edits. Never fabricate scope or acceptance criteria.
 
 ### 4. Report and hand off
-Report each created item with its key/URL and the hierarchy. Each story is worked by running `work-story <KEY>` **interactively** (one session per story; `launch-story` to parallelize), closing the loop **idea → backlog → ticket → PR**. The kit has no batch/async, CI, or comment/label trigger and ships no workflow runner — **never invent or scaffold one** (no `/builder` comments, no `codex-builder.yml`). If the repo has its own async coding agent, point to its real trigger only after verifying it exists.
+Report each created item with its key/URL and the hierarchy. Each story is worked by running `/fullstack-dev-kit:work-story <KEY>` **interactively** (one session per story; `/fullstack-dev-kit:launch-story` to parallelize), closing the loop **idea → backlog → ticket → PR**. The kit has no batch/async, CI, or comment/label trigger and ships no workflow runner — **never invent or scaffold one** (no `/builder` comments, no `codex-builder.yml`). If the repo has its own async coding agent, point to its real trigger only after verifying it exists.
 
 ## Guardrails
 - Never create anything before explicit approval.
