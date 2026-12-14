@@ -290,14 +290,21 @@ test('check: a wrong number or a `Closes` on a partial delivery is dropped, not 
   assert.deepEqual(checkBody(partial.body, 'Refs #42'), []);
 });
 
-test('check: a closing keyword inside a section is reported, but code spans and fences are not', () => {
+test('check: a closing keyword anywhere in a section is reported; only keyword-only lines outside fences are dropped', () => {
   const inProse = GOLDEN.replace('- None', '- This also fixes #12.');
   assert.deepEqual(checkBody(inProse, 'Closes #42'), ['stray closing keyword: fixes #12']);
   const { body } = fixBody(inProse, 'Closes #42');
   assert.ok(body.includes('fixes #12'), 'prose was rewritten');
   assert.deepEqual(checkBody(body, 'Closes #42'), ['stray closing keyword: fixes #12'], 'a stray keyword in prose stays reported');
   const inCode = GOLDEN.replace('- None', '- The old body ended `Fixes #12`.\n```\nCloses #13\n```');
-  assert.deepEqual(checkBody(inCode, 'Closes #42'), []);
+  assert.deepEqual(checkBody(inCode, 'Closes #42'), ['stray closing keyword: Fixes #12', 'stray closing keyword: Closes #13']);
+  assert.ok(fixBody(inCode, 'Closes #42').body.includes('```\nCloses #13\n```'), 'a line inside a fence was dropped');
+  for (const [text, hit] of [
+    ['```x``` inline, then Fixes #5', 'Fixes #5'],
+    ['\\`Fixes #6\\`', 'Fixes #6'],
+    ['Fixes https://github.com/o/r/issues/7', 'Fixes https://github.com/o/r/issues/7'],
+    ['Closes:#8', 'Closes:#8'],
+  ]) assert.deepEqual(checkBody(GOLDEN.replace('- None', text), 'Closes #42'), [`stray closing keyword: ${hit}`], text);
   const own = GOLDEN.replace('- None', 'Resolves acme/other#5');
   assert.deepEqual(fixBody(own, 'Closes #42').body, GOLDEN.replace('- None\n', ''));
 });

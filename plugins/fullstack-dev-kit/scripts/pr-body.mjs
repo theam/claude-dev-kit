@@ -55,7 +55,7 @@ const REQUIRED = [
 ];
 const REPO_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 /* A GitHub closing keyword and the issue it closes (GitHub acts on these anywhere in a body). */
-const KEYWORD_SRC = '\\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\\b:?\\s+(?:[A-Za-z0-9_.-]+\\/[A-Za-z0-9_.-]+)?#\\d+\\b';
+const KEYWORD_SRC = '\\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\\b:?\\s*(?:(?:[A-Za-z0-9_.-]+\\/[A-Za-z0-9_.-]+)?#|https?:\\/\\/\\S+\\/issues\\/)\\d+\\b';
 const KEYWORD_LINE = new RegExp(`^\\s*${KEYWORD_SRC}\\s*$`, 'i');
 const AGENTS = ['claude-code', 'codex'];
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -153,15 +153,16 @@ function withoutFooterFragments(lines) {
   return out;
 }
 
-/* Closing keywords outside code that would close an issue other than through the expected line. */
+/*
+ * Closing keywords that would close an issue other than through the expected line. Code
+ * spans and fences are not exempt: a false positive is only reported, and a missed one
+ * closes an issue nobody chose.
+ */
 function strayKeywords(lines, expectedClosing) {
   const found = [];
-  let fenced = false;
   for (const line of lines) {
-    if (/^\s*(```|~~~)/.test(line)) { fenced = !fenced; continue; }
-    if (fenced || line === expectedClosing) continue;
-    const prose = line.replace(/`[^`]*`/g, '');
-    for (const m of prose.matchAll(new RegExp(KEYWORD_SRC, 'gi'))) found.push(m[0]);
+    if (line === expectedClosing) continue;
+    for (const m of line.matchAll(new RegExp(KEYWORD_SRC, 'gi'))) found.push(m[0]);
   }
   return found;
 }
@@ -202,8 +203,13 @@ export function fixBody(body, expectedClosing) {
     added.push('footer');
   }
   if (missing.some((m) => m.startsWith('stray closing keyword'))) {
-    // A line that is only a closing keyword is the script's to write; one inside prose stays reported.
-    lines = lines.filter((l) => l === expectedClosing || !KEYWORD_LINE.test(l));
+    // A line that is only a closing keyword is the script's to write; one inside prose or a
+    // code fence (a quoted commit, say) is never rewritten and stays reported.
+    let fenced = false;
+    lines = lines.filter((l) => {
+      if (/^\s*(```|~~~)/.test(l)) fenced = !fenced;
+      return fenced || l === expectedClosing || !KEYWORD_LINE.test(l);
+    });
     added.push('removed stray closing-keyword lines');
   }
   if (missing.some((m) => m.startsWith('closing line'))) {
