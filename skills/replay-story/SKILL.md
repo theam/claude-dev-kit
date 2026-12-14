@@ -74,7 +74,7 @@ One table, original vs. replay, with the evidence behind each cell:
 | Gates | CI checks (the kit's gates never ran) | the replay's gate report |
 | Review findings | review comments | `pr-review` + security findings |
 | Time | open → merge, elapsed (not effort) | run time, plan-approval wait shown apart |
-| Tokens | usually unknown | from a usage report, if the session has one; otherwise "not available" |
+| Tokens | usually unknown | not available — the session's usage report covers more than the replay |
 
 Then classify each substantive original review comment:
 

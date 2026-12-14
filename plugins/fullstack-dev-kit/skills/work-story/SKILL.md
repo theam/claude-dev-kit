@@ -89,6 +89,9 @@ Run **`pr-review`** on the full diff. Fix blocking findings (its counterpart pla
   the cutoff before reading the ticket, comparing in UTC — on GitHub, in the shell:
   `--jq '.comments |= map(select(.createdAt < "<cutoff>"))'`. Ignore the ticket's status and any
   linked-PR or close events.
+- Install dependencies only from the lockfile as it is (a frozen install) and never change a
+  tracked file to set up. Whatever is still missing (dependencies, a `.env`) is a setup
+  difference to report, not a gate failure.
 - Run steps 1–5. Fix blocking findings yourself in the worktree and don't run `fix-pr` — there is
   no PR, and it commits, replies, and files tracker issues. Don't commit.
 - Then stop after self-review: no `create-pr`, no `issue-update`, no `follow-ups`, no push. Hand
