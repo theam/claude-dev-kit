@@ -76,6 +76,12 @@ const GROUPS = [
       'delegate the run to the `coding-agent` subagent',
     ],
   },
+  {
+    // A merge-base against a stale origin/<base> started the replay too early (#122 review).
+    name: 'replay base is the first commit parent',
+    files: ['skills/replay-story/SKILL.md'],
+    phrases: ["base = the first commit's parent"],
+  },
 ];
 
 for (const group of GROUPS) {
