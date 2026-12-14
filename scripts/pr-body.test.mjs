@@ -279,6 +279,28 @@ test('check: everything missing is added, and an out-of-order heading stays repo
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('build: a closing line inside a section is a second copy; check flags it and --fix leaves one', () => {
+  const dir = sandbox(GH);
+  try {
+    writeFileSync(join(dir, 'sections.json'), JSON.stringify({ ...SECTIONS, summary: `${SECTIONS.summary}\nCloses #42` }));
+    writeFileSync(join(dir, 'cost.md'), COST);
+    const r = run(['build', '--sections', join(dir, 'sections.json'), '--issue', '42', '--cost-file', join(dir, 'cost.md'), '--cwd', dir]);
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(checkBody(r.stdout, 'Closes #42'), ['closing line: Closes #42 (more than one copy)']);
+    const fixed = fixBody(r.stdout, 'Closes #42');
+    assert.equal(fixed.body.split('\n').filter((l) => l === 'Closes #42').length, 1);
+    assert.deepEqual(checkBody(fixed.body, 'Closes #42'), []);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('check: a closing line present but not last is moved, not copied', () => {
+  const midBody = GOLDEN.replace('Closes #42\n\n', '').replace('### What changed', 'Closes #42\n\n### What changed');
+  assert.deepEqual(checkBody(midBody, 'Closes #42'), ['closing line: Closes #42']);
+  const fixed = fixBody(midBody, 'Closes #42');
+  assert.equal(fixed.body, GOLDEN, 'the mid-body copy was kept beside the new one');
+  assert.deepEqual(checkBody(fixed.body, 'Closes #42'), []);
+});
+
 test('check: a wrong number or a `Closes` on a partial delivery is dropped, not kept beside the right line', () => {
   const wrongNumber = GOLDEN.replace('Closes #42', 'Closes #41');
   assert.deepEqual(checkBody(wrongNumber, 'Closes #42'), ['closing line: Closes #42', 'stray closing keyword: Closes #41']);

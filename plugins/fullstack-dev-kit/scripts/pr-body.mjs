@@ -189,6 +189,7 @@ export function checkBody(body, expectedClosing) {
   if (foot === -1) missing.push('footer');
   const before = (foot === -1 ? withoutFooterFragments(lines) : lines.slice(0, foot)).filter((l) => l.trim() !== '');
   if (before[before.length - 1] !== expectedClosing) missing.push(`closing line: ${expectedClosing}`);
+  if (lines.filter((l) => l === expectedClosing).length > 1) missing.push(`closing line: ${expectedClosing} (more than one copy)`);
   for (const k of strayKeywords(lines, expectedClosing)) missing.push(`stray closing keyword: ${k}`);
   return missing;
 }
@@ -209,8 +210,9 @@ export function fixBody(body, expectedClosing) {
     added.push('footer');
   }
   if (missing.some((m) => m.startsWith('stray closing keyword') || m.startsWith('closing line'))) {
-    // A line that is only a closing keyword is the script's to write (even for this issue); one inside prose or a
-    // code fence (a quoted commit, say) is never rewritten and stays reported.
+    // A line that is only a closing keyword is the script's to write (even for this issue; the exact line is
+    // dropped below and written once); one inside prose or a code fence (a quoted commit, say) is never
+    // rewritten and stays reported.
     let fenced = false;
     const kept = lines.filter((l) => {
       if (/^\s*(```|~~~)/.test(l)) fenced = !fenced;
@@ -220,10 +222,9 @@ export function fixBody(body, expectedClosing) {
     lines = kept;
   }
   if (missing.some((m) => m.startsWith('closing line'))) {
-    let foot = footerAt(lines);
-    // A copy of the line after the footer would sit outside the description's last line.
-    lines = lines.filter((l, i) => !(i > foot && l === expectedClosing));
-    foot = footerAt(lines);
+    // Every copy goes, wherever it sits: the one line is written once, right above the footer.
+    lines = lines.filter((l) => l !== expectedClosing);
+    const foot = footerAt(lines);
     let at = foot;
     while (at > 0 && lines[at - 1].trim() === '') at--;
     lines.splice(at, foot - at, '', expectedClosing, '');
