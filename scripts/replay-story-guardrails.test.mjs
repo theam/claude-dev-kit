@@ -37,6 +37,44 @@ const GROUPS = [
     files: ['agents/coding-agent.md'],
     phrases: ["don't delegate to `pr-fixer`", 'give every subagent you delegate to the worktree path'],
   },
+  {
+    // A replay must not read today's decisions (they may cite this ticket) or write into the worktree.
+    name: 'replay run records no decisions',
+    files: [
+      'skills/replay-story/SKILL.md',
+      'commands/replay-story.md',
+      'agents/coding-agent.md',
+      'codex/skills/work-story/SKILL.md',
+    ],
+    phrases: ['replay run behaves as `--no-record-decisions`'],
+  },
+  {
+    // The ticket may carry the original's delivery summary; the cutoff is when that PR opened.
+    name: 'replay cutoff for ticket comments',
+    files: [
+      'skills/replay-story/SKILL.md',
+      'commands/replay-story.md',
+      'agents/coding-agent.md',
+      'codex/skills/work-story/SKILL.md',
+    ],
+    phrases: ['cutoff'],
+  },
+  {
+    name: 'replay-story skill: cutoff source and blindness',
+    files: ['skills/replay-story/SKILL.md'],
+    phrases: [
+      'createdat',
+      // Blindness: PR text never reaches the model, and the replay runs in an isolated agent.
+      'only the key reaches you',
+      'delegate the run to the `coding-agent` subagent',
+    ],
+  },
+  {
+    // A merge-base against a stale origin/<base> started the replay too early (#122 review).
+    name: 'replay base is the first commit parent',
+    files: ['skills/replay-story/SKILL.md'],
+    phrases: ["base = the first commit's parent"],
+  },
 ];
 
 for (const group of GROUPS) {
