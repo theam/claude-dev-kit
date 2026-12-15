@@ -78,8 +78,10 @@ Re-review with the ledger's `DISCARD` rows as PR memory, and keep them for `crea
 "Dismissed in self-review". A discard you made carries your own reason, so a blocking one comes
 back in the re-review: ask the person to decide it. Show the person the "Learning candidates"; a
 row becomes theirs, and can become a bullet, only when they state or adopt a reason. Show the
-exact bullet and commit the approved ones, then re-run the security pass on the bullets and the
-"Dismissed in self-review" lines before Ship. A pre-approved run asks nothing and commits no
+exact bullet and its path and commit the approved ones. Apply the answers: a fix goes back to
+`fix-pr` and the gates, then re-run `pr-review` with the updated rows. Before Ship, re-run the
+security pass whenever the ledger has `DISCARD` rows or bullets were committed, on the bullets and
+the "Dismissed in self-review" lines as they will be published. A pre-approved run asks nothing and commits no
 bullet; a blocking finding you discarded stays unresolved, so `create-pr` stops and says why.
 
 **Replay runs.** When run by `replay-story`, you get a worktree path, a base commit, and a cutoff

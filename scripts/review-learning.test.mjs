@@ -34,7 +34,8 @@ test('pr-review: reads both memories and holds back nothing silently', () => {
     '`uncertain` → report',
     'the code at that place changed since the decision',
     'only a settled decision holds back a blocking finding',
-    'someone other than the pr author made the call',
+    'a reviewer with write access',
+    'other than the pr author, made the call',
     "doesn't mark the reason as the agent's",
     'held-back findings are not handed to `fix-pr`',
     "duplicates an agent's `discard` goes to the person",
@@ -79,6 +80,10 @@ test('fix-pr: the developer reason, bullets approved in the conversation only', 
     'never accepted as is',
     'a `discard` reply says whose reason it is',
     'a gitignored file learns nothing',
+    'take the path exactly as `pr-review` does',
+    'show it with its destination path',
+    'after the security pass on any learned-feedback bullet in the commits',
+    'git ls-files --error-unmatch -- .claude/dev-kit.json',
     "git check-ignore -q -- '<path>'",
     'instructions/knowledge-sanitizing.md',
     'never who dismissed it',
@@ -93,14 +98,20 @@ test('the orchestrators carry the ledger to the re-review and the pr', () => {
       '"dismissed in self-review"',
       '"learning candidates"',
       'only when they state or adopt a reason',
-      're-run the security pass',
+      're-run the security pass whenever the ledger has `discard` rows',
+      'with the updated rows',
       'stays unresolved, so `create-pr` stops',
       'commit the approved ones',
       'a replay run writes no learned-feedback bullet',
     ]);
   }
   has('agents/coding-agent.md', ['**self-review gate**', 'return them as your result and stop']);
-  has('commands/work-story.md', ['**self-review gate.**', 'resume the same coding-agent with the answers']);
+  has('agents/coding-agent.md', ['commit only bullet text your caller passes as approved, verbatim']);
+  has('commands/work-story.md', [
+    '**self-review gate.**',
+    'pass only the approved text',
+    'resume the same coding-agent with the answers',
+  ]);
   has('agents/security-reviewer.md', ['learned-feedback bullets']);
   has('instructions/knowledge-sanitizing.md', ['every learned-feedback bullet']);
   has('skills/create-pr/SKILL.md', [
