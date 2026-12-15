@@ -2,6 +2,11 @@
 
 Generated from the entries in this folder and rebuilt on every write. Do not edit by hand.
 
+## models
+
+- [The kit ships a default model per tier for each host it can verify](models/shipped-host-model-defaults.md) — accepted — #192
+- [Model tiers resolve by entry, and anything invalid uses the session's model](models/tier-resolution-fallback.md) — accepted — #192
+
 ## orchestration
 
 - [Story steps run as subagents of coding-agent, behind a Ship gate](orchestration/step-subagents-behind-ship-gate.md) — accepted — #190
