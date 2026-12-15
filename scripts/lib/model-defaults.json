@@ -1,0 +1,20 @@
+{
+  "steps": {
+    "issue-fetch": "fast",
+    "create-pr": "fast",
+    "issue-update": "fast",
+    "coverage-check": "balanced",
+    "e2e-generate": "balanced",
+    "fix-pr": "balanced",
+    "pr-review": "deep",
+    "security-review": "deep",
+    "work-story": "deep"
+  },
+  "tiers": {
+    "claude-code": {
+      "fast": { "model": "haiku" },
+      "balanced": { "model": "sonnet" },
+      "deep": { "model": "opus" }
+    }
+  }
+}

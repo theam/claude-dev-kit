@@ -68,6 +68,31 @@ It's **guided by default** — it elaborates progressively (framing → epics �
 
 Either way, a skipped gate is **reported, never hidden**.
 
+## Choosing a model per step
+
+Every step that runs as a subagent has a **tier**: `fast`, `balanced` or `deep`. Mechanical steps (fetching the ticket, opening the PR, updating the ticket) default to `fast`; tests and fixes to `balanced`; review, the security pass and the story itself (plan and implement) to `deep`. The kit ships a model for each tier per host:
+
+| Host | `fast` | `balanced` | `deep` |
+|---|---|---|---|
+| Claude Code | `haiku` | `sonnet` | `opus` |
+| Codex | session model | session model | session model |
+
+The Claude Code values are its version-agnostic aliases, so they don't go stale. Codex has no shipped mapping yet: its model names are versioned and retire within months, so its steps use the session's model until a team maps them. A `models` block in `.claude/dev-kit.json` overrides any entry:
+
+```json
+{ "models": {
+    "tiers": { "codex": { "fast": { "model": "<a model Codex accepts>", "effort": "low" } } },
+    "steps": { "create-pr": "balanced", "pr-review": "session" }
+} }
+```
+
+- `tiers.<host>.<tier>` = `{ model, effort? }`, in the values your host accepts. It replaces the kit's entry for that host and tier only.
+- `steps.<step>` = a tier, or `"session"` to keep that step on the session's model. Steps: `issue-fetch`, `create-pr`, `issue-update`, `coverage-check`, `e2e-generate`, `fix-pr`, `pr-review`, `security-review`, `work-story`.
+- A missing mapping, an unmapped host or an invalid entry uses the session's model, with a warning. It never fails a story. Check your block with `node <kit>/scripts/model-tiers.mjs check`.
+- `dev-kit-setup` shows the defaults and asks once whether to keep or override them; keeping (or skipping) writes nothing.
+
+The config and its defaults land first; the hosts apply them in [#193](https://github.com/theam/claude-dev-kit/issues/193) (Claude Code) and [#194](https://github.com/theam/claude-dev-kit/issues/194) (Codex). Until then every step still runs on the session's model.
+
 ## Stack-agnostic by design
 
 The kit carries **no assumptions about language, framework, or test runner**. It reads everything stack-specific — build/test/lint/coverage commands, architecture conventions, and any implementer subagents — from the **consuming repo's instructions file (`CLAUDE.md`, or `AGENTS.md` on Codex) and `.claude/`**, and detects conventions from the project when they aren't declared.
@@ -300,7 +325,7 @@ Full **`/fullstack-dev-kit:work-story <TICKET>`** flow is ticket-first (it fetch
 | `security-reviewer` | agent | Focused security pass: auth, secrets, input, exposure (gate) |
 | `coverage-guardian` | agent | Finds files under 95% and writes the missing tests |
 | `e2e-author` | agent | E2e tests in the repo's framework, with realistic edge cases |
-| `dev-kit-setup` | skill | First-use bootstrap: detects the tracker, writes `.claude/dev-kit.json` |
+| `dev-kit-setup` | skill | First-use bootstrap: detects the tracker, writes `.claude/dev-kit.json`; shows the model tiers per step and lets you keep or override them |
 | `issue-fetch` | skill | Ticket + acceptance criteria + comments (Jira/Linear/GitHub/Azure) |
 | `issue-update` | skill | Comment PR + evidence on the ticket, transition to review |
 | `plan-definition` | skill | Spark → guided discovery → approved product definition (feeds `plan-backlog`) |

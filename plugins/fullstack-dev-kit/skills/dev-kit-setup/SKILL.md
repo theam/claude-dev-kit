@@ -130,6 +130,19 @@ Shape of `tracker` per type: **jira** → `site`, `cloudId`, `projectKey`, `fiel
 
 `full` (default, and the value when the key is **absent** — models, tokens and an estimated API-equivalent cost) · `tokens` (models and tokens, no price) · `off` (no Cost section). It is computed locally from the session transcript and never sent anywhere. **Do not ask this in setup and do not write it by default.** Write it only when the user asks — for example in a public repo, where the PR body is public: set the key, preserving the rest of the file.
 
+**Optional top-level `models` key** (which model each story step runs on; resolved by `scripts/model-tiers.mjs`, applied by the host adapters). The kit names three tiers, `fast` · `balanced` · `deep`, and ships two sets of defaults in `scripts/lib/model-defaults.json`: a tier per step (for example `create-pr` → `fast`, `pr-review` → `deep`) and a model per tier for each host it maps (Claude Code: `haiku` · `sonnet` · `opus`; Codex: none yet, so its steps use the session's model). A team's block overrides them entry by entry:
+
+```json
+{ "models": {
+    "tiers": { "claude-code": { "fast": { "model": "sonnet", "effort": "low" } } },
+    "steps": { "create-pr": "balanced", "pr-review": "session" }
+} }
+```
+
+`tiers.<host>.<tier>` is `{ model, effort? }`, in the values the host accepts. `steps.<step>` is a tier, or `"session"` to keep that step on the session's model. A missing mapping, an unmapped host or an invalid entry uses the session's model, with a warning; it never fails a story.
+
+Ask **once**, near the end of setup: show the shipped defaults for the current host and ask "Keep these model tiers, or override them? [keep]". **Keep (the default) or skip writes nothing**, and the defaults apply. To override, ask for the model and an optional effort of each tier the user wants to change, and any step overrides; write only those entries, preserving the rest of the file. Never suggest model names beyond the shipped defaults: the user types what their host accepts. After writing, run `node "<kit root>/scripts/model-tiers.mjs" check` and show its warnings. Do the same whenever the user asks to set up or change model tiers.
+
 **Optional top-level `delegation` key** (async fan-out, honored by `delegate-backlog`). Do not ask this in setup. Do not write it by default. Only write the block when the user asks to configure delegation, and only after they pick the provider. If they have not picked one, detect what is available (the Copilot coding-agent bot in the repo's assignable actors, and any workflow file that declares `workflow_dispatch` and an input named `issue`) and ask. Do not pick one for them.
 
 ```json
