@@ -2,6 +2,10 @@
 
 Generated from the entries in this folder and rebuilt on every write. Do not edit by hand.
 
+## orchestration
+
+- [Story steps run as subagents of coding-agent, behind a Ship gate](orchestration/step-subagents-behind-ship-gate.md) — accepted — #190
+
 ## pull-requests
 
 - [A PR that delivers part of a story uses `Refs #<number>`](pull-requests/partial-delivery-refs.md) — accepted — #186

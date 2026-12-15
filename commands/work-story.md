@@ -23,7 +23,14 @@ Never collapse these two steps into one dialog. Only if the arguments contain `-
 
 **Decisions.** When the plan carries the `knowledge-base` first-use question (a decision to record, recording on, no destination chosen), ask it in this same gate: the adapters found, Markdown in the repo, or "Don't record" — saying the answer applies to the whole team and is committed with the PR. With `--auto-approve` ask nothing — nothing is recorded until someone has chosen. Pass `--record-decisions` / `--no-record-decisions` from the arguments to the coding-agent; they switch recording for this run only.
 
-**Phase 2 — execution.** On approval (or auto-approve), continue the SAME coding-agent (resume it with the approval, the decisions answer if one was asked, and any user adjustments) so it keeps its context, and let it run the remaining workflow: implement, verify gates, self-review, create the PR, and update the tracker ticket.
+**Phase 2 — execution.** On approval (or auto-approve), continue the SAME coding-agent (resume it with the approval, the decisions answer if one was asked, and any user adjustments) so it keeps its context, and let it implement, verify gates, and self-review. It stops before anything is posted and returns the **Ship package** — everything it will post (listed in its §6), with any failed gate first.
+
+**Ship gate — the same two steps as the plan gate:**
+
+1. **FIRST, print the Ship package** verbatim in a normal assistant message.
+2. **THEN** ask the user to approve, adjust, or stop. Nothing is posted before they approve.
+
+On approval, resume the SAME coding-agent with the approval and any adjustments: it launches the `pr-creator` and `issue-updater` subagents with exactly the approved content, publishes approved connector drafts, and offers follow-ups (created only on their own approval). A failed gate stops the story unless the user chooses here to open the PR anyway. With `--auto-approve`, don't ask: resume it right away — the flag approves the Ship package and the report lists exactly what was posted — it never overrides a failed gate. If the coding-agent comes back needing a choice (for example the review status), ask the user and resume it again.
 
 - Relay the coding-agent's final report to the user: PR URL, verification evidence (unit tests, coverage table, e2e results, lint, security pass), tracker transition applied, and follow-up risks.
 - If the current directory is a `/fullstack-dev-kit:launch-story` worktree, remind the user to remove it (`git worktree remove <path>`) once the PR merges.

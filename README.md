@@ -25,7 +25,7 @@ Give the `coding-agent` a user story ID from your tracker and it orchestrates th
 ```
 /fullstack-dev-kit:work-story PROJ-1234
    │
-   ├─ issue-fetch         → ticket summary + acceptance criteria + comments
+   ├─ issue-fetcher       → subagent: issue-fetch → ticket summary + acceptance criteria + comments
    ├─ figma-fetch         → design context (if the ticket links Figma)
    ├─ PLAN + user approval (mandatory gate)
    ├─ implement           → follows the consuming repo's conventions & subagents
@@ -33,8 +33,9 @@ Give the `coding-agent` a user story ID from your tracker and it orchestrates th
    ├─ e2e-generate        → e2e tests (repo's framework) incl. edge cases
    ├─ security-reviewer   → authorization / secrets / input / exposure pass (gate)
    ├─ pr-review → pr-fixer → self-review, then fix the blocking findings
-   ├─ create-pr           → branch + commit + PR with verification evidence and cost
-   ├─ issue-update        → comment PR link on the ticket + move it to review
+   ├─ SHIP GATE           → everything to be posted is shown; user approves (mandatory gate)
+   ├─ pr-creator          → subagent: create-pr → branch + commit + PR with verification evidence and cost
+   ├─ issue-updater       → subagent: issue-update → comment PR link on the ticket + move it to review
    └─ follow-ups          → offer to track leftover loose ends as linked tickets
 ```
 
@@ -54,6 +55,7 @@ It's **guided by default** — it elaborates progressively (framing → epics �
 
 - No code before the plan is approved (unless `--auto-approve` for pipelines).
 - Security pass (`security-reviewer`) with no blocking findings.
+- Nothing is posted (PR, tracker comment, status change) before the Ship gate approves it.
 - PR body carries the verification evidence; the ticket gets the PR link and moves to review.
 
 **Adaptive — enforce the project's *own* standard, detected each run** (the kit never imposes tests or scaffolds a framework on a project that doesn't use one):
@@ -265,7 +267,7 @@ Notes:
 You don't need a tracker (or a ticket) to use the kit — the ticket integration is a convenience for auto-reading acceptance criteria and updating status, not a requirement. The fastest ways to try it in ~30 seconds, no tracker/MCP setup:
 
 - **Review your current work:** `/fullstack-dev-kit:pr-review` on your working diff (or `/fullstack-dev-kit:pr-review #42` on a PR).
-- **Drive the orchestrator from a description:** in plain language, e.g. *"use the coding-agent to add a `--dry-run` flag to the export command"* — it plans (you approve), implements, runs the applicable gates, and opens the PR, skipping the fetch/update-ticket steps.
+- **Drive the orchestrator from a description:** in plain language, e.g. *"use the coding-agent to add a `--dry-run` flag to the export command"* — it plans (you approve), implements, runs the applicable gates, shows you what it will post, and opens the PR once you approve, skipping the fetch/update-ticket steps.
 - **Use a single skill:** `coverage-check`, `e2e-generate`, or the `security-reviewer` agent on the change you have in progress.
 
 Full **`/fullstack-dev-kit:work-story <TICKET>`** flow is ticket-first (it fetches the story and moves it to review); everything else works ticketless. Teams with no tracker can set `tracker: none` in `dev-kit-setup`.
@@ -286,7 +288,10 @@ Full **`/fullstack-dev-kit:work-story <TICKET>`** flow is ticket-first (it fetch
 
 | Component | Type | Purpose |
 |---|---|---|
-| `coding-agent` | agent | Orchestrator: story ID → PR → updated ticket, with plan-approval gate |
+| `coding-agent` | agent | Orchestrator: story ID → PR → updated ticket, with plan-approval and Ship gates |
+| `issue-fetcher` | agent | Step subagent launched by `coding-agent`: runs `issue-fetch`, read-only |
+| `pr-creator` | agent | Step subagent launched by `coding-agent`: runs `create-pr` with only the approved content |
+| `issue-updater` | agent | Step subagent launched by `coding-agent`: runs `issue-update` with only the approved comment and status |
 | `plan-definer` | agent | Product-owner discovery orchestrator: spark → approved product definition (no tickets) |
 | `backlog-planner` | agent | Product-owner orchestrator: idea/brief → approved backlog created in the tracker |
 | `backlog-delegator` | agent | Fans an approved backlog out to the configured async provider, then reviews the PRs with the kit |
