@@ -158,7 +158,7 @@ Shape of `tracker` per type: **jira** → `site`, `cloudId`, `projectKey`, `fiel
 
 `type: "mcp"` is any connected document-store server whose tools can search, read, and write documents; detection is by capability, never by product name. `{ "knowledge": { "enabled": false } }` switches recording off: no read, no write, and the PR says so. No secrets here — auth stays in the MCP grant.
 
-**Optional top-level `review` key** (learned review feedback, honored by `pr-review` and `fix-pr`). Do not ask this in setup and do not write it by default: when the key is absent, the file is `.claude/review-feedback.md`, read from the base branch if it exists. Write it only when the user asks to move or switch it off, preserving the rest of the file:
+**Optional top-level `review` key** (learned review feedback, honored by `pr-review` and `fix-pr`). Do not ask this in setup and do not write it by default: when the key is absent, the file is `.claude/review-feedback.md`, read from the base branch if it exists. Write it only when the user asks to move or switch it off, or when the default path is gitignored, preserving the rest of the file:
 
 ```json
 { "review": { "learnedFeedback": "docs/review-feedback.md" } }
