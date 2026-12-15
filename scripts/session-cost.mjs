@@ -31,7 +31,8 @@ import {
 
 function arg(name) {
   const argv = process.argv.slice(2);
-  const eq = argv.find((a) => a.startsWith(`--${name}=`));
+  // An item that is another option's value (`--tiers --agent=other`) is never read as an option.
+  const eq = argv.find((a, i) => a.startsWith(`--${name}=`) && !(i > 0 && /^--[a-z-]+$/.test(argv[i - 1])));
   if (eq) return eq.slice(name.length + 3);
   const i = argv.indexOf(`--${name}`);
   return i !== -1 ? argv[i + 1] : undefined;

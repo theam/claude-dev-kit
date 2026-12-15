@@ -400,6 +400,12 @@ test('CLI: --tiers prints the tier line; --agent other says tiers were not appli
     assert.match(r.stderr, /dropped an unrecognised entry/);
     assert.ok(!r.stderr.includes('/tmp/x') && !r.stderr.includes('haiku'), 'a dropped value was echoed on stderr');
 
+    // A --tiers value shaped like another option is a value, never that option.
+    const sneak = cli(['--agent', 'claude-code', '--cwd', dir, '--transcript', t, '--tiers', '--agent=other'], { HOME: dir });
+    assert.equal(sneak.status, 0);
+    assert.match(sneak.stdout, /claude-opus-5-5: 100 input/);
+    assert.doesNotMatch(sneak.stdout, /can't read this host/);
+
     const other = cli(['--agent', 'other', '--cwd', dir, '--tiers', 'create-pr=fast'], { HOME: dir });
     assert.equal(other.status, 0, other.stderr);
     assert.equal(other.stdout, "### Cost\n\nNot available: the kit can't read this host's session transcript.\n- Tiers: not applied on this host; every step used the session's model.\n");

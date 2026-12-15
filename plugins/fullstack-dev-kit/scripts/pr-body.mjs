@@ -271,11 +271,17 @@ function repoContext(cwd) {
 function costText(opts, root) {
   if (opts['cost-file'] !== undefined) return readFileSync(opts['cost-file'], 'utf8');
   if (opts.agent !== undefined && !AGENTS.includes(opts.agent)) throw new InputError(`--agent must be one of ${AGENTS.join(', ')}`);
+  if (typeof opts.tiers === 'string' && opts.tiers.startsWith('-')) throw new InputError('--tiers must be <step>=<tier>,…');
+  // One `--tiers=<value>` argument, so the value can never be read as another option.
   const args = [join(HERE, 'session-cost.mjs'), '--cwd', root, ...(opts.agent ? ['--agent', opts.agent] : []),
-    ...(typeof opts.tiers === 'string' ? ['--tiers', opts.tiers] : [])];
+    ...(typeof opts.tiers === 'string' ? [`--tiers=${opts.tiers}`] : [])];
   const r = spawnSync(process.execPath, args, { encoding: 'utf8', timeout: 60_000, cwd: root });
   // Never the error output: it can carry local paths (#177).
   if (r.error || r.status !== 0) return COST_FAILED;
+  // A dropped --tiers pair (#195) is passed on, so the caller can report it: it names a step id only.
+  for (const line of String(r.stderr || '').split('\n')) {
+    if (/^session-cost: --tiers: dropped (?:"[a-z0-9-]{1,40}" \(not a tier\)|an unrecognised entry)$/.test(line)) process.stderr.write(`${line}\n`);
+  }
   return r.stdout;
 }
 

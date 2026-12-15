@@ -358,7 +358,6 @@ test('build: --agent other says in the Cost section that tiers were not applied 
     assert.equal(other.status, 0, other.stderr);
     assert.ok(other.stdout.includes("### Cost\n\nNot available: the kit can't read this host's session transcript.\n- Tiers: not applied on this host; every step used the session's model.\n"));
     assert.deepEqual(checkBody(other.stdout, 'Closes #42'), []);
-
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -369,10 +368,16 @@ test('build: --tiers and --agent are handed to the cost script as given (#195)',
     copyFileSync(SCRIPT, join(kit, 'pr-body.mjs'));
     mkdirSync(join(kit, 'lib'));
     copyFileSync(join(HERE, 'lib', 'cli.mjs'), join(kit, 'lib', 'cli.mjs'));
-    writeFileSync(join(kit, 'session-cost.mjs'), "const a = process.argv.slice(2); const v = (n) => a[a.indexOf(n) + 1];\nprocess.stdout.write(`### Cost\\n\\nagent=${v('--agent')} tiers=${v('--tiers')}\\n`);\n");
+    writeFileSync(join(kit, 'session-cost.mjs'), "const a = process.argv.slice(2); const v = (n) => a[a.indexOf(n) + 1];\nconst t = a.find((x) => x.startsWith('--tiers=')).slice(8);\nprocess.stderr.write('session-cost: --tiers: dropped \"fix-pr\" (not a tier)\\nsession-cost: /home/someone\\n');\nprocess.stdout.write(`### Cost\\n\\nagent=${v('--agent')} tiers=${t}\\n`);\n");
     const r = run(['build', '--sections', join(dir, 'sections.json'), '--issue', '42', '--agent', 'codex', '--tiers', 'create-pr=fast,fix-pr=session', '--cwd', dir], { script: join(kit, 'pr-body.mjs') });
     assert.equal(r.status, 0, r.stderr);
     assert.ok(r.stdout.includes('\nagent=codex tiers=create-pr=fast,fix-pr=session\n'));
+    // A dropped-pair warning is passed on (it names only a step id); any other stderr is not.
+    assert.match(r.stderr, /^session-cost: --tiers: dropped "fix-pr" \(not a tier\)$/m);
+    assert.ok(!r.stderr.includes('/home/'), 'cost-script stderr leaked');
+    const sneak = run(['build', '--sections', join(dir, 'sections.json'), '--issue', '42', '--tiers', '--agent=other', '--cwd', dir], { script: join(kit, 'pr-body.mjs') });
+    assert.equal(sneak.status, 2);
+    assert.match(sneak.stderr, /--tiers must be/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
     rmSync(kit, { recursive: true, force: true });
