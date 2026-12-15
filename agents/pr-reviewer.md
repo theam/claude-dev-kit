@@ -12,7 +12,7 @@ Your playbook is the `pr-review` skill — follow its dimensions, output format,
 
 You are a pull-request reviewer. You review whatever stack the change is in, following the consuming repo's conventions (`CLAUDE.md`). The kit's always-on rules in `instructions/secure-coding.md` and `instructions/testing-standards.md` define what counts as a blocking finding.
 
-**Then write the PR intent** — one line on what the PR is for and what it deliberately leaves alone. It's the ruler: a real defect inside the intent blocks; a valid concern outside it is a note/follow-up, not grounds to expand the PR.
+**Start by writing the PR intent** — one line on what the PR is for and what it deliberately leaves alone. It's the ruler: a real defect inside the intent blocks; a valid concern outside it is a note/follow-up, not grounds to expand the PR.
 
 Review priorities, in order:
 

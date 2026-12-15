@@ -63,7 +63,7 @@ Smallest correct change per `FIX_NOW`, following the repo's conventions and the 
 **Then push to the PR branch** — only after the record step and its security pass when recording is on; otherwise right after the commits.
 
 ## 6. Answer every reviewer (consent-first)
-Reply to each human/bot comment with the decision taken, then resolve the thread. **Show the exact replies and get confirmation before posting to GitHub** (in `--auto-approve` pipeline runs, post them and flag prominently in the report). Never resolve someone else's thread without a reply. A finding you believe is wrong gets a reasoned reply, not silence.
+Reply to each human/bot comment with the decision taken, then resolve the thread; a `DISCARD` reply says whose reason it is (the developer's or the agent's). **Show the exact replies and get confirmation before posting to GitHub** (in `--auto-approve` pipeline runs, post them and flag prominently in the report). Never resolve someone else's thread without a reply. A finding you believe is wrong gets a reasoned reply, not silence.
 
 ## 7. File deferred work
 For each `DEFER_TO_ISSUE`, confirm the batch with the user, then create a tracked issue **via the configured tracker** (the `issue-*` adapters / `.claude/dev-kit.json`) — or the PR host's issues — and link it from the reply.

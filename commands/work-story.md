@@ -25,5 +25,6 @@ Never collapse these two steps into one dialog. Only if the arguments contain `-
 
 **Phase 2 — execution.** On approval (or auto-approve), continue the SAME coding-agent (resume it with the approval, the decisions answer if one was asked, and any user adjustments) so it keeps its context, and let it run the remaining workflow: implement, verify gates, self-review, create the PR, and update the tracker ticket.
 
+- **Self-review gate.** If the coding-agent returns blocking findings it discarded or "Learning candidates" instead of a PR, print them in a normal message, then ask the user to decide each one, with their own reason, and to approve the exact text of any bullet. Resume the SAME coding-agent with the answers. With `--auto-approve` it never stops here.
 - Relay the coding-agent's final report to the user: PR URL, verification evidence (unit tests, coverage table, e2e results, lint, security pass), tracker transition applied, and follow-up risks.
 - If the current directory is a `/fullstack-dev-kit:launch-story` worktree, remind the user to remove it (`git worktree remove <path>`) once the PR merges.

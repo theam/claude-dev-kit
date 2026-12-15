@@ -34,6 +34,10 @@ test('pr-review: reads both memories and holds back nothing silently', () => {
     '`uncertain` → report',
     'the code at that place changed since the decision',
     'only a settled decision holds back a blocking finding',
+    'someone other than the pr author made the call',
+    "doesn't mark the reason as the agent's",
+    'held-back findings are not handed to `fix-pr`',
+    "duplicates an agent's `discard` goes to the person",
     'a duplicate of an unresolved thread',
     'rows marked agent\'s never do',
     'only when its reason covers this case',
@@ -72,6 +76,7 @@ test('fix-pr: the developer reason, bullets approved in the conversation only', 
     'never a pr comment, thread, ticket, or the pr body',
     'subagent run writes no bullet and drafts none',
     'never accepted as is',
+    'a `discard` reply says whose reason it is',
     'instructions/knowledge-sanitizing.md',
     'never who dismissed it',
     '"learning candidates"',
@@ -85,10 +90,14 @@ test('the orchestrators carry the ledger to the re-review and the pr', () => {
       '"dismissed in self-review"',
       '"learning candidates"',
       'only when they state or adopt a reason',
-      'commit the approved ones before ship',
+      're-run the security pass',
+      'stays unresolved, so `create-pr` stops',
+      'commit the approved ones',
       'a replay run writes no learned-feedback bullet',
     ]);
   }
+  has('agents/coding-agent.md', ['**self-review gate**', 'return them as your result and stop']);
+  has('commands/work-story.md', ['**self-review gate.**', 'resume the same coding-agent with the answers']);
   has('agents/security-reviewer.md', ['learned-feedback bullets']);
   has('instructions/knowledge-sanitizing.md', ['every learned-feedback bullet']);
   has('skills/create-pr/SKILL.md', [
