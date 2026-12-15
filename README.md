@@ -88,10 +88,11 @@ The Claude Code values are its version-agnostic aliases, so they don't go stale.
 
 - `tiers.<host>.<tier>` = `{ model, effort? }`, in the values your host accepts. It replaces the kit's entry for that host and tier only.
 - `steps.<step>` = a tier, or `"session"` to keep that step on the session's model. Steps: `issue-fetch`, `create-pr`, `issue-update`, `coverage-check`, `e2e-generate`, `fix-pr`, `pr-review`, `security-review`, `work-story`.
+- On Claude Code a tier's `model` is an alias (`haiku`, `sonnet`, `opus`, `fable`) and its `effort` one of `low`, `medium`, `high`, `xhigh`, `max`: the kit passes them when it starts the step's subagent, and that launch takes aliases only. A full model id uses the session's model, and an effort it doesn't take is dropped, each with a warning.
 - A missing mapping, an unmapped host or an invalid entry uses the session's model, with a warning. It never fails a story. Check your block with `node <kit>/scripts/model-tiers.mjs check`.
 - `dev-kit-setup` shows the defaults and asks once whether to keep or override them; keeping (or skipping) writes nothing.
 
-The config and its defaults land first; the hosts apply them in [#193](https://github.com/theam/claude-dev-kit/issues/193) (Claude Code) and [#194](https://github.com/theam/claude-dev-kit/issues/194) (Codex). Until then every step still runs on the session's model.
+**On Claude Code** the tiers apply with no setup: `/fullstack-dev-kit:work-story` starts `coding-agent` on the `work-story` tier, and `coding-agent` starts each step subagent (`issue-fetcher`, `security-reviewer`, `pr-fixer`, `pr-creator`, `issue-updater`) on its step's tier; `/fullstack-dev-kit:guided-review` starts `pr-reviewer` on the `pr-review` tier. Steps `coding-agent` runs itself (the self-review, `coverage-check`, `e2e-generate`) use its model. The run report and the Ship package list each step's model and any warning. Claude Code's own settings still win: `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` or a mod's spawn hook replaces the model, and `CLAUDE_CODE_EFFORT_LEVEL` the effort; per-step effort needs Claude Code v2.1.292 or later. Without Node, steps use the session's model. **Codex** applies them in [#194](https://github.com/theam/claude-dev-kit/issues/194); until then its steps run on the session's model.
 
 ## Stack-agnostic by design
 
@@ -313,14 +314,14 @@ Full **`/fullstack-dev-kit:work-story <TICKET>`** flow is ticket-first (it fetch
 
 | Component | Type | Purpose |
 |---|---|---|
-| `coding-agent` | agent | Orchestrator: story ID → PR → updated ticket, with plan-approval and Ship gates |
+| `coding-agent` | agent | Orchestrator: story ID → PR → updated ticket, with plan-approval and Ship gates; starts each step subagent on its tier's model |
 | `issue-fetcher` | agent | Step subagent launched by `coding-agent`: runs `issue-fetch`, read-only |
 | `pr-creator` | agent | Step subagent launched by `coding-agent`: runs `create-pr` with only the approved content |
 | `issue-updater` | agent | Step subagent launched by `coding-agent`: runs `issue-update` with only the approved comment and status |
 | `plan-definer` | agent | Product-owner discovery orchestrator: spark → approved product definition (no tickets) |
 | `backlog-planner` | agent | Product-owner orchestrator: idea/brief → approved backlog created in the tracker |
 | `backlog-delegator` | agent | Fans an approved backlog out to the configured async provider, then reviews the PRs with the kit |
-| `pr-reviewer` | agent | High-signal diff review: correctness, contract drift, security, tests |
+| `pr-reviewer` | agent | High-signal diff review: correctness, contract drift, security, tests (started on the `pr-review` tier by `guided-review`) |
 | `pr-fixer` | agent | Resolves review/CI findings, re-verifies gates, pushes |
 | `security-reviewer` | agent | Focused security pass: auth, secrets, input, exposure (gate) |
 | `coverage-guardian` | agent | Finds files under 95% and writes the missing tests |

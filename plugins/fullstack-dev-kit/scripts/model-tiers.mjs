@@ -12,8 +12,11 @@
  *   }
  *
  * resolveStep() never fails: a missing mapping, an unknown host or an invalid entry means
- * "use the session's model", with a warning. Applying the answer at spawn time is the host
- * adapters' job (#193 Claude Code, #194 Codex). Zero deps.
+ * "use the session's model", with a warning. A host with a `spawn` list in the defaults
+ * (Claude Code, #193) also gets only the values it accepts when it starts a subagent: any
+ * other model means the session's model, and any other effort is dropped, each with a
+ * warning. The launcher passes the result as the subagent's model and effort (Claude Code:
+ * coding-agent, work-story, guided-review; Codex: #194). Zero deps.
  *
  *   node <kit>/scripts/model-tiers.mjs resolve --host <id> --step <id> [--cwd <dir>]
  *   node <kit>/scripts/model-tiers.mjs check [--cwd <dir>]
@@ -47,10 +50,18 @@ const ENTRY_KEYS = ['model', 'effort'];
 
 export class InputError extends Error {}
 
+/* What a host accepts when it starts a subagent, or null when the kit doesn't check it (e.g. Codex until #194). */
+export function spawnAccepts(host) {
+  const s = DEFAULTS.spawn;
+  return s && Object.prototype.hasOwnProperty.call(s, host) ? s[host] : null;
+}
+
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 /* Config values are data: a warning names a key only when it looks like an id. */
 const label = (k) => (typeof k === 'string' && ID_RE.test(k) ? `"${k}"` : 'an unrecognised key');
+/* A model value is quoted only when it is short enough to be a model name, never a sentence. */
+const modelLabel = (m) => (m.length <= 40 ? `"${m}"` : 'an unrecognised model');
 
 /* Why a tier entry is invalid, or null when it is valid. */
 export function entryProblem(entry) {
@@ -60,6 +71,25 @@ export function entryProblem(entry) {
   const extra = Object.keys(entry).filter((k) => !ENTRY_KEYS.includes(k));
   if (extra.length) return `has a field the kit doesn't know (${extra.map(label).join(', ')})`;
   return null;
+}
+
+/*
+ * A valid entry checked against what the host accepts when it starts a subagent:
+ * { model, effort } warnings (null when fine). Values already passed entryProblem's
+ * character checks; a model is quoted only up to 40 characters, an effort is a short word.
+ */
+export function spawnProblems(host, tier, entry) {
+  const accepts = spawnAccepts(host);
+  const out = { model: null, effort: null };
+  if (!accepts) return out;
+  const where = `models.tiers.${host}.${tier}`;
+  if (!accepts.models.includes(entry.model)) {
+    out.model = `${where}: ${modelLabel(entry.model)} is not a model ${host} accepts when it starts a subagent (${accepts.models.join(', ')}); steps on this tier use the session's model`;
+  }
+  if (entry.effort !== undefined && !accepts.efforts.includes(entry.effort)) {
+    out.effort = `${where}: effort "${entry.effort}" is not one ${host} accepts (${accepts.efforts.join(', ')}); steps on this tier run without it`;
+  }
+  return out;
 }
 
 /* Every problem in a team's `models` block, as warnings. Never throws. */
@@ -77,7 +107,10 @@ export function validateModels(models) {
       for (const [tier, entry] of Object.entries(tiers)) {
         if (!TIERS.includes(tier)) { warnings.push(`models.tiers.${host}: ${label(tier)} is not a tier (use ${TIERS.join(', ')})`); continue; }
         const problem = entryProblem(entry);
-        if (problem) warnings.push(`models.tiers.${host}.${tier}: ${problem}; steps on this tier use the session's model`);
+        if (problem) { warnings.push(`models.tiers.${host}.${tier}: ${problem}; steps on this tier use the session's model`); continue; }
+        const spawn = spawnProblems(host, tier, entry);
+        if (spawn.model) warnings.push(spawn.model);
+        else if (spawn.effort) warnings.push(spawn.effort);
       }
     }
   }
@@ -133,7 +166,10 @@ export function resolveStep({ config, host, step }) {
       : `tiers are not applied on host "${host}" yet; using the session's model`);
   }
   if (!KNOWN_HOSTS.includes(host)) return session(`tiers are not applied on host "${host}" yet; using the session's model`);
+  const spawn = spawnProblems(host, out.tier, entry);
+  if (spawn.model) return session(spawn.model);
   out.model = entry.model; out.effort = entry.effort ?? null; out.modelFrom = from;
+  if (spawn.effort) { out.effort = null; out.warnings.push(spawn.effort); }
   return out;
 }
 

@@ -3,10 +3,10 @@ title: The kit ships a default model per tier for each host it can verify
 topic: models
 status: accepted
 date: 2026-12-15
-stories: ["#192"]
+stories: ["#192", "#193"]
 supersedes: null
 superseded_by: null
-related: ["models/tier-resolution-fallback", "orchestration/step-subagents-behind-ship-gate"]
+related: ["models/tier-resolution-fallback", "models/claude-code-spawn-override", "orchestration/step-subagents-behind-ship-gate"]
 ---
 
 ## Context
@@ -31,9 +31,10 @@ Default tier per step (interim, to be replaced by #196's measurements): `issue-f
 
 ## Consequences
 
-- With no `models` block, steps on Claude Code resolve to a model, not to the session's model. Once #193 applies tiers, that changes what runs, which conflicts with #193's acceptance criterion "with no `models` config, behavior is the same as today". #193 has to settle it.
+- With no `models` block, steps on Claude Code run on the shipped defaults, not on the session's model. #193 settled its acceptance criterion that way: with no `models` config, steps use the kit's shipped default tiers and models, and `models.steps.<step> = "session"` keeps a step on the session's model.
 - The kit now names models. A change to Claude Code's aliases needs a kit update.
 
 ## History
 
 - 2026-12-15 — #192: added.
+- 2026-12-15 — #193: the conflict with #193's "no config, same behavior" criterion settled in favour of the defaults.

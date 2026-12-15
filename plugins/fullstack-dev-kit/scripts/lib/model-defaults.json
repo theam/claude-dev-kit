@@ -16,5 +16,11 @@
       "balanced": { "model": "sonnet" },
       "deep": { "model": "opus" }
     }
+  },
+  "spawn": {
+    "claude-code": {
+      "models": ["haiku", "sonnet", "opus", "fable"],
+      "efforts": ["low", "medium", "high", "xhigh", "max"]
+    }
   }
 }

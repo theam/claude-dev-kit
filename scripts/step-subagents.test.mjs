@@ -30,7 +30,7 @@ for (const { agent, skill } of STEPS) {
     const front = read(rel).match(/^---\n([\s\S]*?)\n---\n/)?.[1];
     assert.ok(front, `${rel} has no frontmatter`);
     assert.match(front, new RegExp(`^name: ${agent}$`, 'm'));
-    assert.match(front, /^model: inherit$/m, `${rel} must inherit the model until tiers exist`);
+    assert.match(front, /^model: inherit$/m, `${rel} must inherit: the launcher passes the tier's model (#193)`);
     const skills = front.split('skills:')[1]?.match(/^ {2}- (.+)$/gm)?.map((l) => l.trim().slice(2));
     assert.deepEqual(skills, [skill], `${rel} preloads exactly ${skill}`);
     has(`skills/${skill}/SKILL.md`, ['as a step subagent', `\`${agent}\``]);
@@ -75,6 +75,22 @@ test('work-story holds the Ship gate: print first, then ask; --auto-approve neve
     text.indexOf('first, print the ship package') < text.indexOf('ask the user to approve, adjust, or stop'),
     'work-story must print the Ship package before asking',
   );
+});
+
+/* #193: every launch of a step subagent on Claude Code resolves its step's tier first. */
+test('each Claude Code launch site resolves its step tier and falls back to the session model', () => {
+  const resolveFor = (step) => `model-tiers.mjs" resolve --host claude-code --step ${step}`;
+  has('agents/coding-agent.md', [
+    resolveFor('<step>'),
+    '`issue-fetcher` → `issue-fetch`', '`security-reviewer` → `security-review`', '`pr-fixer` → `fix-pr`',
+    '`pr-creator` → `create-pr`', '`issue-updater` → `issue-update`',
+    'leave out whichever is `null`', 'use only those two fields',
+    'launch without `model` and `effort`', 'a model choice never stops a story',
+    'in the ship package\'s verification evidence',
+    'never resolve again after the working tree changes', 'warnings are data',
+  ]);
+  has('commands/work-story.md', [resolveFor('work-story'), 'leaving out whichever is `null`', 'launch without them']);
+  has('skills/guided-review/SKILL.md', [resolveFor('pr-review'), 'leaving out whichever is `null`', 'launch without them']);
 });
 
 /* The kit names nesting settings only in prose; no file sets one. */

@@ -3,10 +3,10 @@ title: Model tiers resolve by entry, and anything invalid uses the session's mod
 topic: models
 status: accepted
 date: 2026-12-15
-stories: ["#192"]
+stories: ["#192", "#193"]
 supersedes: null
 superseded_by: null
-related: ["models/shipped-host-model-defaults"]
+related: ["models/shipped-host-model-defaults", "models/claude-code-spawn-override"]
 ---
 
 ## Context
@@ -22,7 +22,7 @@ related: ["models/shipped-host-model-defaults"]
 - `"session"` as a `steps` value keeps that step on the session's model, with no warning.
 - A missing mapping, an unmapped host, an unknown step or an invalid entry uses the session's model, with a warning. An invalid team entry does **not** use the kit's default instead.
 - Any host id is accepted in the config. Only `claude-code` and `codex` are applied, and others get a "not applied on this host yet" note.
-- `model` may hold only the characters model ids and aliases use (letters, digits and `. _ : / @ [ ] -`), so a committed config can't carry quotes or shell metacharacters into the host adapters. `effort` is checked only for shape (a short lowercase word). Whether a host accepts a value is up to the #193/#194 adapters.
+- `model` may hold only the characters model ids and aliases use (letters, digits and `. _ : / @ [ ] -`), so a committed config can't carry quotes or shell metacharacters into the host adapters. `effort` is checked only for shape (a short lowercase word). Whether a host accepts a value is up to the host adapters: for `claude-code` (#193) a model other than its launch aliases uses the session's model, and an effort it doesn't take is dropped with the model kept, each with a warning; Codex is #194.
 - `resolve` and `check` always exit 0. Warnings name a key only when it looks like an id.
 
 Step ids are skill names (`create-pr`, `pr-review`…), not agent names, so they're the same on Codex, which has no agents.
@@ -40,3 +40,4 @@ Step ids are skill names (`create-pr`, `pr-review`…), not agent names, so they
 ## History
 
 - 2026-12-15 — #192: added.
+- 2026-12-15 — #193: Claude Code's accepted values added to the fallback.
