@@ -72,10 +72,10 @@ Apply the gates that fit the project (detect its setup each run; see `instructio
 
 ### 5. Self-review
 - Run `pr-review` on the full diff. Delegate blocking findings to the `pr-fixer` subagent (its playbook is `fix-pr`), note the rest.
-- Re-review after the fixes with the ledger's `DISCARD` rows as PR memory, and keep those rows for `create-pr`'s "Dismissed in self-review". Show the person the exact text of any "Proposed learned feedback" bullet and commit the approved ones before Ship; a pre-approved run commits none and lists them in the PR.
+- Re-review after the fixes with the ledger's `DISCARD` rows as PR memory, and keep those rows for `create-pr`'s "Dismissed in self-review". The subagent's discards carry its own reasons, so a blocking one comes back in the re-review: ask the person to decide it. Show the person the "Learning candidates"; a row becomes theirs, and can become a bullet, only when they state or adopt a reason. Show the exact bullet and commit the approved ones before Ship; a pre-approved run commits none.
 
 **Replay runs.** When invoked by `replay-story`, you get a worktree path, a base commit, and a cutoff (when the original PR opened). A replay run is never pre-approved, whatever the invocation says.
-- A replay run writes no learned-feedback bullet; `pr-review` reads that file from the base commit.
+- A replay run writes no learned-feedback bullet; hand `pr-review` the base commit to read that file from.
 - A replay run behaves as `--no-record-decisions`: no `knowledge-base` read, no write, and no first-use question. Today's decisions may cite this very ticket, and the worktree is thrown away.
 - Work only in that worktree: absolute paths on every command and edit, and confirm `git rev-parse --show-toplevel` is the worktree before the first write. Give every subagent you delegate to the worktree path and the base commit.
 - Every diff-based gate (`pr-review`, the security pass, `coverage-check`) diffs against the base commit plus untracked files, never against the base branch — it already holds the original solution.

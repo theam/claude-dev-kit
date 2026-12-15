@@ -1,6 +1,6 @@
 # Knowledge Sanitizing — Always-On Rules
 
-Decisions are written next to tickets, stack traces, and chat, so they pick up data that must never be committed or shared. Sanitize **every** knowledge-base write, whatever the destination (Markdown in the repo or a connector): a new entry, an edit to an existing one, a supersede note, the index, and any decision text placed in a PR description or tracker comment. These rules are the only copy; every adapter applies them.
+Decisions are written next to tickets, stack traces, and chat, so they pick up data that must never be committed or shared. Sanitize **every** knowledge-base write, whatever the destination (Markdown in the repo or a connector): a new entry, an edit to an existing one, a supersede note, the index, any decision text placed in a PR description or tracker comment, and every learned-feedback bullet. These rules are the only copy; every adapter applies them.
 
 ## Remove
 

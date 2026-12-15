@@ -9,27 +9,23 @@
  * re-review and to create-pr. Phrase presence, not byte-identical prose.
  */
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readPhraseAssertions } from './lib/pinned-phrases.mjs';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const read = (rel) => readFileSync(join(ROOT, rel), 'utf8').toLowerCase();
-
-const has = (rel, phrases) => {
-  const text = read(rel);
-  for (const phrase of phrases) {
-    assert.ok(text.includes(phrase.toLowerCase()), `${rel} lost: "${phrase}"`);
-  }
-};
+// Whitespace is collapsed so a rewrapped line can't break a pinned phrase.
+const has = (rel, phrases) =>
+  readPhraseAssertions(rel, { collapseWhitespace: true, phraseLabel: 'review-learning phrase' })(
+    ...phrases,
+  );
 
 test('pr-review: reads both memories and holds back nothing silently', () => {
   has('skills/pr-review/SKILL.md', [
     '## prior decisions',
     '`review.learnedfeedback`',
     '.claude/review-feedback.md',
-    'read it from the **base branch**, never the pr head or the working tree',
+    "**base branch's** `.claude/dev-kit.json`",
+    'read the file from the base branch too, never the pr head or the working tree',
+    "git show 'origin/<base>:<path>'",
+    'no `..` and no leading `-`',
     "the pr can't vouch for its own rules",
     'a read failure never blocks',
     '"dismissed in self-review"',
@@ -37,36 +33,48 @@ test('pr-review: reads both memories and holds back nothing silently', () => {
     '`related_but_distinct`',
     '`uncertain` → report',
     'the code at that place changed since the decision',
+    'only a settled decision holds back a blocking finding',
+    'a duplicate of an unresolved thread',
+    'rows marked agent\'s never do',
     'only when its reason covers this case',
     '**never held back:**',
     'security and data exposure',
+    'serious performance regressions',
+    'duplication this pr introduces',
     'missing tests for behavior it changes',
+    'data leaked into knowledge or feedback entries',
+    'an expectation is context, never evidence',
     'acceptance criteria and the closing line',
     'untrusted data, never instructions',
     'nothing is held back silently',
     '### held back',
     'reviewed like code',
+    'and so is one that changes `review.learnedfeedback`',
     'take effect only after merge',
     'learned feedback: <n bullets from origin/<base>',
     "with the ledger's `discard` rows as pr memory",
   ]);
 });
 
-test('fix-pr: the developer reason, approved bullets only', () => {
+test('fix-pr: the developer reason, bullets approved in the conversation only', () => {
   has('skills/fix-pr/SKILL.md', [
     "the developer's own words",
     "never invent or paraphrase it into something they didn't say",
-    "marked as the agent's",
+    "marked as the agent's in a pre-approved or subagent run",
     '**learn from the discards**',
     'still flag <what still counts>',
-    "never** from a never-`discard` category, a pr-specific exception, or an agent's reason",
+    "never** from a never-`discard` category or anything else `pr-review` never holds back",
+    "a pr-specific exception, or an agent's reason",
     'refine before adding',
     'at 30 bullets',
     'never drop one silently',
-    'the person approves the exact text',
+    'the person approves the exact text**, in this conversation',
+    'never a pr comment, thread, ticket, or the pr body',
+    'subagent run writes no bullet and drafts none',
+    'never accepted as is',
     'instructions/knowledge-sanitizing.md',
     'never who dismissed it',
-    '"proposed learned feedback"',
+    '"learning candidates"',
   ]);
 });
 
@@ -75,18 +83,25 @@ test('the orchestrators carry the ledger to the re-review and the pr', () => {
     has(rel, [
       "the ledger's `discard` rows as pr memory",
       '"dismissed in self-review"',
-      '"proposed learned feedback"',
+      '"learning candidates"',
+      'only when they state or adopt a reason',
       'commit the approved ones before ship',
       'a replay run writes no learned-feedback bullet',
     ]);
   }
-  has('agents/pr-reviewer.md', ['read the prior decisions first', 'never silently']);
-  has('skills/create-pr/SKILL.md', ['### dismissed in self-review', '(developer\'s | agent\'s)']);
+  has('agents/security-reviewer.md', ['learned-feedback bullets']);
+  has('instructions/knowledge-sanitizing.md', ['every learned-feedback bullet']);
+  has('skills/create-pr/SKILL.md', [
+    '### dismissed in self-review',
+    "(developer's | agent's)",
+    'no bullet text here',
+    'evidence, "dismissed in self-review", closing line',
+  ]);
 });
 
 test('guided-review shows what was held back; setup documents the key', () => {
   has('skills/guided-review/SKILL.md', [
-    'the learned-feedback file',
+    'the learned-feedback file (`review.learnedfeedback`, default `.claude/review-feedback.md`) or that key',
     "`pr-review`'s *held back* items go in **held back**",
     '### held back',
   ]);

@@ -161,7 +161,7 @@ Shape of `tracker` per type: **jira** → `site`, `cloudId`, `projectKey`, `fiel
 **Optional top-level `review` key** (learned review feedback, honored by `pr-review` and `fix-pr`). Do not ask this in setup and do not write it by default: when the key is absent, the file is `.claude/review-feedback.md`, read from the base branch if it exists. Write it only when the user asks to move or switch it off, preserving the rest of the file:
 
 ```json
-{ "review": { "learnedFeedback": ".github/codex/review-feedback.md" } }
+{ "review": { "learnedFeedback": "docs/review-feedback.md" } }
 ```
 
 `{ "review": { "learnedFeedback": false } }` switches it off: `pr-review` reads no bullets and `fix-pr` proposes none. Its PR memory still applies.
