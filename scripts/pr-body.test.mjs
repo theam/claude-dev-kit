@@ -164,6 +164,8 @@ test('build: a failing cost script gives the one "not available" line, never its
   const kit = mkdtempSync(join(tmpdir(), 'pr-body-kit-'));
   try {
     copyFileSync(SCRIPT, join(kit, 'pr-body.mjs'));
+    mkdirSync(join(kit, 'lib'));
+    copyFileSync(join(HERE, 'lib', 'cli.mjs'), join(kit, 'lib', 'cli.mjs'));
     writeFileSync(join(kit, 'session-cost.mjs'), "process.stderr.write('boom /home/someone/secret');\nprocess.exit(3);\n");
     const r = run(['build', '--sections', join(dir, 'sections.json'), '--issue', '42', '--cwd', dir], { script: join(kit, 'pr-body.mjs') });
     assert.equal(r.status, 0, r.stderr);

@@ -215,8 +215,9 @@ test('CLI: resolve and check exit 0 on a missing, invalid or unparseable config;
   }
 });
 
-test('the resolver and its defaults ship in the Codex/portable bundle', () => {
+test('the resolver, its defaults and its CLI helpers ship in the Codex/portable bundle', () => {
   const srcs = FILE_SOURCES.map((f) => f.src.split(/[\\/]/).join('/'));
   assert.ok(srcs.includes('scripts/model-tiers.mjs'));
   assert.ok(srcs.includes('scripts/lib/model-defaults.json'));
+  assert.ok(srcs.includes('scripts/lib/cli.mjs'));
 });

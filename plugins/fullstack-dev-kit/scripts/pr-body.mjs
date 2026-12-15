@@ -21,10 +21,11 @@
  * Exit codes: 0 ok · 1 check found something missing (after --fix: still missing) ·
  * 2 bad input (a missing section, an invalid --issue, …), named on stderr.
  */
-import { readFileSync, writeFileSync, realpathSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { parseArgs, isMain } from './lib/cli.mjs';
 
 export const BADGE = '![AI-generated](https://img.shields.io/badge/%F0%9F%A4%96_AI--generated-Claude_Code_%C2%B7_fullstack--dev--kit-8A2BE2)';
 export const FOOTER_LINES = [
@@ -253,22 +254,6 @@ export function fixBody(body, expectedClosing) {
 
 /* ---------- CLI ---------- */
 
-function parseArgs(argv) {
-  const opts = { _: [] };
-  const flags = new Set(['partial', 'fix']);
-  for (let i = 0; i < argv.length; i++) {
-    const a = argv[i];
-    if (!a.startsWith('--')) { opts._.push(a); continue; }
-    const eq = a.indexOf('=');
-    const name = a.slice(2, eq === -1 ? undefined : eq);
-    if (flags.has(name)) opts[name] = true;
-    else if (eq !== -1) opts[name] = a.slice(eq + 1);
-    else if (i + 1 < argv.length) opts[name] = argv[++i];
-    else throw new InputError(`--${name} needs a value`);
-  }
-  return opts;
-}
-
 const git = (cwd, ...args) => {
   const r = spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8', timeout: 10_000 });
   return r.status === 0 ? r.stdout.trim() : '';
@@ -293,7 +278,7 @@ function costText(opts, root) {
 }
 
 function main(argv) {
-  const opts = parseArgs(argv);
+  const opts = parseArgs(argv, { flags: ['partial', 'fix'], InputError });
   const cmd = opts._[0];
   const { root, config, origin } = repoContext(opts.cwd || process.cwd());
   const closing = closingLine({ config, origin, issue: opts.issue, partial: !!opts.partial, issueUrl: opts['issue-url'] });
@@ -330,10 +315,7 @@ function main(argv) {
   throw new InputError('usage: pr-body.mjs build|check … (see the header of scripts/pr-body.mjs)');
 }
 
-const isMain = () => {
-  try { return !!process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href; } catch { return false; }
-};
-if (isMain()) {
+if (isMain(import.meta.url)) {
   try {
     process.exitCode = main(process.argv.slice(2));
   } catch (e) {

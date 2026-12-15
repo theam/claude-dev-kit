@@ -38,6 +38,7 @@ export const FILE_SOURCES = [
   'scripts/lib/model-prices.json',
   'scripts/model-tiers.mjs',
   'scripts/lib/model-defaults.json',
+  'scripts/lib/cli.mjs',
 ].map((f) => ({ src: join(...f.split('/')), dst: join(PLUGIN_DIR, ...f.split('/')) }));
 
 /* The bundle directory that holds only FILE_SOURCES copies: rebuilt whole, checked for orphans. */

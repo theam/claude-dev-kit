@@ -23,10 +23,11 @@
  * warning per line, or "ok". Exit codes: 0 always for resolve and check (a config problem
  * never fails a story) · 2 bad arguments, named on stderr.
  */
-import { readFileSync, realpathSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { parseArgs, isMain } from './lib/cli.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -147,22 +148,8 @@ export function readConfig(cwd) {
   }
 }
 
-function parseArgs(argv) {
-  const opts = { _: [] };
-  for (let i = 0; i < argv.length; i++) {
-    const a = argv[i];
-    if (!a.startsWith('--')) { opts._.push(a); continue; }
-    const eq = a.indexOf('=');
-    const name = a.slice(2, eq === -1 ? undefined : eq);
-    if (eq !== -1) opts[name] = a.slice(eq + 1);
-    else if (i + 1 < argv.length) opts[name] = argv[++i];
-    else throw new InputError(`--${name} needs a value`);
-  }
-  return opts;
-}
-
 function main(argv) {
-  const opts = parseArgs(argv);
+  const opts = parseArgs(argv, { InputError });
   const cmd = opts._[0];
   if (cmd === 'resolve') {
     if (!opts.host || !opts.step) throw new InputError('resolve needs --host <id> and --step <id>');
@@ -182,10 +169,7 @@ function main(argv) {
   throw new InputError('usage: model-tiers.mjs resolve|check … (see the header of scripts/model-tiers.mjs)');
 }
 
-const isMain = () => {
-  try { return !!process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href; } catch { return false; }
-};
-if (isMain()) {
+if (isMain(import.meta.url)) {
   try {
     process.exitCode = main(process.argv.slice(2));
   } catch (e) {
