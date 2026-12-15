@@ -3,10 +3,10 @@ title: The kit ships a default model per tier for each host it can verify
 topic: models
 status: accepted
 date: 2026-12-15
-stories: ["#192", "#193"]
+stories: ["#192", "#193", "#194"]
 supersedes: null
 superseded_by: null
-related: ["models/tier-resolution-fallback", "models/claude-code-spawn-override", "orchestration/step-subagents-behind-ship-gate"]
+related: ["models/tier-resolution-fallback", "models/claude-code-spawn-override", "models/codex-spawn-override", "orchestration/step-subagents-behind-ship-gate"]
 ---
 
 ## Context
@@ -38,3 +38,4 @@ Default tier per step (interim, to be replaced by #196's measurements): `issue-f
 
 - 2026-12-15 — #192: added.
 - 2026-12-15 — #193: the conflict with #193's "no config, same behavior" criterion settled in favour of the defaults.
+- 2026-12-15 — #194: Codex still has no defaults, so with no `models` config its steps run inline on the session's model, as before.
