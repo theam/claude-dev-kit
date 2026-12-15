@@ -11,7 +11,8 @@
  * missing. Zero deps.
  *
  *   node <kit>/scripts/pr-body.mjs build --sections <file|-> [--issue <n>] [--partial]
- *        [--issue-url <url>] [--agent claude-code|codex] [--cost-file <file>]
+ *        [--issue-url <url>] [--agent claude-code|codex|other] [--tiers <step>=<tier>,…]
+ *        [--cost-file <file>]
  *        [--out <file>] [--cwd <dir>]
  *   node <kit>/scripts/pr-body.mjs check --body <file> [--issue <n>] [--partial]
  *        [--issue-url <url>] [--fix] [--cwd <dir>]
@@ -58,7 +59,7 @@ const REPO_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 /* A GitHub closing keyword and the issue it closes (GitHub acts on these anywhere in a body). */
 const KEYWORD_SRC = '\\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\\b:?\\s*(?:(?:[A-Za-z0-9_.-]+\\/[A-Za-z0-9_.-]+)?#|https?:\\/\\/[^\\s/]+\\/[^\\s/]+\\/[^\\s/]+\\/issues\\/)\\d+\\b';
 const KEYWORD_LINE = new RegExp(`^\\s*${KEYWORD_SRC}\\s*$`, 'i');
-const AGENTS = ['claude-code', 'codex'];
+const AGENTS = ['claude-code', 'codex', 'other'];
 const HERE = dirname(fileURLToPath(import.meta.url));
 
 export class InputError extends Error {}
@@ -270,10 +271,17 @@ function repoContext(cwd) {
 function costText(opts, root) {
   if (opts['cost-file'] !== undefined) return readFileSync(opts['cost-file'], 'utf8');
   if (opts.agent !== undefined && !AGENTS.includes(opts.agent)) throw new InputError(`--agent must be one of ${AGENTS.join(', ')}`);
-  const args = [join(HERE, 'session-cost.mjs'), '--cwd', root, ...(opts.agent ? ['--agent', opts.agent] : [])];
+  if (typeof opts.tiers === 'string' && opts.tiers.startsWith('-')) throw new InputError('--tiers must be <step>=<tier>,…');
+  // One `--tiers=<value>` argument, so the value can never be read as another option.
+  const args = [join(HERE, 'session-cost.mjs'), '--cwd', root, ...(opts.agent ? ['--agent', opts.agent] : []),
+    ...(typeof opts.tiers === 'string' ? [`--tiers=${opts.tiers}`] : [])];
   const r = spawnSync(process.execPath, args, { encoding: 'utf8', timeout: 60_000, cwd: root });
   // Never the error output: it can carry local paths (#177).
   if (r.error || r.status !== 0) return COST_FAILED;
+  // A dropped --tiers pair (#195) is passed on, so the caller can report it: it names a step id only.
+  for (const line of String(r.stderr || '').split('\n')) {
+    if (/^session-cost: --tiers: dropped (?:"[a-z0-9-]{1,40}" \(not a tier\)|an unrecognised entry)$/.test(line)) process.stderr.write(`${line}\n`);
+  }
   return r.stdout;
 }
 

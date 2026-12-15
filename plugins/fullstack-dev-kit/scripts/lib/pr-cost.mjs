@@ -12,6 +12,7 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { addTokens, emptyTokens, totalTokens } from './session-usage.mjs';
+import { STEPS, TIERS, SESSION, KNOWN_HOSTS } from '../model-tiers.mjs';
 
 export const MODES = ['full', 'tokens', 'off'];
 export const DEFAULT_MODE = 'full';
@@ -124,6 +125,45 @@ export const formatUsd = (usd) => (usd > 0 && usd < 0.01 ? '< $0.01' : `$${usd.t
 export const OTHER_MODELS = 'other models (not in the kit\'s price table)';
 export const displayModel = (id, table) => (priceFor(id, table) ? String(id) : OTHER_MODELS);
 
+/*
+ * The tier each step ran on (#195), as the launcher passes it: `<step>=<tier>,…`. Only a step
+ * the kit knows and a tier word (or `session`) survive, so the line can never carry a model
+ * name, a path or a sentence. A dropped pair is named only by a known step id, never by value.
+ * @returns {{ tiers: Record<string, string>, dropped: string[] }}
+ */
+export function parseTiers(spec) {
+  const tiers = {};
+  const dropped = [];
+  if (typeof spec !== 'string') return { tiers, dropped };
+  for (const raw of spec.split(',')) {
+    const pair = raw.trim();
+    if (!pair) continue;
+    const eq = pair.indexOf('=');
+    const step = (eq === -1 ? pair : pair.slice(0, eq)).trim();
+    const tier = eq === -1 ? '' : pair.slice(eq + 1).trim();
+    const known = STEPS.includes(step);
+    if (known && (TIERS.includes(tier) || tier === SESSION)) tiers[step] = tier;
+    else dropped.push(known ? `"${step}" (not a tier)` : 'an unrecognised entry');
+  }
+  return { tiers, dropped };
+}
+
+export const TIERS_NOT_APPLIED_HOST = '- Tiers: not applied on this host; every step used the session\'s model.';
+export const TIERS_NOT_APPLIED = '- Tiers: not applied; every step used the session\'s model.';
+
+/**
+ * The Cost section's tier line, or null when there is nothing to say: no tiers passed on a
+ * host with an adapter (a standalone create-pr, a later session). A host without an adapter
+ * always gets the not-applied note, whatever was passed.
+ */
+export function tierLine({ tiers = {}, host } = {}) {
+  if (host !== undefined && !KNOWN_HOSTS.includes(host)) return TIERS_NOT_APPLIED_HOST;
+  const steps = STEPS.filter((s) => Object.hasOwn(tiers, s));
+  if (!steps.length) return null;
+  if (steps.every((s) => tiers[s] === SESSION)) return TIERS_NOT_APPLIED;
+  return `- Tiers: ${steps.map((s) => `${s} ${tiers[s]}`).join(' · ')}. Steps not listed ran on the story's own model.`;
+}
+
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 function tokenLine(t) {
@@ -136,12 +176,15 @@ function tokenLine(t) {
 
 /**
  * The PR body's "### Cost" section, or '' when the mode is `off`.
+ * `tiers` / `host` add the tier line (#195) after the model rows; see tierLine().
  * @param {{ usage: object, mode?: string, table?: object, subagents?: number,
- *           partial?: { partial: boolean, earlierCommits: boolean, otherSessions: number } }} p
+ *           partial?: { partial: boolean, earlierCommits: boolean, otherSessions: number },
+ *           tiers?: Record<string, string>, host?: string }} p
  */
-export function formatCostSection({ usage, mode = DEFAULT_MODE, table, subagents = 0, partial }) {
+export function formatCostSection({ usage, mode = DEFAULT_MODE, table, subagents = 0, partial, tiers, host }) {
   if (mode === 'off') return '';
   const lines = ['### Cost', ''];
+  const tiersText = tierLine({ tiers, host });
   // Unknown ids are folded into one generic row before anything is printed.
   const rows = new Map();
   for (const [id, m] of Object.entries(usage.models)) {
@@ -151,6 +194,7 @@ export function formatCostSection({ usage, mode = DEFAULT_MODE, table, subagents
   const models = [...rows.entries()].sort((a, b) => totalTokens(b[1]) - totalTokens(a[1]));
   if (!models.length) {
     lines.push('Not available: the session transcript has no token usage.');
+    if (tiersText) lines.push(tiersText);
     return `${lines.join('\n')}\n`;
   }
   const est = mode === 'full' ? estimate(usage, table) : null;
@@ -170,6 +214,7 @@ export function formatCostSection({ usage, mode = DEFAULT_MODE, table, subagents
     const unpriced = est && (name === OTHER_MODELS || est.unpriced.includes(name));
     lines.push(`- ${name}: ${tokenLine(m)}${unpriced ? ' — tokens only, no estimate' : ''}`);
   }
+  if (tiersText) lines.push(tiersText);
   const scope = subagents ? `this session and ${plural(subagents, 'subagent')}` : 'this session';
   lines.push(`- Scope: ${scope}, measured when the PR was opened. Computed locally from the session transcript; nothing was sent anywhere.`);
   if (partial?.partial) {

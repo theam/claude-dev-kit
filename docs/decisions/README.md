@@ -6,8 +6,9 @@ Generated from the entries in this folder and rebuilt on every write. Do not edi
 
 - [Claude Code applies a step's tier through the subagent launch, checked against the aliases it accepts](models/claude-code-spawn-override.md) — accepted — #193
 - [Codex applies a step's tier per spawn, and only when a tier is mapped for Codex](models/codex-spawn-override.md) — accepted — #194
+- [The Cost section shows the tier each step ran on, as the launcher recorded it, and never a model name](models/cost-section-tier-line.md) — accepted — #195
 - [The kit ships a default model per tier for each host it can verify](models/shipped-host-model-defaults.md) — accepted — #192, #193, #194
-- [Model tiers resolve by entry, and anything invalid uses the session's model](models/tier-resolution-fallback.md) — accepted — #192, #193, #194
+- [Model tiers resolve by entry, and anything invalid uses the session's model](models/tier-resolution-fallback.md) — accepted — #192, #193, #194, #195
 
 ## orchestration
 

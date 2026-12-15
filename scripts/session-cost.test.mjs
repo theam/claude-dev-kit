@@ -19,6 +19,7 @@ import {
 } from './lib/session-usage.mjs';
 import {
   loadPriceTable, priceFor, variantOfFor, estimate, partiality, formatCostSection, formatCount, displayModel, OTHER_MODELS,
+  parseTiers, tierLine, TIERS_NOT_APPLIED, TIERS_NOT_APPLIED_HOST,
 } from './lib/pr-cost.mjs';
 import { FILE_SOURCES } from './lib/bundle-sources.mjs';
 
@@ -272,6 +273,46 @@ test('section: full mode prices, tokens mode does not, off prints nothing', () =
   assert.equal(formatCostSection({ usage, mode: 'off', table: TABLE }), '');
 });
 
+test('tiers: only known steps and tier words survive; a dropped pair is never named by its value (#195)', () => {
+  const { tiers, dropped } = parseTiers(' work-story=deep, issue-fetch=fast ,create-pr=claude-haiku-4-5,/home/me/x=fast,fix-pr=session,,pr-review, issue-fetch=balanced');
+  assert.deepEqual(tiers, { 'work-story': 'deep', 'issue-fetch': 'balanced', 'fix-pr': 'session' });
+  assert.deepEqual(dropped, ['"create-pr" (not a tier)', 'an unrecognised entry', '"pr-review" (not a tier)']);
+  assert.ok(!dropped.join(' ').includes('haiku') && !dropped.join(' ').includes('/home'), 'a dropped value was echoed');
+  assert.deepEqual(parseTiers(undefined), { tiers: {}, dropped: [] });
+  assert.deepEqual(parseTiers(''), { tiers: {}, dropped: [] });
+  assert.deepEqual(parseTiers('constructor=fast,__proto__=deep').tiers, {});
+});
+
+test('tiers: the line in step order, the not-applied notes, and nothing when no tiers were passed (#195)', () => {
+  assert.equal(tierLine({ tiers: { 'work-story': 'deep', 'create-pr': 'fast', 'issue-fetch': 'fast' }, host: 'claude-code' }),
+    "- Tiers: issue-fetch fast · create-pr fast · work-story deep. Steps not listed ran on the story's own model.");
+  assert.equal(tierLine({ tiers: { 'create-pr': 'session', 'issue-fetch': 'session' }, host: 'codex' }), TIERS_NOT_APPLIED);
+  assert.equal(tierLine({ tiers: { 'create-pr': 'fast' }, host: 'cursor' }), TIERS_NOT_APPLIED_HOST);
+  assert.equal(tierLine({ host: 'other' }), TIERS_NOT_APPLIED_HOST);
+  assert.equal(TIERS_NOT_APPLIED_HOST, "- Tiers: not applied on this host; every step used the session's model.");
+  assert.equal(tierLine({ host: 'claude-code' }), null);
+  assert.equal(tierLine({ tiers: {}, host: 'codex' }), null);
+});
+
+test('section: the tier line sits after the model rows in full and tokens mode, and never names a model (#195)', () => {
+  const usage = claudeUsage([claudeLine({ id: 'a', usage: u(100, 10) }), claudeLine({ id: 'b', model: 'my-private-deployment', usage: u(5, 5) })]);
+  const tiers = { 'create-pr': 'fast', 'security-review': 'deep' };
+  for (const mode of ['full', 'tokens']) {
+    const out = formatCostSection({ usage, mode, table: TABLE, tiers, host: 'claude-code' });
+    const lines = out.split('\n');
+    const at = lines.findIndex((l) => l.startsWith('- Tiers: '));
+    assert.equal(lines[at], "- Tiers: create-pr fast · security-review deep. Steps not listed ran on the story's own model.");
+    assert.ok(lines[at - 1].startsWith(`- ${OTHER_MODELS}`) || lines[at - 1].startsWith('- claude-opus-5-5'), 'tier line is not right after the model rows');
+    assert.ok(lines[at + 1].startsWith('- Scope: '));
+    assert.ok(!out.includes('my-private-deployment'));
+  }
+  assert.equal(formatCostSection({ usage, mode: 'off', table: TABLE, tiers, host: 'claude-code' }), '');
+  // No tiers passed: the section is exactly what it was before #195.
+  assert.equal(formatCostSection({ usage, table: TABLE, host: 'claude-code' }), formatCostSection({ usage, table: TABLE }));
+  // A transcript with no usage still says what ran.
+  assert.match(formatCostSection({ usage: claudeUsage([]), table: TABLE, tiers, host: 'codex' }), /has no token usage\.\n- Tiers: create-pr fast/);
+});
+
 test('section: unknown models show tokens only and the partial note explains why', () => {
   const usage = claudeUsage([claudeLine({ id: 'a', model: 'mystery-model', usage: u(10, 10) })]);
   const out = formatCostSection({
@@ -343,6 +384,39 @@ test('CLI: prints the section for a transcript, honours cost: off, never fails',
     assert.equal(typo.status, 0);
     assert.equal(typo.stdout, '');
     assert.match(typo.stderr, /unknown cost mode/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('CLI: --tiers prints the tier line; --agent other says tiers were not applied; bad pairs never reach stdout (#195)', () => {
+  const dir = tmp();
+  try {
+    const t = join(dir, 'sess.jsonl');
+    writeFileSync(t, `${claudeLine({ id: 'a', usage: u(100, 10) })}\n`);
+    const r = cli(['--agent', 'claude-code', '--cwd', dir, '--transcript', t, '--tiers', 'work-story=deep,create-pr=fast,issue-update=claude-haiku-4-5,/tmp/x y=fast'], { HOME: dir });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /- claude-opus-5-5: 100 input · 10 output\n- Tiers: create-pr fast · work-story deep\. Steps not listed ran on the story's own model\.\n- Scope: /);
+    assert.ok(!r.stdout.includes('haiku') && !r.stdout.includes('/tmp/x'), 'a dropped value reached the PR text');
+    assert.match(r.stderr, /dropped "issue-update" \(not a tier\)/);
+    assert.match(r.stderr, /dropped an unrecognised entry/);
+    assert.ok(!r.stderr.includes('/tmp/x') && !r.stderr.includes('haiku'), 'a dropped value was echoed on stderr');
+
+    // A --tiers value shaped like another option is a value, never that option.
+    const sneak = cli(['--agent', 'claude-code', '--cwd', dir, '--transcript', t, '--tiers', '--agent=other'], { HOME: dir });
+    assert.equal(sneak.status, 0);
+    assert.match(sneak.stdout, /claude-opus-5-5: 100 input/);
+    assert.doesNotMatch(sneak.stdout, /can't read this host/);
+
+    const other = cli(['--agent', 'other', '--cwd', dir, '--tiers', 'create-pr=fast'], { HOME: dir });
+    assert.equal(other.status, 0, other.stderr);
+    assert.equal(other.stdout, "### Cost\n\nNot available: the kit can't read this host's session transcript.\n- Tiers: not applied on this host; every step used the session's model.\n");
+
+    const none = cli(['--agent', 'codex', '--cwd', join(dir, 'nowhere'), '--tiers', 'create-pr=session'], { HOME: dir, CODEX_HOME: join(dir, 'none') });
+    assert.equal(none.status, 0);
+    assert.match(none.stdout, /Not available: no session transcript[^\n]*\n- Tiers: not applied; every step used the session's model\.\n$/);
+
+    mkdirSync(join(dir, '.claude'));
+    writeFileSync(join(dir, '.claude', 'dev-kit.json'), JSON.stringify({ cost: 'off' }));
+    assert.equal(cli(['--agent', 'other', '--cwd', dir], { HOME: dir }).stdout, '');
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
