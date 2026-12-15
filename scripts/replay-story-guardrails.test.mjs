@@ -7,14 +7,7 @@
  * portable playbook wraps its lines.
  */
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-
-const read = (rel) => readFileSync(join(ROOT, rel), 'utf8').toLowerCase().replace(/\s+/g, ' ');
+import { readPhraseAssertions } from './lib/pinned-phrases.mjs';
 
 const GROUPS = [
   {
@@ -87,10 +80,8 @@ const GROUPS = [
 for (const group of GROUPS) {
   test(`${group.name}: guardrail phrases are in every file`, () => {
     for (const rel of group.files) {
-      const text = read(rel);
-      for (const phrase of group.phrases) {
-        assert.ok(text.includes(phrase), `${rel} is missing the guardrail phrase ${JSON.stringify(phrase)}`);
-      }
+      const assertInFile = readPhraseAssertions(rel, { collapseWhitespace: true });
+      assertInFile(...group.phrases);
     }
   });
 }
