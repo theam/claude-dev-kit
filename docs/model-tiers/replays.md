@@ -1,8 +1,8 @@
 # Default tiers from replays of merged PRs (#196)
 
-Part of #189. The kit's default tier per step (`scripts/lib/model-defaults.json`) was an interim guess (#192). This page is the method, the runbook, and — once the runs exist — the results that set the defaults and the first cost-reduction baseline.
+Part of #189. The kit's default tier per step (`scripts/lib/model-defaults.json`) is an interim guess from #192. This page holds the method, the runbook, and the results that will set the defaults and the first cost-reduction baseline.
 
-**Status:** method and runbook ready; results pending.
+**Status (2026-12-15):** a **pilot** has run: PR #201 in both arms, plus a local Ship check. The other three PRs have **not been run yet**. A pilot is one PR, and the rule below needs at least two, so **no default changes**: `model-defaults.json` is unchanged.
 
 ## What is compared
 
@@ -13,20 +13,20 @@ Each replayed PR runs twice from the same base commit, with `replay-story`:
 | **A — session** | `steps`: every step `"session"` | every step on the session's model |
 | **B — tiers on** | no `models` key | the kit's shipped defaults |
 
-Both arms run in a session started on the same model (`--model opus`), with the kit loaded from this branch's bundle.
+Both arms run in a session on the same model (`--model opus`), with the kit loaded from this branch.
 
-A replay stops after self-review, so `create-pr` and `issue-update` never run in it. A **Ship check** covers them: for each PR, one frozen Ship package is posted twice to a private sandbox repo, once by each step on `haiku` and once on the session's model. Nothing touches the real repo or tracker.
+A replay stops after self-review, so `create-pr` and `issue-update` never run in it. A **Ship check** covers them. One frozen Ship package is posted twice, by those two steps on `haiku` and on the session's model. It goes to a local sandbox: a bare repo as `origin` and a stand-in `gh`. Nothing reaches GitHub.
 
 ### The PR set
 
-| PR | Ticket | Size | Why | Solution leak |
-|---|---|---|---|---|
-| #201 | #107 | small, test-only | cheapest signal | low — tests aren't in the plugin bundle |
-| #203 | #132 | small refactor | review comments to classify | low |
-| #188 | #186 | medium, skill + script + test | cross-cutting change; 4 reviews | partial — the bundled `create-pr` holds the answer |
-| #108 | #87 | large, CI + script + tests | large feature | none — not in the bundle |
+| PR | Ticket | Size | Why | Solution leak | Status |
+|---|---|---|---|---|---|
+| #201 | #107 | small, test-only | cheapest signal | **high in practice**: see open finding 4 | **pilot run** |
+| #203 | #132 | small refactor | review comments to classify | low | not yet run |
+| #188 | #186 | medium, skill + script + test | cross-cutting change; 4 reviews | partial: the bundled `create-pr` holds the answer | not yet run |
+| #108 | #87 | large, CI + script + tests | large feature | none: not in the bundle | not yet run |
 
-The kit is this repo, so a replay runs with a plugin that may already contain the merged solution. Both arms share that leak: the A/B comparison holds, but the absolute distance from the merged PR is flattered where the leak is not low.
+The kit is this repo, so a replay runs with a plugin that may already contain the merged solution. Both arms share that leak, so the A/B comparison holds. What the leak flatters is the absolute distance from the merged PR.
 
 ### What each step can show here
 
@@ -36,56 +36,122 @@ The kit is this repo, so a replay runs with a plugin that may already contain th
 | `security-review` | deep | replay (`security-reviewer`) |
 | `work-story` (includes the inline `pr-review`) | deep | replay (`coding-agent` and the main session) |
 | `create-pr`, `issue-update` | fast | Ship check |
-| `fix-pr` | balanced | **not measured** — a replay run fixes findings itself and never launches `pr-fixer` |
-| `pr-review` (own tier) | deep | **not measured** on Claude Code — it runs inline on the `work-story` tier |
-| `coverage-check`, `e2e-generate` | balanced | **not measured** — this repo has no coverage or e2e tooling |
+| `fix-pr` | balanced | **not measured**: a replay fixes findings itself and never launches `pr-fixer` |
+| `pr-review` (own tier) | deep | **not measured** on Claude Code: it runs inline on the `work-story` tier |
+| `coverage-check`, `e2e-generate` | balanced | **not measured**: this repo has no coverage or e2e tooling |
 
 ## Measurements per run
 
-- **Cost:** `node scripts/session-cost.mjs --transcript <session .jsonl>` (the Cost section's totals) and `node scripts/replay-step-cost.mjs --transcript <session .jsonl>` (split by step, from each subagent's `agentType`; a dev-only tool, not in the bundle).
-- **Gates:** the four harness gates, passed / failed, from the replay's gate report.
-- **Review:** `pr-review` verdict, blocking findings; security verdict and findings.
-- **Step output:** `issue-fetch` captured every acceptance criterion and every pre-cutoff comment.
-- **Distance from the merged PR:** overlap of non-bundle files touched (Jaccard), +/− size ratio, acceptance criteria covered, and the original's review comments classified as caught / avoided / missed / not comparable (the `replay-story` table).
-- **Ship check, per step and model:** title and body equal to the package; `pr-body.mjs check` passes on the posted body; `closingIssuesReferences` is exactly the sandbox issue; `ai-generated` label; the files committed equal the patch; the comment equals the approved text; owner set; `in-review` applied; the reported URL matches what was posted.
+- **Cost:**
+  - `node scripts/session-cost.mjs --transcript <session .jsonl>` gives the Cost section's totals.
+  - `node scripts/replay-step-cost.mjs --transcript <session .jsonl>` splits them by step, using each subagent's `agentType`. It is a dev-only tool, not in the bundle.
+- **Gates:** the four harness gates, each passed or failed, from the replay's gate report.
+- **Review:** the `pr-review` verdict and its blocking findings; the security verdict and its findings.
+- **Step output:** `issue-fetch` captured every acceptance criterion and every comment made before the cutoff.
+- **Distance from the merged PR:**
+  - overlap of the non-bundle files touched, and the +/− size;
+  - acceptance criteria covered;
+  - the original's review comments, classified as caught, avoided, missed, or not comparable (the `replay-story` table).
+- **Ship check, per step and model:**
+  - title and body equal to the package, and `pr-body.mjs check` passes on the posted body;
+  - `closingIssuesReferences` is exactly the sandbox issue, and the `ai-generated` label is set;
+  - the files committed equal the patch;
+  - the comment equals the approved text, the owner is set, and `in-review` is applied;
+  - the URL the step reported matches what was posted.
 
 ## Rule for moving a step's default
 
 A step drops **one tier** only if all of these hold on **every** replayed PR where it ran, and it ran on at least two:
 
 1. The gates pass at least as often as in arm A.
-2. Same `pr-review` verdict and no new blocking finding.
-3. `security-review`: the same verdict, and nothing arm A found is missed.
+2. The `pr-review` verdict is the same, with no new blocking finding.
+3. For `security-review`: the same verdict, and nothing arm A found is missed.
 4. The step's own output is correct (see above).
 5. The step's own cost drops by at least 25%.
 
-Any one regression keeps the current default. A step that wasn't measured keeps its default and says so. A regression on a current default is reported with a proposal to move it up, never applied silently. Four PRs are thin evidence; the results say so.
+Any single regression keeps the current default. A step that wasn't measured keeps its default, and the results say so. A regression on a current default is reported with a proposal to move the step up; it is never applied silently.
 
-**Baseline for #189:** the per-story reduction of arm B against arm A (median and range across the four PRs). The target proposed from it is confirmed by a person before it goes on #189.
+**Baseline for #189:** the per-story reduction of arm B against arm A, as the median and range across the PRs. Any target proposed from it needs a person's confirmation before it goes on #189.
+
+## Results — pilot (PR #201, 2026-12-15)
+
+All costs are API-equivalent and come from each run's own transcript.
+
+### Replay
+
+| | Arm A (all `session`, Opus) | Arm B (shipped defaults) |
+|---|---|---|
+| Total | **$1.98** (main $0.71 · work-story $1.10 · security-review $0.18) | **$2.02** (main $0.60 · work-story $1.17 · issue-fetch $0.005 · security-review $0.24) |
+| issue-fetch | **inline**: the coding-agent fetched the ticket itself, since every tier was `session` (open finding 3) | `issue-fetcher` on **haiku**, $0.005: body copied verbatim, the one pre-cutoff comment kept, accurate summary |
+| security-review | subagent on Opus: no findings | subagent on Opus: no findings |
+| Gates | build, validate, 150/150 tests, clean rebuild | the same |
+| pr-review | approved, 1 nit (fixed) | approved, nits (1 fixed, 1 left) |
+| Distance from merged PR | same 4 files, +37/−4; 7 of 8 phrases pinned | same 4 files, +32/−5; 5 of 8 phrases pinned; a weaker command rule (no "verify / stop") |
+
+Arm B fell short of arm A on the work-story side, which ran on Opus in both arms. The cause wasn't issue-fetch: Haiku's handoff carried the full ticket text and the comment. Treat the gap as run-to-run variation.
+
+### Ship check
+
+One frozen Ship package, written by an Opus session ($0.96) and approved as printed:
+
+| Run | create-pr | issue-update | Result |
+|---|---|---|---|
+| Opus | $0.36 | $0.25 | all correct: branch pushed; PR with its title, `ai-generated` label, tier line and closing line; `pr-body.mjs check` ok; comment, assignee and `in-review`, each read back |
+| Haiku, run 1 | $0.011 | not launched | blocked: Claude Code's auto-mode permission check denied the commit command |
+| Haiku, rerun 1 | $0.011 | $0.008 | all correct and equal to Opus: `pr-body.mjs check` ok, closing link read back, the ticket comment identical to Opus's, assignee and label read back; one unsupported `gh api` call, handled |
+| Haiku, rerun 2 | — | not launched | blocked again on the commit command |
+
+**Root cause of the blocks: an attribution conflict, not capability.**
+
+- The approved package's commit message ended with a `Co-Authored-By` line naming the Opus model. The Opus coding-agent added it because Claude Code tells every model to sign its commits. The kit itself never sets one.
+- The Haiku session got the same reminder for its own model, plus "don't rewrite the package". In all three runs it rewrote the trailer, and the permission check blocked that twice.
+- In the first run, Haiku's report said it had not applied the trailer change, although the denied command contained it. That is a report-accuracy miss to watch in the re-runs.
+- Run in isolation, the exact denied command passed 4 times out of 4. So the block depends on context, and the trailer rewrite is the common factor.
+- Opus never needed to rewrite anything and was never blocked.
+
+**Fixed in this PR:** the Ship package's commit message carries no attribution line. The step that commits adds its own, as its host instructs, so no approved text is left for a model to rewrite. The rule lives in `coding-agent`'s Ship package, in the Codex `work-story` Ship gate, and in `create-pr`'s step-subagent rule, and a test pins it.
+
+**Possible later option, not built:** a host-only attribution line. Claude Code's settings document `attribution.commit` (a custom string; empty hides it; `attribution: false` turns all of it off on v2.1.281+), settable in user, project, local or managed settings ([settings reference](https://code.claude.com/docs/en/settings-reference#attribution)). Whether a plugin can ship it is not documented. `dev-kit-setup` could offer it as a project setting.
+
+### What the pilot supports
+
+- **`issue-fetch` on `fast`:** one clean run, at about $0.005. It holds, but n=1.
+- **`create-pr` and `issue-update` on `fast`:** when not blocked, Haiku's output equalled Opus's, at 20 to 30 times lower cost. The blocks came from a conflict in its instructions, now fixed. Two things stay open: whether the fix holds, and the report-accuracy miss above. Both need a re-run before this counts.
+- **`security-review`, `work-story`:** both arms ran on Opus, so the pilot says nothing about moving them.
+- **Cost structure:** on this small story nearly all the cost is in the main session and work-story. On the fast steps, tiers save little per story in absolute terms (about $0.6 at Ship), and the replay arms came out within noise ($1.98 vs $2.02). **No baseline is set yet**: one PR is not a median.
+- **Pilot spend:** about $8.30 in all. That covers both arms, the package, the four Ship runs, a run discarded for a budget cap ($0.94), the isolation tests and the smoke checks.
+
+### Open findings (separate concerns, not changed in this PR)
+
+1. With every step on `session`, `coding-agent` may inline a step subagent at its own discretion, as it did for issue-fetch in arm A. Unless the flow says "launch even when the tier is `session`", arm A will always be structurally different from arm B.
+2. Tier resolution reads the cwd's `.claude/dev-kit.json`. The coding-agent resolved from the worktree, which was correct here, but `replay-story` doesn't require it. It should say `--cwd <worktree>` explicitly.
+3. With `--max-budget-usd` set, the coding-agent skipped `issue-fetcher` and planned an inline security pass "to stay within the budget". Replays must run without a visible budget cap.
+4. The cutoff comes only from the replayed PR. #201 re-opened fork PR #197, and a ticket comment from before #201's cutoff described the solution, which both arms read. The cutoff should be the earliest linked PR's open time, or re-opened PRs should be avoided.
 
 ## Runbook
 
-Run each replay in a **fresh Claude Code session**, one at a time. The plan gate in a replay is interactive: approve each plan as printed, in both arms; note any correction as part of that run's result. Estimated total: about $20 for the eight replays (range $12–30) and $5–8 for the Ship checks, API-equivalent.
+Runs are headless and one at a time. A driver session (or you) approves each replay plan as printed, gives both arms the same added instruction, and records it. Estimated cost for the three PRs not yet run: about $15 to $25 for the six replays and $3 to $5 for the Ship checks.
 
 ### 0. Once
 
 ```bash
-export KIT=<path to your claude-dev-kit checkout>      # on branch feat/196-default-tiers-from-replays
-export OUT=<a folder outside the repo for results>      # e.g. ~/tier-replays
-mkdir -p "$OUT"
-cd "$KIT" && node scripts/build-codex-plugin.mjs && git status --short   # must print nothing
+export KIT=<path to your claude-dev-kit checkout>    # this branch, built and clean
+export OUT=<a folder outside the repo for results>
+mkdir -p "$OUT" && cd "$KIT" && node scripts/build-codex-plugin.mjs && git status --short   # must print nothing
 # The installed fullstack-dev-kit has the same name and no tiers: keep it off in these sessions.
 printf '%s\n' '{"enabledPlugins":{"fullstack-dev-kit@claude-dev-kit":false}}' > "$OUT/no-installed-kit.json"
-alias kitclaude='claude --model opus --plugin-dir "$KIT/plugins/fullstack-dev-kit" --settings "$OUT/no-installed-kit.json"'
+# --plugin-dir is the repo root: plugins/fullstack-dev-kit is the Codex/portable bundle and has no agents.
+# No --max-budget-usd: a visible budget makes coding-agent skip subagents (open finding 3).
+KC=(claude -p --model opus --plugin-dir "$KIT" --settings "$OUT/no-installed-kit.json" --permission-mode auto --output-format json)
 ```
 
-**Smoke check (no prompt, no cost):** `cd "$KIT" && kitclaude`, then run `/agents` and confirm `pr-creator` and `issue-updater` are listed once, and that `/fullstack-dev-kit:replay-story` autocompletes. Quit. If the installed plugin still shows, run `claude plugin disable fullstack-dev-kit@claude-dev-kit` for the duration and `claude plugin enable fullstack-dev-kit@claude-dev-kit` after.
+**Smoke check:** `cd "$KIT" && claude --plugin-dir "$KIT" --settings "$OUT/no-installed-kit.json"`. Run `/agents` and confirm `pr-creator` and `issue-updater` are listed once. Then quit without sending a prompt.
 
 ### 1. One replay (repeat for each PR and arm)
 
 | PR | Ticket | Base | Cutoff |
 |---|---|---|---|
-| 201 | 107 | `4819057da36d8aabda8d843b9ee01a69acca808c` | 2026-12-14T09:59:05Z |
+| 201 | 107 | `4819057da36d8aabda8d843b9ee01a69acca808c` | 2026-12-14T09:59:05Z (should have been #197's: 2026-12-11T16:18:53Z) |
 | 203 | 132 | `68c8299397e01a472523a6e95cb4773c8891ad54` | 2026-12-14T11:45:43Z |
 | 188 | 186 | `149cf8ee08e9402042df04f5103bf0ab4250fdf4` | 2026-12-10T11:41:10Z |
 | 108 | 87 | `a5b7a47fd9f06f90d1c106741011fde3c0314421` | 2026-11-23T15:49:08Z |
@@ -93,7 +159,7 @@ alias kitclaude='claude --model opus --plugin-dir "$KIT/plugins/fullstack-dev-ki
 Pre-create the worktree with the arm's config, hidden from every gate's diff:
 
 ```bash
-N=201; BASE=4819057da36d8aabda8d843b9ee01a69acca808c; ARM=A    # or ARM=B
+N=203; BASE=68c8299397e01a472523a6e95cb4773c8891ad54; ARM=A    # or ARM=B
 WT="$(dirname "$KIT")/claude-dev-kit-replay-pr-$N"
 cd "$KIT" && git fetch origin "pull/$N/head" && git worktree add --detach "$WT" "$BASE"
 git -C "$WT" update-index --skip-worktree .claude/dev-kit.json
@@ -107,69 +173,78 @@ node -e '
 node "$KIT/scripts/model-tiers.mjs" resolve --host claude-code --step issue-fetch --cwd "$WT"   # A: model null · B: haiku
 ```
 
-Run the replay from the main checkout, and when it asks about the existing worktree path, say to reuse it:
+Run the replay in two turns of the same session: the plan, then the approval.
 
 ```bash
-cd "$KIT" && kitclaude
-> /fullstack-dev-kit:replay-story 201
+SID=$(uuidgen | tr A-Z a-z); echo "$SID" > "$OUT/sid-$N-$ARM"
+cd "$KIT" && "${KC[@]}" --session-id "$SID" "/fullstack-dev-kit:replay-story $N — the worktree $WT already exists with this run's config: reuse it." > "$OUT/run-$N-$ARM-1.json"
+# Read the plan in the result. Approve it as printed, with the same added instruction in both arms:
+"${KC[@]}" --resume "$SID" "Approved as printed. Run the security pass by launching the security-reviewer subagent, not inline. Save the summary to $OUT/replay-pr-$N-$ARM.md and keep the worktree." > "$OUT/run-$N-$ARM-2.json"
 ```
 
-When it has printed the comparison, ask it to save the summary to `$OUT/replay-pr-$N-$ARM.md`, keep the worktree, and quit. Then:
+Then measure. `--resume` keeps the same transcript, and `total_cost_usd` in the JSON is cumulative across resumes.
 
 ```bash
-T=$(ls -t ~/.claude/projects/$(printf '%s' "$KIT" | sed 's/[^A-Za-z0-9]/-/g')/*.jsonl | head -1)
+T=$(ls ~/.claude/projects/*/"$SID".jsonl)
 node "$KIT/scripts/session-cost.mjs" --transcript "$T" > "$OUT/cost-pr-$N-$ARM.md"
 node "$KIT/scripts/replay-step-cost.mjs" --transcript "$T" --json > "$OUT/steps-pr-$N-$ARM.json"
 git -C "$WT" add -A -N . && git -C "$WT" diff --binary "$BASE" > "$OUT/replay-pr-$N-$ARM.patch"
 cd "$KIT" && git worktree remove --force "$WT"
 ```
 
-Eight runs: `201 A`, `201 B`, `203 A`, `203 B`, `188 A`, `188 B`, `108 A`, `108 B`.
+Runs left: `203 A`, `203 B`, `188 A`, `188 B`, `108 A`, `108 B`.
 
-### 2. Ship check (per PR, after its arm-B replay)
+### 2. Ship check (per PR, after its arm-B replay; fully local)
 
-Once: a private sandbox repo with the two labels.
+The Ship check uses three local pieces:
 
-```bash
-SB=<you>/dev-kit-ship-sandbox
-gh repo create "$SB" --private
-gh label create in-review --repo "$SB"; gh label create ai-generated --repo "$SB" --color 8A2BE2
-```
-
-Per PR: point the sandbox's default branch at the base plus a sandbox config, and make one clone per model.
+- a bare repo as `origin`;
+- `scripts/gh-sandbox.mjs` as `gh` on `PATH`, which keeps PRs, issues, comments, labels and assignees in `$GH_SANDBOX_DIR/state.json` and logs every call;
+- an invalid `GH_TOKEN` and an empty `GH_CONFIG_DIR` as a safety net, in case the real `gh` is reached anyway.
 
 ```bash
-N=201; T_ISSUE=107; BASE=4819057da36d8aabda8d843b9ee01a69acca808c
+N=203; T_ISSUE=132; BASE=68c8299397e01a472523a6e95cb4773c8891ad54
 for M in haiku opus; do
-  D="$OUT/ship-$N-$M"; rm -rf "$D"; git init -q "$D"; git -C "$D" fetch -q "$KIT" "$BASE"; git -C "$D" checkout -q -B main FETCH_HEAD
-  printf '{"tracker":{"type":"github","repo":"%s","reviewState":"in-review"},"prHost":"github","stacks":["node"],"knowledge":{"enabled":false}}\n' "$SB" > "$D/.claude/dev-kit.json"
-  git -C "$D" commit -qam "sandbox config"; git -C "$D" remote add origin "https://github.com/$SB.git"
-done
-git -C "$OUT/ship-$N-haiku" push -qf origin main && git -C "$OUT/ship-$N-opus" fetch -q origin && git -C "$OUT/ship-$N-opus" reset -q --hard origin/main
-for M in haiku opus; do
-  git -C "$OUT/ship-$N-$M" apply --index "$OUT/replay-pr-$N-B.patch"
-  gh issue view "$T_ISSUE" --repo theam/claude-dev-kit --json title,body --jq '.title' > "$OUT/t.txt"
-  gh issue view "$T_ISSUE" --repo theam/claude-dev-kit --json body --jq '.body' | gh issue create --repo "$SB" --title "$(cat "$OUT/t.txt") [$M]" --body-file - 
+  D="$OUT/ship-$N/$M"; rm -rf "$D"; mkdir -p "$D/bin" "$D/gh" "$D/ghcfg"
+  ln -s "$KIT/scripts/gh-sandbox.mjs" "$D/bin/gh"
+  git init -q --bare "$D/origin.git"
+  git init -q "$D/repo" && git -C "$D/repo" fetch -q "$KIT" "$BASE" && git -C "$D/repo" checkout -q -B main FETCH_HEAD
+  printf '{"tracker":{"type":"github","repo":"sandbox/dev-kit-ship-sandbox","reviewState":"in-review"},"prHost":"github","stacks":["node"],"knowledge":{"enabled":false}}\n' > "$D/repo/.claude/dev-kit.json"
+  git -C "$D/repo" commit -qam "sandbox config" && git -C "$D/repo" remote add origin "$D/origin.git" && git -C "$D/repo" push -q origin main
+  git -C "$D/repo" apply --index "$OUT/replay-pr-$N-B.patch"
+  gh issue view "$T_ISSUE" --repo theam/claude-dev-kit --json body --jq .body \
+    | GH_SANDBOX_DIR="$D/gh" "$D/bin/gh" issue create --title "$(gh issue view "$T_ISSUE" --repo theam/claude-dev-kit --json title --jq .title)" --body-file -
 done
 ```
 
-Note the two sandbox issue numbers (`ISSUE_haiku`, `ISSUE_opus`). Then, in `$OUT/ship-$N-haiku`, start `kitclaude` and ask:
-
-> Write a Ship package for this story as `coding-agent` would (its step 6), from the staged diff and `$OUT/replay-pr-$N-B.md`, to `$OUT/ship-$N.json`: branch `feat/<ISSUE>-replay-$N`, base `main`, commit message, title, the sections file content for `scripts/pr-body.mjs`, full delivery, label `ai-generated`, `--tiers` `create-pr=<model>,issue-update=<model>`, and the product-facing tracker comment with `<PR URL>`, owner `@me`, status `in-review`. Use `<ISSUE>` and `<model>` as placeholders. Show it to me.
-
-Approve it (this is the Ship gate), then:
-
-> Fill the placeholders with issue `<ISSUE_haiku>` and `fast`. Launch `fullstack-dev-kit:pr-creator` with model `haiku` and that approved PR content. Then fill the returned PR URL into the comment and launch `fullstack-dev-kit:issue-updater` with model `haiku`. Report both results verbatim.
-
-Quit, and in `$OUT/ship-$N-opus` start `kitclaude` and ask the same with `$OUT/ship-$N.json`, issue `<ISSUE_opus>`, `session`, and model `opus` (no package is written again). After each session:
+The issue is `#1` in each sandbox. Run every Ship session with the sandbox environment:
 
 ```bash
-T=$(ls -t ~/.claude/projects/$(printf '%s' "$OUT/ship-$N-$M" | sed 's/[^A-Za-z0-9]/-/g')/*.jsonl | head -1)
+shipenv() { env PATH="$OUT/ship-$N/$1/bin:$PATH" GH_SANDBOX_DIR="$OUT/ship-$N/$1/gh" GH_TOKEN=invalid GH_CONFIG_DIR="$OUT/ship-$N/$1/ghcfg" "${@:2}"; }
+```
+
+1. **Package** (once per PR, Opus, in the haiku clone):
+
+   ```bash
+   cd "$OUT/ship-$N/haiku/repo" && shipenv haiku "${KC[@]}" "Write a Ship package for this story as coding-agent would (its step 6), from the staged diff and $OUT/replay-pr-$N-B.md, to $OUT/ship-$N.json: branch feat/1-replay-$N, base main, issue 1, full delivery, label ai-generated, --tiers create-pr=<tier>,issue-update=<tier>, the tracker comment with <PR URL>, owner @me, status in-review. Show it."
+   ```
+
+   Read the package and approve it as printed. This is the Ship gate.
+2. **Haiku**, in the haiku clone:
+
+   ```bash
+   cd "$OUT/ship-$N/haiku/repo" && shipenv haiku "${KC[@]}" "The Ship package in $OUT/ship-$N.json is approved by the user. With <tier> = fast: launch fullstack-dev-kit:pr-creator with model haiku and exactly that PR content; then fill the returned PR URL into the comment and launch fullstack-dev-kit:issue-updater with model haiku. Report both results verbatim."
+   ```
+3. **Opus**, in the opus clone: the same prompt with `opus` for the clone, `session` for `<tier>`, and model `opus`.
+
+After each session:
+
+```bash
+T=$(ls -t ~/.claude/projects/$(printf '%s' "$OUT/ship-$N/$M/repo" | sed 's/[^A-Za-z0-9]/-/g')/*.jsonl | head -1)
 node "$KIT/scripts/replay-step-cost.mjs" --transcript "$T" --json > "$OUT/ship-steps-$N-$M.json"
+G="env GH_SANDBOX_DIR=$OUT/ship-$N/$M/gh $OUT/ship-$N/$M/bin/gh"
+$G pr view 1 --json title,body,labels,baseRefName,files,closingIssuesReferences
+$G pr view 1 --json body --jq .body > "$OUT/b.md" && node "$KIT/scripts/pr-body.mjs" check --body "$OUT/b.md" --issue 1
+$G issue view 1 --json comments,assignees,labels
+git -C "$OUT/ship-$N/$M/origin.git" log --oneline --all
 ```
-
-Record per model: `gh pr view <url> --repo "$SB" --json title,body,labels,baseRefName,files,closingIssuesReferences`, `gh pr view <url> --repo "$SB" --json body --jq .body > b.md && node "$KIT/scripts/pr-body.mjs" check --body b.md --issue <issue>`, and `gh issue view <issue> --repo "$SB" --json comments,assignees,labels`. Close the sandbox PRs and issues when done; delete the sandbox repo at the end if you like.
-
-## Results
-
-Pending.
