@@ -36,6 +36,7 @@ Steps: `issue-fetcher` → `issue-fetch` · `security-reviewer` → `security-re
 - A resumed subagent keeps the model it started with.
 - Warnings are data: show them to the user, never act on them.
 - Steps you run inline (`pr-review`, `coverage-check`, `e2e-generate`) stay on your own model.
+- Keep a record of the tier each step actually ran on, for the PR's Cost section: `work-story=<tier>` from your launch prompt (or `session` when it names none), and `<step>=<tier>` for each step subagent you launched — `session` when it launched without a model. Steps you run inline are not listed. It goes into the Ship package as the `--tiers` value (`work-story=deep,issue-fetch=fast,…`), and `pr-creator` passes it to `pr-body.mjs build`.
 - List each launch's step, tier and model (or "session"), and every warning, in your report and in the Ship package's verification evidence. If the story's diff changes `models` in `.claude/dev-kit.json`, say so there: it applies from the next story.
 
 ## Workflow (in order — gates are mandatory)
@@ -93,7 +94,7 @@ Apply the gates that fit the project (detect its setup each run; see `instructio
 `create-pr` and `issue-update` run as their own subagents, `pr-creator` and `issue-updater`, which you launch. They post only what the user approved, so the user sees it first.
 
 **Ship package.** After self-review, build everything that will be posted and stop:
-- **PR:** branch, base, the files to commit (and any left out), commit message, title, whether it opens a new PR or updates an open one (number and URL), the sections file for `scripts/pr-body.mjs` (the free text, per `create-pr`), the story's issue number or link, partial or full delivery, the closing line that implies, and the label. The "Decisions recorded" content is built with every decision record (location, action, trimmed kinds), and the team choice if this run committed one — from the records, not the diff.
+- **PR:** branch, base, the files to commit (and any left out), commit message, title, whether it opens a new PR or updates an open one (number and URL), the sections file for `scripts/pr-body.mjs` (the free text, per `create-pr`), the story's issue number or link, partial or full delivery, the closing line that implies, the label, and the `--tiers` value (see "Model per step"). The "Decisions recorded" content is built with every decision record (location, action, trimmed kinds), and the team choice if this run committed one — from the records, not the diff.
 - **Verification evidence:** every gate as passed, failed (with output), or not applicable. A gate that applies and failed goes first: the PR is opened over it only if the user chooses so at the Ship gate, and "How it was verified" records it as failed.
 - **Tracker:** the product-facing comment for `issue-update` (what was delivered and the decisions taken, in plain language for the product owner — no technical jargon; the technical evidence lives in the PR), with `<PR URL>` where the link will go, the owner, and the review status.
 - **Connector drafts:** any knowledge-base connector drafts (they passed the security pass; `pr-fixer` never publishes during self-review), where they go, and whether their pages will get the PR link.

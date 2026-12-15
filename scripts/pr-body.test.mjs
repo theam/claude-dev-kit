@@ -345,10 +345,38 @@ test('build: a template section named like a kit heading, or a bad --agent, is r
   assert.throws(() => validateSections({ ...SECTIONS, templateSections: [{ heading: '## Summary', body: 'x' }] }), /kit heading/);
   const dir = sandbox(GH);
   try {
-    const r = run(['build', '--sections', join(dir, 'sections.json'), '--issue', '42', '--agent', 'other', '--cwd', dir]);
+    const r = run(['build', '--sections', join(dir, 'sections.json'), '--issue', '42', '--agent', 'cursor', '--cwd', dir]);
     assert.equal(r.status, 2);
     assert.match(r.stderr, /--agent must be one of/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('build: --agent other says in the Cost section that tiers were not applied (#195)', () => {
+  const dir = sandbox(GH);
+  try {
+    const other = run(['build', '--sections', join(dir, 'sections.json'), '--issue', '42', '--agent', 'other', '--tiers', 'create-pr=fast', '--cwd', dir]);
+    assert.equal(other.status, 0, other.stderr);
+    assert.ok(other.stdout.includes("### Cost\n\nNot available: the kit can't read this host's session transcript.\n- Tiers: not applied on this host; every step used the session's model.\n"));
+    assert.deepEqual(checkBody(other.stdout, 'Closes #42'), []);
+
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('build: --tiers and --agent are handed to the cost script as given (#195)', () => {
+  const dir = sandbox(GH);
+  const kit = mkdtempSync(join(tmpdir(), 'pr-body-kit-'));
+  try {
+    copyFileSync(SCRIPT, join(kit, 'pr-body.mjs'));
+    mkdirSync(join(kit, 'lib'));
+    copyFileSync(join(HERE, 'lib', 'cli.mjs'), join(kit, 'lib', 'cli.mjs'));
+    writeFileSync(join(kit, 'session-cost.mjs'), "const a = process.argv.slice(2); const v = (n) => a[a.indexOf(n) + 1];\nprocess.stdout.write(`### Cost\\n\\nagent=${v('--agent')} tiers=${v('--tiers')}\\n`);\n");
+    const r = run(['build', '--sections', join(dir, 'sections.json'), '--issue', '42', '--agent', 'codex', '--tiers', 'create-pr=fast,fix-pr=session', '--cwd', dir], { script: join(kit, 'pr-body.mjs') });
+    assert.equal(r.status, 0, r.stderr);
+    assert.ok(r.stdout.includes('\nagent=codex tiers=create-pr=fast,fix-pr=session\n'));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+    rmSync(kit, { recursive: true, force: true });
+  }
 });
 
 test('check: CRLF bodies are read as LF', () => {

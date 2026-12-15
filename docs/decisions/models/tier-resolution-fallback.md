@@ -3,10 +3,10 @@ title: Model tiers resolve by entry, and anything invalid uses the session's mod
 topic: models
 status: accepted
 date: 2026-12-15
-stories: ["#192", "#193", "#194"]
+stories: ["#192", "#193", "#194", "#195"]
 supersedes: null
 superseded_by: null
-related: ["models/shipped-host-model-defaults", "models/claude-code-spawn-override", "models/codex-spawn-override"]
+related: ["models/shipped-host-model-defaults", "models/claude-code-spawn-override", "models/codex-spawn-override", "models/cost-section-tier-line"]
 ---
 
 ## Context
@@ -42,3 +42,4 @@ Step ids are skill names (`create-pr`, `pr-review`…), not agent names, so they
 - 2026-12-15 — #192: added.
 - 2026-12-15 — #193: Claude Code's accepted values added to the fallback.
 - 2026-12-15 — #194: Codex's fallback is applied at spawn time.
+- 2026-12-15 — #195: the not-applied case also shows in the PR's Cost section (`models/cost-section-tier-line`).

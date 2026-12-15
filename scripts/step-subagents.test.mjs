@@ -148,6 +148,13 @@ test('codex work-story: a Ship gate before spawning a posting step', () => {
 });
 
 /* The kit names nesting settings only in prose; no file sets one. */
+test('the tier each step ran on reaches the Cost section through --tiers; other hosts pass --agent other (#195)', () => {
+  has('agents/coding-agent.md', ['`work-story=<tier>`', '`session` when it launched without a model', 'the `--tiers` value', '`pr-creator` passes it to `pr-body.mjs build`']);
+  has('commands/work-story.md', ['tell the coding-agent the `work-story` tier it runs on']);
+  has('codex/skills/work-story/SKILL.md', ['`<step>=session` for each step that ran inline', '`--tiers` value of `pr-body.mjs build`, with `--agent codex`', '`--agent other` to `pr-body.mjs build`']);
+  has('skills/create-pr/SKILL.md', ['`--agent other` on any host that is neither claude code nor codex', '`--tiers <step>=<tier>,…`', 'never a model name', 'and the `--tiers` value)']);
+});
+
 test('no kit file sets a nesting limit', () => {
   const SETTERS = [
     /CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH\s*[=:]/,
