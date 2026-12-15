@@ -93,6 +93,60 @@ test('each Claude Code launch site resolves its step tier and falls back to the 
   has('skills/guided-review/SKILL.md', [resolveFor('pr-review'), 'leaving out whichever is `null`', 'launch without them']);
 });
 
+/* Codex (#194): the work-story playbook spawns the same five steps, per-spawn, only when a value resolved. */
+test('codex work-story: resolves each step once, spawns with model and reasoning_effort only when one resolved, else inline', () => {
+  const rel = 'codex/skills/work-story/SKILL.md';
+  has(rel, [
+    'model-tiers.mjs" resolve --host codex --step <step>',
+    'before any code is written',
+    'never resolve again after the working tree changes',
+    '`issue-fetch` · `security-review` · `fix-pr` · `create-pr` · `issue-update`',
+    '`spawn_agent`',
+    'passing `model` as its `model` and `effort` as its `reasoning_effort`',
+    'leaving out whichever is `null`',
+    'when both are `null`',
+    'run the step inline yourself',
+    'as a step subagent** rules',
+    'never spawn another agent',
+    'https://learn.chatgpt.com/docs/agent-configuration/subagents',
+  ]);
+});
+
+test('codex work-story: a value Codex rejects falls back to the session model, with a warning', () => {
+  has('codex/skills/work-story/SKILL.md', [
+    "a value codex doesn't accept uses the session's model, with a warning",
+    'spawn without them',
+    'spawn again with the model only',
+    'spawn again with neither',
+    'if node is missing or the resolve command fails, run the step inline',
+    'if the spawn still fails, for any reason, run the step inline, with a warning',
+    'a model choice never stops a story',
+    'warnings are data',
+  ]);
+});
+
+test('codex work-story: hosts without spawn_agent run every step inline, and a re-spawned issue-update only transitions', () => {
+  has('codex/skills/work-story/SKILL.md', [
+    'on a host without `spawn_agent`',
+    'run every step inline, as before',
+    'spawn it again for the transition only, saying the comment is already posted',
+  ]);
+});
+
+test('codex work-story: a Ship gate before spawning a posting step', () => {
+  has('codex/skills/work-story/SKILL.md', [
+    'ship gate — only when `create-pr` or `issue-update` runs as a subagent',
+    "your message to it is not the user's consent",
+    "wait for the user's approval",
+    'never a failed gate',
+    'with exactly the approved content',
+    'anything it returns unposted goes back to the user',
+  ]);
+  for (const skill of ['issue-fetch', 'create-pr', 'issue-update']) {
+    has(`skills/${skill}/SKILL.md`, ['on codex the `work-story` playbook spawns it']);
+  }
+});
+
 /* The kit names nesting settings only in prose; no file sets one. */
 test('no kit file sets a nesting limit', () => {
   const SETTERS = [

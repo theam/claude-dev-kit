@@ -3,10 +3,10 @@ title: Story steps run as subagents of coding-agent, behind a Ship gate
 topic: orchestration
 status: accepted
 date: 2026-12-14
-stories: ["#190"]
+stories: ["#190", "#194"]
 supersedes: null
 superseded_by: null
-related: ["pull-requests/pr-body-built-by-script"]
+related: ["pull-requests/pr-body-built-by-script", "models/codex-spawn-override"]
 ---
 
 ## Context
@@ -33,3 +33,4 @@ related: ["pull-requests/pr-body-built-by-script"]
 ## History
 
 - 2026-12-14 — #190: added.
+- 2026-12-15 — #194: on Codex, the `work-story` playbook spawns the step subagents itself, only when a tier is mapped for Codex, with its own Ship gate before a posting step (see `models/codex-spawn-override`).

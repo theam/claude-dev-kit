@@ -228,6 +228,19 @@ function repo(config) {
 }
 const run = (...args) => spawnSync(process.execPath, [SCRIPT, ...args], { encoding: 'utf8' });
 
+test('codex (#194): no static list, so with no config every step stays on the session model, and a mapped value passes through', () => {
+  assert.equal(spawnAccepts('codex'), null, 'Codex models depend on plan and sign-in: checked at spawn time');
+  for (const step of STEPS) {
+    const r = resolve(undefined, step, 'codex');
+    assert.deepEqual([r.model, r.effort, r.modelFrom], [null, null, 'session'], step);
+  }
+  const mapped = resolve({ tiers: { codex: { fast: { model: 'any-model-id', effort: 'ultra' } } } }, 'issue-fetch', 'codex');
+  assert.deepEqual([mapped.model, mapped.effort, mapped.warnings], ['any-model-id', 'ultra', []]);
+  assert.deepEqual(validateModels({ tiers: { codex: { deep: { model: 'x', effort: 'minimal' } } } }).warnings, []);
+  const kept = resolve({ tiers: { codex: { fast: { model: 'm' } } }, steps: { 'create-pr': 'session' } }, 'create-pr', 'codex');
+  assert.deepEqual([kept.model, kept.effort, kept.warnings], [null, null, []]);
+});
+
 test('CLI: resolve and check exit 0 on a missing, invalid or unparseable config; bad arguments exit 2', () => {
   const dirs = [repo(), repo({ models: { steps: { 'create-pr': 'cheap' } } }), repo('{ not json'), repo({ models: null })];
   try {

@@ -66,6 +66,12 @@ prefer to point at an MCP endpoint directly.)
   hosts, so a user configures them once.
 - **Shared workflow content** — the `SKILL.md` playbooks and instruction docs are
   the same files; only their location and invocation differ per host.
+- **Model per step** — map tiers under `models.tiers.codex` in `.claude/dev-kit.json`
+  and the `work-story` playbook spawns `issue-fetch`, `security-review`, `fix-pr`,
+  `create-pr` and `issue-update` as subagents with that `model` and
+  `reasoning_effort`. A rejected value uses the session's model, with a warning. With
+  no Codex mapping (the default) they run inline, as before. See the README's
+  *Choosing a model per step*.
 
 ## Telemetry delivery — a background sweep (primary)
 

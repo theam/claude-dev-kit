@@ -16,7 +16,8 @@
  * (Claude Code, #193) also gets only the values it accepts when it starts a subagent: any
  * other model means the session's model, and any other effort is dropped, each with a
  * warning. The launcher passes the result as the subagent's model and effort (Claude Code:
- * coding-agent, work-story, guided-review; Codex: #194). Zero deps.
+ * coding-agent, work-story, guided-review; Codex: the work-story playbook, as spawn_agent's
+ * model and reasoning_effort, #194). Zero deps.
  *
  *   node <kit>/scripts/model-tiers.mjs resolve --host <id> --step <id> [--cwd <dir>]
  *   node <kit>/scripts/model-tiers.mjs check [--cwd <dir>]
@@ -50,7 +51,8 @@ const ENTRY_KEYS = ['model', 'effort'];
 
 export class InputError extends Error {}
 
-/* What a host accepts when it starts a subagent, or null when the kit doesn't check it (e.g. Codex until #194). */
+/* What a host accepts when it starts a subagent, or null when the kit doesn't check it. Codex (#194): its models
+ * depend on plan and sign-in, so its values are checked when the subagent is spawned, not here. */
 export function spawnAccepts(host) {
   const s = DEFAULTS.spawn;
   return s && Object.prototype.hasOwnProperty.call(s, host) ? s[host] : null;
