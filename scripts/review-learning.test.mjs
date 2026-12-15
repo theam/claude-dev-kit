@@ -54,6 +54,7 @@ test('pr-review: reads both memories and holds back nothing silently', () => {
     '### held back',
     'reviewed like code',
     'and so is one that changes `review.learnedfeedback`',
+    'judge only the bullets that differ from the base copy',
     'take effect only after merge',
     'learned feedback: <n bullets from origin/<base>',
     "with the ledger's `discard` rows as pr memory",
