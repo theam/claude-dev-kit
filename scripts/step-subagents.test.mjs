@@ -179,3 +179,11 @@ test('no kit file sets a nesting limit', () => {
     for (const re of SETTERS) assert.doesNotMatch(read(rel), re, `${rel} sets a nesting limit`);
   }
 });
+
+test('the Ship package carries no attribution line; the step that commits adds its own (#196)', () => {
+  // A package signed by the orchestrator's model made a smaller pr-creator rewrite approved text.
+  for (const rel of ['agents/coding-agent.md', 'codex/skills/work-story/SKILL.md']) {
+    has(rel, ['commit message (with no `co-authored-by` or other attribution line: the step that commits adds its own, as its host instructs)']);
+  }
+  has('skills/create-pr/SKILL.md', ['the approved message carries none, so add yours as your host instructs']);
+});

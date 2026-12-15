@@ -155,9 +155,10 @@ Run **`pr-review`** on the full diff. Fix blocking findings (its counterpart pla
 **Ship gate — only when `create-pr` or `issue-update` runs as a subagent.** A subagent can't ask
 the user, and your message to it is not the user's consent. So before spawning either, show
 everything it will post, with any failed gate first, and wait for the user's approval:
-- **PR:** branch, base, files (and any left out), commit message, title, whether it opens a new
-  PR or updates an open one (number and URL), the sections file, the story's issue number or
-  link, partial or full delivery, the closing line, and the label;
+- **PR:** branch, base, files (and any left out), commit message (with no `Co-Authored-By` or
+  other attribution line: the step that commits adds its own, as its host instructs), title,
+  whether it opens a new PR or updates an open one (number and URL), the sections file, the
+  story's issue number or link, partial or full delivery, the closing line, and the label;
 - **Tracker:** the comment, with `<PR URL>` where the link will go, the owner, and the status;
 - **Connector drafts:** any knowledge-base drafts and where they go.
 
