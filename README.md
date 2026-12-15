@@ -66,6 +66,15 @@ It's **guided by default** — it elaborates progressively (framing → epics �
 
 Either way, a skipped gate is **reported, never hidden**.
 
+## The review learns from what you dismiss
+
+A false positive you dismissed once shouldn't come back on every PR. `pr-review` reads two memories before it reports:
+
+- **The repo's learned feedback:** one file of one-line heuristics (default `.claude/review-feedback.md`), read from the base branch so a PR can't change the rules it is reviewed by. When you `DISCARD` a finding in `fix-pr` with a reason that holds for any future PR (a convention, a framework guarantee, a generated file), it proposes a bullet such as `- Do not flag missing TableName() on ORM models; the repo relies on default naming. Still flag a model that breaks that convention.` It is written only if you approve that exact text, and it lands in the fix commit, so the team reviews it in the PR.
+- **The PR's own memory:** its review threads and the body's "Dismissed in self-review" section, so a re-review doesn't raise again what was already decided there.
+
+Nothing is hidden: held-back findings are listed under **Held back** with what holds each one, and security, missing tests, performance regressions, introduced duplication, and acceptance criteria are never held back. Point the kit at an existing file with `"review": {"learnedFeedback": "<path>"}` in `.claude/dev-kit.json`, or switch it off with `false`.
+
 ## Stack-agnostic by design
 
 The kit carries **no assumptions about language, framework, or test runner**. It reads everything stack-specific — build/test/lint/coverage commands, architecture conventions, and any implementer subagents — from the **consuming repo's instructions file (`CLAUDE.md`, or `AGENTS.md` on Codex) and `.claude/`**, and detects conventions from the project when they aren't declared.
@@ -321,9 +330,9 @@ One run is an anecdote, the ticket may have changed since, and the original's to
 | `coverage-check` | skill | Runs the repo's coverage command (non-interactive, time-limited), enforces the project's coverage bar (default 95%) when it has one |
 | `e2e-generate` | skill | Playbook for creating/updating e2e tests, run non-interactively under a time limit |
 | `create-pr` | skill | Branch, commit, and PR — only after all gates pass; the PR gets a Cost section (tokens + estimated cost, computed locally); with GitHub Issues it ends `Closes #N`, so the issue closes on merge |
-| `pr-review` | skill | Review playbook: findings by dimension, verdict, AC check (incl. whether a GitHub-tracked story PR closes its issue) |
-| `fix-pr` | skill | Playbook: findings → fixes → re-verified gates → push |
-| `guided-review` | skill | Prepares a human reviewer: reading order, what to skim, the flow, how to check it, questions for the author. Runs or reuses `pr-review`, pins each finding to its stop, and ends with the agent's verdict as its opinion. Never approves, posts, or submits a verdict |
+| `pr-review` | skill | Review playbook: findings by dimension, verdict, AC check (incl. whether a GitHub-tracked story PR closes its issue). Honors the repo's learned feedback (from the base branch) and the PR's memory, listing what they hold back |
+| `fix-pr` | skill | Playbook: findings → fixes → re-verified gates → push. A dismissal keeps the developer's own reason and can become an approved learned-feedback bullet |
+| `guided-review` | skill | Prepares a human reviewer: reading order, what to skim, the flow, how to check it, questions for the author. Runs or reuses `pr-review`, pins each finding to its stop, shows what learned feedback held back, and ends with the agent's verdict as its opinion. Never approves, posts, or submits a verdict |
 | `replay-story` | skill | Replay a merged PR's story from its starting commit and compare side by side; never pushes or opens a PR |
 | `instructions/` | rules | Always-on, language-agnostic: secure coding, testing standards |
 | `/fullstack-dev-kit:work-story` | command | Entry point: `/fullstack-dev-kit:work-story PROJ-1234` |

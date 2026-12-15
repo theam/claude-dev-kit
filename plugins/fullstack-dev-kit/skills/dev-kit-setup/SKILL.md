@@ -158,6 +158,14 @@ Shape of `tracker` per type: **jira** → `site`, `cloudId`, `projectKey`, `fiel
 
 `type: "mcp"` is any connected document-store server whose tools can search, read, and write documents; detection is by capability, never by product name. `{ "knowledge": { "enabled": false } }` switches recording off: no read, no write, and the PR says so. No secrets here — auth stays in the MCP grant.
 
+**Optional top-level `review` key** (learned review feedback, honored by `pr-review` and `fix-pr`). Do not ask this in setup and do not write it by default: when the key is absent, the file is `.claude/review-feedback.md`, read from the base branch if it exists. Write it only when the user asks to move or switch it off, preserving the rest of the file:
+
+```json
+{ "review": { "learnedFeedback": ".github/codex/review-feedback.md" } }
+```
+
+`{ "review": { "learnedFeedback": false } }` switches it off: `pr-review` reads no bullets and `fix-pr` proposes none. Its PR memory still applies.
+
 **If the repo has no `CLAUDE.md`:** say so, proceed using the stack profile(s) + detected commands as the baseline, and suggest the user run `/init` (or let the kit propose a minimal `CLAUDE.md`) so future runs are grounded in the repo's own conventions. Never silently assume conventions the repo hasn't stated.
 
 - This file contains **no secrets** (auth lives in each developer's MCP OAuth grant or CLI login) — it is safe and intended to be committed, so one setup serves the whole team.

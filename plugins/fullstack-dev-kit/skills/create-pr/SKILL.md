@@ -68,6 +68,12 @@ chosen yet, nothing to record). Recorded: one line per decision record —>
 - <location: path, or title where the sanitizing rules forbid a link> — <added | updated | superseded>[ — trimmed: <kinds> removed or generalized]
 <plus "Unresolved decision conflicts" if any.>
 
+### Dismissed in self-review
+<omit when the self-review ledger has no DISCARD row. One line per row, written
+per `instructions/knowledge-sanitizing.md` — later reviews read it as PR memory:>
+- [file:line] <claim> — <reason> (developer's | agent's)
+<plus "Proposed learned feedback": each bullet not yet approved, exact text.>
+
 <the Cost section from session-cost.mjs, verbatim — see "Cost section" below>
 
 ### Delivery readiness

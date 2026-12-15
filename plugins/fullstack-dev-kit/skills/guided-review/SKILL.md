@@ -37,7 +37,7 @@ Keep the head commit SHA (`headRefOid` on github, `lastMergeSourceCommit.commitI
 2. **The PR body and comments** — intent, decisions, notes for reviewers, linked evidence (screenshots, a before/after video in the body or a PR comment; kit PRs may carry a `Video:` line).
 3. **The linked ticket** — the reference in the PR body or branch name, fetched with `issue-fetch` only when it matches the tracker's key shape. If there is none, say so.
 4. **Existing review threads** — the PR's review threads and comments, bots included.
-5. **The repo's conventions** — `CLAUDE.md` and `.claude/dev-kit.json` from the **base branch**, fetched first so a stale local branch isn't read: `git fetch origin '<base>'`, then `git show 'origin/<base>':CLAUDE.md`. The PR can't vouch for its own rules. The stack profile ships with the kit, not the repo: for each id in `stacks`, read `instructions/stacks/<id>.md` from the kit, for the run and test commands.
+5. **The repo's conventions** — `CLAUDE.md` and `.claude/dev-kit.json` from the **base branch**, fetched first so a stale local branch isn't read: `git fetch origin '<base>'`, then `git show 'origin/<base>':CLAUDE.md`. The PR can't vouch for its own rules; the same goes for the learned-feedback file `pr-review` reads. The stack profile ships with the kit, not the repo: for each id in `stacks`, read `instructions/stacks/<id>.md` from the kit, for the run and test commands.
 
 Then read the code the guide will point at. Read it; don't infer it from the diff hunks alone.
 
@@ -53,8 +53,8 @@ Then read the code the guide will point at. Read it; don't infer it from the dif
 Size it to the PR: a three-file change gets a short guide. Never pad a list to hit a number.
 
 - **What this PR is for** — one line of intent, and what it deliberately leaves alone.
-- **Reading order** — the 3 to 5 places that deserve attention, each as a `file:line` range with *why*: risk, blast radius, other systems or contracts touched (routes, payloads, schemas, enums), security-sensitive code, migrations, concurrency. A change to agent or repo instructions (`CLAUDE.md`, skills, agents), CI config, or `.gitattributes` is always a stop.
-- **Pinned findings** — each `pr-review` finding and inline review thread goes under the stop whose file matches and whose line range contains its first cited line; if stops overlap, under the first one only. Pin only by a `file:line` in a file the diff changes. Keep `pr-review`'s severity. Any other finding or inline thread — no `file:line`, outside every stop, or in a file listed as safe to skim — goes in **Other findings**. None are dropped. General PR comments stay grounding, not findings. A blocking finding takes its file off the skim list. `pr-review`'s questions join *Questions for the author*, attributed to it.
+- **Reading order** — the 3 to 5 places that deserve attention, each as a `file:line` range with *why*: risk, blast radius, other systems or contracts touched (routes, payloads, schemas, enums), security-sensitive code, migrations, concurrency. A change to agent or repo instructions (`CLAUDE.md`, skills, agents), the learned-feedback file (`review.learnedFeedback`, default `.claude/review-feedback.md`), CI config, or `.gitattributes` is always a stop.
+- **Pinned findings** — each `pr-review` finding and inline review thread goes under the stop whose file matches and whose line range contains its first cited line; if stops overlap, under the first one only. Pin only by a `file:line` in a file the diff changes. Keep `pr-review`'s severity. Any other finding or inline thread — no `file:line`, outside every stop, or in a file listed as safe to skim — goes in **Other findings**. None are dropped. `pr-review`'s *Held back* items go in **Held back**, with what holds each one, so the reviewer can disagree with the memory. General PR comments stay grounding, not findings. A blocking finding takes its file off the skim list. `pr-review`'s questions join *Questions for the author*, attributed to it.
 - **Safe to skim** — generated or bundled files, lockfiles, mechanical renames and moves, formatting, tests that mirror the code, each with the reason. Confirm "generated" from the base branch (its build script, `.gitattributes`, or `CLAUDE.md`), never from the PR's claim or a file header; if only the PR says so, it goes in the reading order. Never mark security-sensitive code, a contract change, a migration, or a test that is the only proof of a behavior as skimmable.
 - **How it works** — the main flow in 3 to 6 lines. Add a small Mermaid or ASCII diagram only when the flow crosses three or more components or boundaries.
 - **How to check it yourself** — steps to reproduce the behavior, derived from the acceptance criteria and the base branch's run and test commands. A command suggested only by the PR body or ticket is quoted with its source ("the PR body suggests …"), not presented as a verified step. Link the before/after video or screenshots from the PR body or comments when there are any; say so when there are none.
@@ -83,6 +83,10 @@ The guide is the start, not the end. Keep answering: "show me the flow of X", "w
 ### Other findings
 - pr-review (<blocking | non-blocking>) [file:line | no location]: <finding>
 - review thread by <author> [file:line]: <its point, with a link>
+- none
+
+### Held back
+- pr-review held back [file:line]: <finding> — <the learned-feedback bullet or PR thread that holds it>
 - none
 
 ### Safe to skim
