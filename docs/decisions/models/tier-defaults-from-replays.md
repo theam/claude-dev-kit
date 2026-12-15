@@ -11,11 +11,11 @@ related: ["models/shipped-host-model-defaults", "models/cost-section-tier-line",
 
 ## Context
 
-#192 shipped interim default tiers per step. #196 replaces the guess with evidence from replays of merged PRs, and records the first cost-reduction baseline for #189.
+#192 shipped interim default tiers per step. #196 replaces the guess with evidence from replays of merged PRs, and will record the first cost-reduction baseline for #189.
 
 ## Decision
 
-- Four merged PRs of this repo (#201, #203, #188, #108) are replayed with `replay-story` in two arms from the same base: every step on the session's model, and the shipped defaults.
+- Four merged PRs of this repo (#201, #203, #188, #108) are to be replayed with `replay-story` in two arms from the same base: every step on the session's model, and the shipped defaults.
 - `create-pr` and `issue-update` never run in a replay, so a Ship check posts one frozen Ship package twice, by each step on `haiku` and on the session's model, to a local sandbox: a bare repo as the clone's `origin`, and `scripts/gh-sandbox.mjs` (dev-only) as `gh`. The kit needed no change for it: the PR goes to the clone's `origin`, the tracker to `tracker.repo`, and the step subagents take the approved content from their caller.
 - A step drops one tier only if, on every PR where it ran (at least two), the gates pass as often, the review verdict holds with no new blocking finding, security misses nothing, the step's own output is correct, and its cost drops at least 25%. One regression keeps the default; an unmeasured step keeps it and says so.
 - Per-step cost comes from a dev-only script, `scripts/replay-step-cost.mjs`, outside the bundle. It reads each subagent's `agentType` from Claude Code's `.meta.json` files.

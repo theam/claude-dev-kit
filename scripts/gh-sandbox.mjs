@@ -61,8 +61,15 @@ const out = (obj) => {
   if (typeof jq !== 'string') { process.stdout.write(s + '\n'); return; }
   try { process.stdout.write(execFileSync('jq', ['-r', jq], { input: s }).toString()); } catch { fail('gh sandbox: --jq failed (is jq installed?)'); }
 };
-const closing = (body) => [...new Set([...(body || '').matchAll(/\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+(?:[\w.-]+\/[\w.-]+)?#(\d+)/gi)].map((m) => +m[1]))]
-  .map((n) => ({ number: n, repository: { nameWithOwner: REPO } }));
+/* Closing references, each with the repo it names (this sandbox's when it names none). */
+const closing = (body) => {
+  const refs = new Map();
+  for (const m of (body || '').matchAll(/\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+([\w.-]+\/[\w.-]+)?#(\d+)/gi)) {
+    const repo = m[1] || REPO;
+    refs.set(`${repo}#${m[2]}`, { number: +m[2], repository: { nameWithOwner: repo } });
+  }
+  return [...refs.values()];
+};
 const git = (args) => { try { return execFileSync('git', args, { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return ''; } };
 const prView = (p) => ({
   number: p.number, url: `https://github.com/${REPO}/pull/${p.number}`, state: p.state, title: p.title, body: p.body,
@@ -74,7 +81,7 @@ const findPr = (sel) => {
   const m = String(sel).match(/(\d+)$/);
   return st.prs.find((p) => p.head === sel) || (m && st.prs.find((p) => p.number === +m[1]));
 };
-const issue = (n) => st.issues[n] || fail(`GraphQL: Could not resolve to an issue or pull request with the number of ${n}.`);
+const issue = (n) => (Object.hasOwn(st.issues, String(n)) ? st.issues[n] : fail(`GraphQL: Could not resolve to an issue or pull request with the number of ${n}.`));
 const issueView = (n, i) => ({
   number: +n, url: `https://github.com/${REPO}/issues/${n}`, title: i.title, body: i.body, state: i.state || 'OPEN',
   labels: i.labels.map((name) => ({ name })), assignees: i.assignees.map((login) => ({ login })),

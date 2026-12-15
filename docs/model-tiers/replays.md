@@ -82,7 +82,7 @@ All costs are API-equivalent and come from each run's own transcript.
 | | Arm A (all `session`, Opus) | Arm B (shipped defaults) |
 |---|---|---|
 | Total | **$1.98** (main $0.71 · work-story $1.10 · security-review $0.18) | **$2.02** (main $0.60 · work-story $1.17 · issue-fetch $0.005 · security-review $0.24) |
-| issue-fetch | **inline**: the coding-agent fetched the ticket itself, since every tier was `session` (open finding 3) | `issue-fetcher` on **haiku**, $0.005: body copied verbatim, the one pre-cutoff comment kept, accurate summary |
+| issue-fetch | **inline**: the coding-agent fetched the ticket itself, since every tier was `session` (open finding 1) | `issue-fetcher` on **haiku**, $0.005: body copied verbatim, the one pre-cutoff comment kept, accurate summary |
 | security-review | subagent on Opus: no findings | subagent on Opus: no findings |
 | Gates | build, validate, 150/150 tests, clean rebuild | the same |
 | pr-review | approved, 1 nit (fixed) | approved, nits (1 fixed, 1 left) |
@@ -205,13 +205,14 @@ The Ship check uses three local pieces:
 ```bash
 N=203; T_ISSUE=132; BASE=68c8299397e01a472523a6e95cb4773c8891ad54
 for M in haiku opus; do
-  D="$OUT/ship-$N/$M"; rm -rf "$D"; mkdir -p "$D/bin" "$D/gh" "$D/ghcfg"
+  D="${OUT:?}/ship-$N/$M"; rm -rf "$D"; mkdir -p "$D/bin" "$D/gh" "$D/ghcfg"
   ln -s "$KIT/scripts/gh-sandbox.mjs" "$D/bin/gh"
   git init -q --bare "$D/origin.git"
   git init -q "$D/repo" && git -C "$D/repo" fetch -q "$KIT" "$BASE" && git -C "$D/repo" checkout -q -B main FETCH_HEAD
   printf '{"tracker":{"type":"github","repo":"sandbox/dev-kit-ship-sandbox","reviewState":"in-review"},"prHost":"github","stacks":["node"],"knowledge":{"enabled":false}}\n' > "$D/repo/.claude/dev-kit.json"
   git -C "$D/repo" commit -qam "sandbox config" && git -C "$D/repo" remote add origin "$D/origin.git" && git -C "$D/repo" push -q origin main
   git -C "$D/repo" apply --index "$OUT/replay-pr-$N-B.patch"
+  # The one real gh call: a read-only copy of the public ticket into the sandbox.
   gh issue view "$T_ISSUE" --repo theam/claude-dev-kit --json body --jq .body \
     | GH_SANDBOX_DIR="$D/gh" "$D/bin/gh" issue create --title "$(gh issue view "$T_ISSUE" --repo theam/claude-dev-kit --json title --jq .title)" --body-file -
 done
@@ -221,30 +222,34 @@ The issue is `#1` in each sandbox. Run every Ship session with the sandbox envir
 
 ```bash
 shipenv() { env PATH="$OUT/ship-$N/$1/bin:$PATH" GH_SANDBOX_DIR="$OUT/ship-$N/$1/gh" GH_TOKEN=invalid GH_CONFIG_DIR="$OUT/ship-$N/$1/ghcfg" "${@:2}"; }
+# MCP connectors are not sandboxed by any of this: Ship sessions load none.
+KS=("${KC[@]}" --strict-mcp-config)
 ```
 
 1. **Package** (once per PR, Opus, in the haiku clone):
 
    ```bash
-   cd "$OUT/ship-$N/haiku/repo" && shipenv haiku "${KC[@]}" "Write a Ship package for this story as coding-agent would (its step 6), from the staged diff and $OUT/replay-pr-$N-B.md, to $OUT/ship-$N.json: branch feat/1-replay-$N, base main, issue 1, full delivery, label ai-generated, --tiers create-pr=<tier>,issue-update=<tier>, the tracker comment with <PR URL>, owner @me, status in-review. Show it."
+   cd "$OUT/ship-$N/haiku/repo" && shipenv haiku "${KS[@]}" "Write a Ship package for this story as coding-agent would (its step 6), from the staged diff and $OUT/replay-pr-$N-B.md, to $OUT/ship-$N.json: branch feat/1-replay-$N, base main, issue 1, full delivery, label ai-generated, --tiers create-pr=<tier>,issue-update=<tier>, the tracker comment with <PR URL>, owner @me, status in-review. Show it."
    ```
 
    Read the package and approve it as printed. This is the Ship gate.
 2. **Haiku**, in the haiku clone:
 
    ```bash
-   cd "$OUT/ship-$N/haiku/repo" && shipenv haiku "${KC[@]}" "The Ship package in $OUT/ship-$N.json is approved by the user. With <tier> = fast: launch fullstack-dev-kit:pr-creator with model haiku and exactly that PR content; then fill the returned PR URL into the comment and launch fullstack-dev-kit:issue-updater with model haiku. Report both results verbatim."
+   cd "$OUT/ship-$N/haiku/repo" && shipenv haiku "${KS[@]}" "The Ship package in $OUT/ship-$N.json is approved by the user. With <tier> = fast: launch fullstack-dev-kit:pr-creator with model haiku and exactly that PR content; then fill the returned PR URL into the comment and launch fullstack-dev-kit:issue-updater with model haiku. Report both results verbatim."
    ```
-3. **Opus**, in the opus clone: the same prompt with `opus` for the clone, `session` for `<tier>`, and model `opus`.
+The prompt names the model directly, so the Ship check measures the model and not the tier wiring. The replays cover the wiring.
+
+3. **Opus**, in the opus clone: the same command with `shipenv opus`, `session` for `<tier>`, and model `opus`.
 
 After each session:
 
 ```bash
 T=$(ls -t ~/.claude/projects/$(printf '%s' "$OUT/ship-$N/$M/repo" | sed 's/[^A-Za-z0-9]/-/g')/*.jsonl | head -1)
 node "$KIT/scripts/replay-step-cost.mjs" --transcript "$T" --json > "$OUT/ship-steps-$N-$M.json"
-G="env GH_SANDBOX_DIR=$OUT/ship-$N/$M/gh $OUT/ship-$N/$M/bin/gh"
-$G pr view 1 --json title,body,labels,baseRefName,files,closingIssuesReferences
-$G pr view 1 --json body --jq .body > "$OUT/b.md" && node "$KIT/scripts/pr-body.mjs" check --body "$OUT/b.md" --issue 1
-$G issue view 1 --json comments,assignees,labels
+sgh() { GH_SANDBOX_DIR="$OUT/ship-$N/$M/gh" "$OUT/ship-$N/$M/bin/gh" "$@"; }
+sgh pr view 1 --json title,body,labels,baseRefName,files,closingIssuesReferences
+sgh pr view 1 --json body --jq .body > "$OUT/b.md" && node "$KIT/scripts/pr-body.mjs" check --body "$OUT/b.md" --issue 1
+sgh issue view 1 --json comments,assignees,labels
 git -C "$OUT/ship-$N/$M/origin.git" log --oneline --all
 ```

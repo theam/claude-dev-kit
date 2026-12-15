@@ -55,3 +55,10 @@ test('an unknown label and an unsupported command fail', () => {
   assert.notEqual(r.status, 0);
   assert.match(r.stderr, /not available in this local sandbox/);
 });
+
+test('a closing reference to another repo keeps that repo', () => {
+  const { gh } = sandbox();
+  gh(['pr', 'create', '--head', 'feat/y', '--title', 't', '--body', 'Closes other/repo#1\nFixes #2']);
+  const v = JSON.parse(gh(['pr', 'view', '1', '--json', 'closingIssuesReferences']).stdout);
+  assert.deepEqual(v.closingIssuesReferences.map((c) => `${c.repository.nameWithOwner}#${c.number}`), ['other/repo#1', 'o/r#2']);
+});
