@@ -139,7 +139,7 @@ Shape of `tracker` per type: **jira** → `site`, `cloudId`, `projectKey`, `fiel
 } }
 ```
 
-`tiers.<host>.<tier>` is `{ model, effort? }`, in the values the host accepts. `steps.<step>` is a tier, or `"session"` to keep that step on the session's model. A missing mapping, an unmapped host or an invalid entry uses the session's model, with a warning; it never fails a story.
+`tiers.<host>.<tier>` is `{ model, effort? }`, in the values the host accepts. On Claude Code that is an alias (`haiku`, `sonnet`, `opus`, `fable`) and an effort of `low`, `medium`, `high`, `xhigh` or `max`: its subagent launch takes no full model id, so one uses the session's model, with a warning. `steps.<step>` is a tier, or `"session"` to keep that step on the session's model. A missing mapping, an unmapped host or an invalid entry uses the session's model, with a warning; it never fails a story.
 
 Ask **once**, near the end of setup: show the shipped defaults for the current host and ask "Keep these model tiers, or override them? [keep]". **Keep (the default) or skip writes nothing**, and the defaults apply. To override, ask for the model and an optional effort of each tier the user wants to change, and any step overrides; write only those entries, preserving the rest of the file. Never suggest model names beyond the shipped defaults: the user types what their host accepts. After writing, run `node "<kit root>/scripts/model-tiers.mjs" check` and show its warnings. Do the same whenever the user asks to set up or change model tiers.
 

@@ -4,8 +4,9 @@ Generated from the entries in this folder and rebuilt on every write. Do not edi
 
 ## models
 
-- [The kit ships a default model per tier for each host it can verify](models/shipped-host-model-defaults.md) — accepted — #192
-- [Model tiers resolve by entry, and anything invalid uses the session's model](models/tier-resolution-fallback.md) — accepted — #192
+- [Claude Code applies a step's tier through the subagent launch, checked against the aliases it accepts](models/claude-code-spawn-override.md) — accepted — #193
+- [The kit ships a default model per tier for each host it can verify](models/shipped-host-model-defaults.md) — accepted — #192, #193
+- [Model tiers resolve by entry, and anything invalid uses the session's model](models/tier-resolution-fallback.md) — accepted — #192, #193
 
 ## orchestration
 
