@@ -81,8 +81,9 @@ row becomes theirs, and can become a bullet, only when they state or adopt a rea
 exact bullet and its path and commit the approved ones. Apply the answers: a fix goes back to
 `fix-pr` and the gates, then re-run `pr-review` with the updated rows. Before Ship, re-run the
 security pass whenever the ledger has `DISCARD` rows or bullets were committed, on the bullets and
-the "Dismissed in self-review" lines as they will be published. A pre-approved run asks nothing and commits no
-bullet; a blocking finding you discarded stays unresolved, so `create-pr` stops and says why.
+the "Dismissed in self-review" lines as they will be published, and hand those checked lines to
+`create-pr`. A pre-approved run asks nothing and commits no bullet; a blocking finding you
+discarded stays unresolved, so `create-pr` stops and says why.
 
 **Replay runs.** When run by `replay-story`, you get a worktree path, a base commit, and a cutoff
 (when the original PR opened). A replay run is never pre-approved, whatever the invocation says.

@@ -70,7 +70,8 @@ chosen yet, nothing to record). Recorded: one line per decision record —>
 
 ### Dismissed in self-review
 <omit when the self-review ledger has no DISCARD row. One line per row, written
-per `instructions/knowledge-sanitizing.md` — later reviews read it as PR memory:>
+per `instructions/knowledge-sanitizing.md`, or verbatim when the caller passes
+lines the security pass checked — later reviews read it as PR memory:>
 - [file:line] <claim> — <reason> (developer's | agent's)
 <no bullet text here: learning candidates stay in the run report.>
 
