@@ -22,7 +22,7 @@ related: ["models/shipped-host-model-defaults"]
 - `"session"` as a `steps` value keeps that step on the session's model, with no warning.
 - A missing mapping, an unmapped host, an unknown step or an invalid entry uses the session's model, with a warning. An invalid team entry does **not** use the kit's default instead.
 - Any host id is accepted in the config. Only `claude-code` and `codex` are applied, and others get a "not applied on this host yet" note.
-- `effort` is checked only for shape (a short lowercase word). Whether a host accepts a value is up to the #193/#194 adapters.
+- `model` may hold only the characters model ids and aliases use (letters, digits and `. _ : / @ [ ] -`), so a committed config can't carry quotes or shell metacharacters into the host adapters. `effort` is checked only for shape (a short lowercase word). Whether a host accepts a value is up to the #193/#194 adapters.
 - `resolve` and `check` always exit 0. Warnings name a key only when it looks like an id.
 
 Step ids are skill names (`create-pr`, `pr-review`…), not agent names, so they're the same on Codex, which has no agents.

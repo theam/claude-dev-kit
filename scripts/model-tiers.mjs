@@ -39,7 +39,8 @@ export const STEPS = Object.keys(DEFAULTS.steps);
 export const SESSION = 'session';
 
 const ID_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
-const MODEL_RE = /^[^\s\x00-\x1f\x7f]{1,200}$/;
+/* The characters real model ids and aliases use (e.g. `opus`, `opus[1m]`, `org/model:tag`): no spaces, quotes or shell metacharacters. */
+const MODEL_RE = /^[A-Za-z0-9._:/@\[\]-]{1,200}$/;
 const EFFORT_RE = /^[a-z][a-z0-9-]{0,15}$/;
 const ENTRY_KEYS = ['model', 'effort'];
 
@@ -53,7 +54,7 @@ const label = (k) => (typeof k === 'string' && ID_RE.test(k) ? `"${k}"` : 'an un
 /* Why a tier entry is invalid, or null when it is valid. */
 export function entryProblem(entry) {
   if (!isObject(entry)) return 'is not an object';
-  if (typeof entry.model !== 'string' || !MODEL_RE.test(entry.model)) return 'needs a "model" string (no spaces, at most 200 characters)';
+  if (typeof entry.model !== 'string' || !MODEL_RE.test(entry.model)) return 'needs a "model" string (letters, digits and . _ : / @ [ ] -, at most 200 characters)';
   if (has(entry, 'effort') && (typeof entry.effort !== 'string' || !EFFORT_RE.test(entry.effort))) return 'has an "effort" that is not a short lowercase word';
   const extra = Object.keys(entry).filter((k) => !ENTRY_KEYS.includes(k));
   if (extra.length) return `has a field the kit doesn't know (${extra.map(label).join(', ')})`;
@@ -116,7 +117,7 @@ export function resolveStep({ config, host, step }) {
 
   const teamTiers = models?.tiers;
   if (teamTiers !== undefined && !isObject(teamTiers)) return session('models.tiers is not an object; using the session\'s model');
-  const teamHost = teamTiers?.[host];
+  const teamHost = teamTiers && has(teamTiers, host) ? teamTiers[host] : undefined;
   if (teamHost !== undefined && !isObject(teamHost)) return session(`models.tiers.${host} is not an object; using the session's model`);
   let entry; let from;
   if (teamHost && has(teamHost, out.tier)) {
@@ -135,14 +136,14 @@ export function resolveStep({ config, host, step }) {
   return out;
 }
 
-/* .claude/dev-kit.json at the repo root: { config, warnings }. A missing file is no config. */
+/* .claude/dev-kit.json at the repo root: { config, warnings, unparsed }. A missing file is no config. */
 export function readConfig(cwd) {
   const r = spawnSync('git', ['-C', cwd, 'rev-parse', '--show-toplevel'], { encoding: 'utf8', timeout: 10_000 });
   const root = r.status === 0 ? r.stdout.trim() : cwd;
   let text;
-  try { text = readFileSync(join(root, '.claude', 'dev-kit.json'), 'utf8'); } catch { return { config: {}, warnings: [] }; }
-  try { return { config: JSON.parse(text) ?? {}, warnings: [] }; } catch {
-    return { config: { models: null }, warnings: ['.claude/dev-kit.json is not valid JSON; using the session\'s model'] };
+  try { text = readFileSync(join(root, '.claude', 'dev-kit.json'), 'utf8'); } catch { return { config: {}, warnings: [], unparsed: false }; }
+  try { return { config: JSON.parse(text) ?? {}, warnings: [], unparsed: false }; } catch {
+    return { config: {}, warnings: ['.claude/dev-kit.json is not valid JSON; using the session\'s model'], unparsed: true };
   }
 }
 
@@ -165,15 +166,16 @@ function main(argv) {
   const cmd = opts._[0];
   if (cmd === 'resolve') {
     if (!opts.host || !opts.step) throw new InputError('resolve needs --host <id> and --step <id>');
-    const { config, warnings } = readConfig(opts.cwd || process.cwd());
-    const out = resolveStep({ config, host: opts.host, step: opts.step });
-    out.warnings = [...new Set([...warnings, ...out.warnings])];
+    const { config, warnings, unparsed } = readConfig(opts.cwd || process.cwd());
+    const out = unparsed
+      ? { step: opts.step, host: opts.host, tier: null, tierFrom: null, model: null, effort: null, modelFrom: 'session', warnings }
+      : resolveStep({ config, host: opts.host, step: opts.step });
     process.stdout.write(`${JSON.stringify(out, null, 2)}\n`);
     return 0;
   }
   if (cmd === 'check') {
-    const { config, warnings } = readConfig(opts.cwd || process.cwd());
-    const all = [...warnings, ...validateModels(config.models === null ? undefined : config.models).warnings];
+    const { config, warnings, unparsed } = readConfig(opts.cwd || process.cwd());
+    const all = unparsed ? warnings : validateModels(isObject(config) ? config.models : undefined).warnings;
     process.stdout.write(all.length ? `${all.join('\n')}\n` : 'ok\n');
     return 0;
   }

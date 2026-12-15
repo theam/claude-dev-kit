@@ -74,6 +74,8 @@ test('invalid team config: every problem is a warning, never a throw', () => {
     [{ tiers: { 'claude-code': { fast: 'haiku' } } }, /fast: is not an object/],
     [{ tiers: { 'claude-code': { fast: { model: '' } } } }, /needs a "model"/],
     [{ tiers: { 'claude-code': { fast: { model: 'has space' } } } }, /needs a "model"/],
+    [{ tiers: { 'claude-code': { fast: { model: 'opus;rm -rf' } } } }, /needs a "model"/],
+    [null, /must be an object/],
     [{ tiers: { 'claude-code': { fast: { model: 'x', effort: 'VERY HIGH' } } } }, /"effort"/],
     [{ tiers: { 'claude-code': { fast: { model: 'x', temperature: 1 } } } }, /"temperature"/],
     [{ steps: 'fast' }, /models.steps: must be an object/],
@@ -148,6 +150,14 @@ test('missing tier, unmapped or unknown host, unknown step: session model with a
   const codexDeep = resolve({ tiers: { codex: { fast: { model: 'm' } } } }, 'pr-review', 'codex');
   assert.equal(codexDeep.model, null);
   assert.match(codexDeep.warnings[0], /tier "deep" on codex/);
+  const bare = resolve(undefined, 'create-pr', 'cursor');
+  assert.deepEqual([bare.model, bare.modelFrom], [null, 'session']);
+  assert.match(bare.warnings[0], /not applied on host "cursor"/);
+  const proto = resolve({ tiers: {} }, 'create-pr', 'constructor');
+  assert.equal(proto.model, null);
+  assert.match(proto.warnings[0], /not applied on host "constructor"/);
+  assert.equal(resolve(undefined, 'create-pr', 'claude-code').model, 'haiku');
+  assert.equal(entryProblem({ model: 'opus[1m]' }), null);
   const cursor = resolve({ tiers: { cursor: { fast: { model: 'm' } } } }, 'create-pr', 'cursor');
   assert.deepEqual([cursor.model, cursor.modelFrom], [null, 'session']);
   assert.match(cursor.warnings[0], /not applied on host "cursor"/);
@@ -169,7 +179,7 @@ function repo(config) {
 const run = (...args) => spawnSync(process.execPath, [SCRIPT, ...args], { encoding: 'utf8' });
 
 test('CLI: resolve and check exit 0 on a missing, invalid or unparseable config; bad arguments exit 2', () => {
-  const dirs = [repo(), repo({ models: { steps: { 'create-pr': 'cheap' } } }), repo('{ not json')];
+  const dirs = [repo(), repo({ models: { steps: { 'create-pr': 'cheap' } } }), repo('{ not json'), repo({ models: null })];
   try {
     const none = run('resolve', '--host', 'claude-code', '--step', 'create-pr', '--cwd', dirs[0]);
     assert.equal(none.status, 0);
@@ -190,7 +200,12 @@ test('CLI: resolve and check exit 0 on a missing, invalid or unparseable config;
     const out = JSON.parse(broken.stdout);
     assert.equal(out.model, null);
     assert.match(out.warnings[0], /not valid JSON/);
+    assert.deepEqual(out.warnings.length, 1, 'one warning for unparseable JSON');
     assert.match(run('check', '--cwd', dirs[2]).stdout, /not valid JSON/);
+
+    const nullModels = JSON.parse(run('resolve', '--host', 'claude-code', '--step', 'create-pr', '--cwd', dirs[3]).stdout);
+    assert.equal(nullModels.model, null);
+    assert.match(run('check', '--cwd', dirs[3]).stdout, /models: must be an object/, 'check agrees with resolve on "models": null');
 
     assert.equal(run('resolve', '--host', 'claude-code').status, 2);
     assert.equal(run('nope').status, 2);
