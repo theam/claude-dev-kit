@@ -90,7 +90,7 @@ By default events carry only a random `install_id`. An organisation that wants i
 { "telemetry": { "org": "acme-corp" } }
 ```
 
-When present it is sent as `org` (and a PostHog `company` group). Off unless you add it.
+When present it is sent as `org` (and a PostHog `company` group). Off unless you add it. The file is looked up from the session's folder upwards, so a session in a subfolder uses the closest config in its repo (configs are not merged). The lookup stops at the repo root (the folder with `.git`) and never climbs to your home folder. Outside a git repo and your home folder, it can continue up to the filesystem root.
 
 You can also set it **once at the user level** — the setup wizard stores your `org` in `~/.claude/dev-kit-telemetry/config.json`, which is used as a fallback when a repo (or a git worktree) has no `telemetry.org`. The repo value always wins if both are set.
 
