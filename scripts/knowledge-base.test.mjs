@@ -32,9 +32,13 @@ test('knowledge-base: the skill exists with name and description', () => {
 });
 
 test('knowledge-base: the story flow and fix-pr call it', () => {
-  // Every agent that runs a write point loads the skill, or its rules are not in context there.
+  // Every write point loads the skill first, or its rules are not in context there. It is
+  // loaded at its step, not preloaded (#214): coding-agent at Context, and fix-pr (which
+  // pr-fixer and backlog-delegator run) at its record step.
+  has('agents/coding-agent.md', ['load the `knowledge-base` skill']);
+  has('skills/fix-pr/SKILL.md', ['load the `knowledge-base` skill']);
   for (const rel of ['agents/coding-agent.md', 'agents/pr-fixer.md', 'agents/backlog-delegator.md']) {
-    assert.match(read(rel), /^ {2}- knowledge-base$/m, `${rel} does not load the skill`);
+    assert.doesNotMatch(read(rel), /^ {2}- knowledge-base$/m, `${rel} preloads knowledge-base; load it at its step (#214)`);
   }
   for (const rel of [
     'agents/coding-agent.md',

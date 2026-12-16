@@ -13,6 +13,7 @@ Generated from the entries in this folder and rebuilt on every write. Do not edi
 
 ## orchestration
 
+- [Agents preload only the skills they run on every invocation; other skills load at their step](orchestration/skill-preload-every-run-only.md) — accepted — #214
 - [Story steps run as subagents of coding-agent, behind a Ship gate](orchestration/step-subagents-behind-ship-gate.md) — accepted — #190, #194
 
 ## pull-requests

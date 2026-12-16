@@ -11,6 +11,10 @@
  *
  *   node scripts/replay-step-cost.mjs --transcript <session main .jsonl> [--json]
  *
+ * Each step also gets its API call count and its first context: the prompt tokens (input
+ * plus cache read and write) of the step's first call, which is what an agent starts with
+ * (its system prompt, preloaded skills and launch prompt) and re-reads on every call (#214).
+ *
  * A message that appears in more than one file is counted once, for the subagent that
  * made it (subagent files are read before the main transcript). Exit 2 on bad arguments.
  */
@@ -48,12 +52,35 @@ export function agentTypeOf(transcriptPath) {
 }
 
 const messageKey = (o) => o?.message?.id || o?.requestId;
+const promptTokens = (u) => ['input_tokens', 'cache_read_input_tokens', 'cache_creation_input_tokens']
+  .reduce((n, k) => n + (Number.isFinite(u?.[k]) ? u[k] : 0), 0);
+
+/*
+ * Calls and first context of one transcript's kept lines: the distinct messages that
+ * carry usage, and the prompt tokens of the first of them, with its timestamp.
+ */
+export function callShape(lines) {
+  const keys = new Set();
+  let first = null;
+  for (const line of lines) {
+    let o; try { o = JSON.parse(line); } catch { continue; }
+    const u = o?.message?.usage || o?.usage;
+    if (!u || typeof u !== 'object' || o?.message?.model === '<synthetic>') continue;
+    const context = promptTokens(u);
+    if (context === 0 && !(u.output_tokens > 0)) continue;
+    keys.add(messageKey(o) ?? `anon:${keys.size}`);
+    if (!first) first = { context, at: typeof o.timestamp === 'string' ? o.timestamp : null };
+  }
+  return { calls: keys.size, first };
+}
 
 /*
  * Usage per step. `files` is [{ step, lines }] in claim order: a message id already
- * counted for an earlier file is skipped in later ones.
+ * counted for an earlier file is skipped in later ones. When `shapes` is given, it is
+ * filled with each step's { calls, firstContext }: the calls of all its transcripts, and
+ * the first context of its earliest-starting one.
  */
-export function usageBySteps(files, { variantOf } = {}) {
+export function usageBySteps(files, { variantOf, shapes } = {}) {
   const claimed = new Set();
   const out = {};
   for (const { step, lines } of files) {
@@ -69,11 +96,18 @@ export function usageBySteps(files, { variantOf } = {}) {
     }
     for (const k of mine) claimed.add(k);
     mergeUsage((out[step] ||= emptyUsage()), claudeUsage([keep], { variantOf }));
+    if (shapes) {
+      const { calls, first } = callShape(keep);
+      const s = (shapes[step] ||= { calls: 0, firstContext: null, firstAt: undefined });
+      s.calls += calls;
+      const earlier = first && (s.firstContext === null || (first.at && s.firstAt && first.at < s.firstAt));
+      if (earlier) { s.firstContext = first.context; s.firstAt = first.at; }
+    }
   }
   return out;
 }
 
-export function report(bySteps, table) {
+export function report(bySteps, table, shapes = {}) {
   const rows = [];
   let total = 0;
   let unpricedAny = false;
@@ -87,6 +121,8 @@ export function report(bySteps, table) {
       step,
       models: Object.keys(u.models).sort(),
       tokens: totalTokens(usageTotals(u)),
+      calls: shapes[step]?.calls ?? null,
+      firstContext: shapes[step]?.firstContext ?? null,
       usd: est.unpriced.length ? null : est.total,
       unpriced: est.unpriced,
     });
@@ -95,9 +131,10 @@ export function report(bySteps, table) {
 }
 
 export function formatReport({ rows, total, partial }) {
-  const lines = ['| Step | Models | Tokens | Est. cost |', '|---|---|---|---|'];
-  for (const r of rows) lines.push(`| ${r.step} | ${r.models.join(', ')} | ${formatCount(r.tokens)} | ${r.usd === null ? 'not priced' : formatUsd(r.usd)} |`);
-  lines.push(`| **total** | | | **${formatUsd(total)}**${partial ? ' (priced models only)' : ''} |`);
+  const n = (v) => (v === null || v === undefined ? '—' : formatCount(v));
+  const lines = ['| Step | Models | Tokens | Calls | First context | Est. cost |', '|---|---|---|---|---|---|'];
+  for (const r of rows) lines.push(`| ${r.step} | ${r.models.join(', ')} | ${formatCount(r.tokens)} | ${n(r.calls)} | ${n(r.firstContext)} | ${r.usd === null ? 'not priced' : formatUsd(r.usd)} |`);
+  lines.push(`| **total** | | | | | **${formatUsd(total)}**${partial ? ' (priced models only)' : ''} |`);
   return lines.join('\n') + '\n';
 }
 
@@ -110,7 +147,8 @@ function main(argv) {
   const files = claudeSubagentFiles(main).map((p) => ({ step: stepOf(agentTypeOf(p)), lines: read(p) }));
   files.push({ step: 'main', lines: read(main) });
   const table = loadPriceTable();
-  const r = report(usageBySteps(files, { variantOf: variantOfFor(table) }), table);
+  const shapes = {};
+  const r = report(usageBySteps(files, { variantOf: variantOfFor(table), shapes }), table, shapes);
   return opts.json ? JSON.stringify(r, null, 2) + '\n' : formatReport(r);
 }
 

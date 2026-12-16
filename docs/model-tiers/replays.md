@@ -44,7 +44,7 @@ The kit is this repo, so a replay runs with a plugin that may already contain th
 
 - **Cost:**
   - `node scripts/session-cost.mjs --transcript <session .jsonl>` gives the Cost section's totals.
-  - `node scripts/replay-step-cost.mjs --transcript <session .jsonl>` splits them by step, using each subagent's `agentType`. It is a dev-only tool, not in the bundle.
+  - `node scripts/replay-step-cost.mjs --transcript <session .jsonl>` splits them by step, using each subagent's `agentType`. It is a dev-only tool, not in the bundle. For each step it also gives the API call count and the **first context**: the prompt tokens of the step's first call, which the agent re-reads on every call (#214).
 - **Gates:** the four harness gates, each passed or failed, from the replay's gate report.
 - **Review:** the `pr-review` verdict and its blocking findings; the security verdict and its findings.
 - **Step output:** `issue-fetch` captured every acceptance criterion and every comment made before the cutoff.
@@ -127,6 +127,52 @@ One frozen Ship package, written by an Opus session ($0.96) and approved as prin
 2. Tier resolution reads the cwd's `.claude/dev-kit.json`. The coding-agent resolved from the worktree, which was correct here, but `replay-story` doesn't require it. It should say `--cwd <worktree>` explicitly.
 3. With `--max-budget-usd` set, the coding-agent skipped `issue-fetcher` and planned an inline security pass "to stay within the budget". Replays must run without a visible budget cap.
 4. The cutoff comes only from the replayed PR. #201 re-opened fork PR #197, and a ticket comment from before #201's cutoff described the solution, which both arms read. The cutoff should be the earliest linked PR's open time, or re-opened PRs should be avoided.
+
+## Skill preload (#214, 2026-12-16)
+
+The pilot showed that `coding-agent` started each run at about 60K tokens and re-read that on every call. #214 cut its `skills:` preload from ten skills to three (`coverage-check`, `e2e-generate`, `pr-review`). The other skills now load at their step. Other agents were cut the same way. See `docs/decisions/orchestration/skill-preload-every-run-only.md`.
+
+### On-demand loading (Claude Code 2.1.346, Haiku probe)
+
+- A `coding-agent` running as a plugin subagent called the Skill tool with `issue-fetch` and with `fullstack-dev-kit:issue-fetch`. Both returned the full skill text.
+- With the new wording, the probe described a ticket with a Figma link and loose ends. The agent loaded `figma-fetch` and `follow-ups` itself.
+- No skill had to stay preloaded.
+
+### First context, before and after
+
+Same model (Haiku), same prompt ("reply OK and stop"), base `97e797a` vs. this branch:
+
+| Agent | Before | After | Change |
+|---|---|---|---|
+| `coding-agent` | 60.4K | 35.7K | −24.7K (−41%) |
+| `backlog-delegator` | 47.1K | 29.4K | −17.7K (−38%) |
+| `pr-fixer` | 37.4K | 30.8K | −6.6K (−18%) |
+| `backlog-planner` | 36.7K | 30.1K | −6.7K (−18%) |
+| `plan-definer` | 30.2K | 29.4K | −0.8K (−3%) |
+
+The probes cost about $0.10 in all.
+
+### Replay of #201, arm B, on this branch
+
+| Step | Pilot arm B (2026-12-15) | #214 (2026-12-16) |
+|---|---|---|
+| work-story first context | 60.5K | **36.2K** (Opus) |
+| work-story | $1.17, 25 calls | $0.70, 8 calls |
+| main | $0.60, 14 calls | $0.96, 14 calls |
+| issue-fetch | < $0.01 | < $0.01 |
+| security-review | $0.24 | $0.26 |
+| **Total** | **$2.02** | **$1.92** |
+
+- The quality held. The replay touched the same 4 files (+29/−3). Build, validator and 150 of 150 tests passed. `pr-review` found nothing blocking, the security pass came back PASS with 2 non-blocking notes, and the security pass ran in its own subagent.
+- **The cost comparison is not clean.**
+  - This run's `coding-agent` made 8 calls instead of 25, because it batched its commands. That alone explains most of the work-story drop.
+  - The main session cost more: it re-ran the validator and the tests itself.
+  - The total moved by −5%, which is within run-to-run noise.
+- **The part that comes from the preload** is 24.3K fewer tokens on every call:
+  - in this run, about $0.12 of cache write plus 7 × 24.3K cache reads ≈ $0.15;
+  - over the pilot's 25 calls, about $0.12 + $0.12 ≈ $0.24, which is about 20% of its work-story cost.
+- The Ship package's reference read of `create-pr` and `issue-update` was not exercised, because a replay stops before Ship.
+- Replay spend: $1.92.
 
 ## Runbook
 
