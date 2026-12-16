@@ -40,6 +40,14 @@ test('never climbs past the home', () => sandbox(({ dir, folder, config }) => {
   assert.equal(findConfigRoot(folder('workspace', 'app'), home), dir, 'a folder outside the home keeps climbing');
 }));
 
+test('an empty home is no boundary, not the current folder', () => sandbox(({ folder, config }) => {
+  const repo = config('repo');
+  const sub = folder('repo', 'src', 'deep');
+  const before = process.cwd();
+  process.chdir(sub); // an empty path resolves to the process's folder, so it must be on the way up
+  try { assert.equal(findConfigRoot(sub, ''), repo); } finally { process.chdir(before); }
+}));
+
 test('stops at the repo boundary: .git as a folder or as a file', () => sandbox(({ folder, config }) => {
   const home = folder('home');
   const outer = config('outer');

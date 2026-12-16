@@ -23,7 +23,7 @@ function real(p) {
  * itself is always checked, even when it is the home.
  */
 export function findConfigRoot(cwd, home = homedir()) {
-  const homeDir = real(home);
+  const homeDir = home ? real(home) : null; // HOME="" is no home, not the current folder
   let dir = real(cwd);
   for (;;) {
     if (existsSync(join(dir, '.claude/dev-kit.json'))) return dir;

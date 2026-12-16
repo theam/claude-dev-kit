@@ -365,6 +365,27 @@ test('CLI: from a subfolder with git unavailable, honours cost from the repo con
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('CLI: with git available, the repo root config wins over a nested one', () => {
+  const dir = tmp();
+  try {
+    const repo = join(dir, 'repo');
+    const nested = join(repo, 'packages', 'a');
+    for (const [d, cost] of [[repo, 'tokens'], [nested, 'full']]) {
+      mkdirSync(join(d, '.claude'), { recursive: true });
+      writeFileSync(join(d, '.claude', 'dev-kit.json'), JSON.stringify({ cost }));
+    }
+    const init = spawnSync('git', ['init', '-q', repo], { encoding: 'utf8', env: { PATH: process.env.PATH, HOME: dir } });
+    assert.equal(init.status, 0, init.stderr);
+    const t = join(dir, 'sess.jsonl');
+    writeFileSync(t, `${claudeLine({ id: 'a', usage: u(100, 10) })}\n`);
+
+    const r = cli(['--agent', 'claude-code', '--cwd', nested, '--transcript', t], { HOME: dir });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /claude-opus-5-5: 100 input · 10 output/);
+    assert.doesNotMatch(r.stdout, /estimated API-equivalent cost/, 'the nested config was used');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('CLI: commits on the branch from before the session mark the result partial', () => {
   const dir = tmp();
   try {
