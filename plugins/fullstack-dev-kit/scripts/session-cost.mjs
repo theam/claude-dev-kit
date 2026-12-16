@@ -9,8 +9,9 @@
  *   node <kit>/scripts/session-cost.mjs [--agent claude-code|codex] [--cwd <dir>]
  *        [--base <ref>] [--mode full|tokens|off] [--transcript <file>]
  *
- * The mode comes from `cost` in the repo's .claude/dev-kit.json (default `full`); `off`
- * prints nothing. `--transcript` names the session's main transcript instead of finding it.
+ * The mode comes from `cost` in the repo's .claude/dev-kit.json (default `full`), found even
+ * from a subfolder when git is unavailable; `off` prints nothing. `--transcript` names the
+ * session's main transcript instead of finding it.
  * Always exits 0: a missing transcript prints a "not available" line, never an error.
  */
 import { readFileSync } from 'node:fs';
@@ -20,6 +21,7 @@ import {
   findClaudeSession, findCodexSession, claudeSubagentFiles, otherClaudeSessions,
   otherCodexSessions, sessionUsage,
 } from './lib/session-usage.mjs';
+import { findConfigRoot } from './lib/repo-config.mjs';
 import { MODES, DEFAULT_MODE, loadPriceTable, variantOfFor, partiality, formatCostSection } from './lib/pr-cost.mjs';
 
 function arg(name) {
@@ -39,10 +41,14 @@ const NOT_AVAILABLE = '### Cost\n\nNot available: no session transcript for this
 
 function main() {
   const cwd = arg('cwd') || process.cwd();
-  const root = git(cwd, 'rev-parse', '--show-toplevel') || cwd;
+  const top = git(cwd, 'rev-parse', '--show-toplevel');
+  const root = top || cwd;
+  // Only the config is looked up by walking: widening `root` without git's worktree list
+  // could pick another worktree's Codex session.
+  const configRoot = top || findConfigRoot(cwd) || cwd;
 
   let configured;
-  try { configured = JSON.parse(readFileSync(join(root, '.claude', 'dev-kit.json'), 'utf8'))?.cost; } catch { /* no config */ }
+  try { configured = JSON.parse(readFileSync(join(configRoot, '.claude', 'dev-kit.json'), 'utf8'))?.cost; } catch { /* no config */ }
   const requested = arg('mode') ?? configured;
   // Unset means the default. Anything set but unrecognised fails closed: someone who wrote
   // "none" or false was most likely opting out, so print nothing rather than a full cost.
