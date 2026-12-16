@@ -108,8 +108,8 @@ duplicating. Report the verification evidence and any follow-up risks.
 
 ## 7. Update the ticket
 Run **`issue-update`**: comment a product-facing summary (plain language) plus the PR link,
-and transition the ticket to the team's review status. The story isn't done until the
-tracker reflects it.
+and transition the ticket to the team's review status (unless `tracker.reviewState` is
+`false`: then report the skip). The story isn't done until the tracker reflects it.
 
 ## 8. Track follow-ups (offer — never force)
 If the story left **loose ends** (out-of-scope notes in the PR, deferred `pr-review`/`fix-pr`

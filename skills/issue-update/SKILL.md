@@ -40,7 +40,13 @@ Every item carries a named owner: if it has no assignee, assign it to the curren
 
 ## 3. Transition to review
 
-Move the item to the team's review status. **Never hardcode transition/state IDs** — discover the available ones and pick the target named like "In Review" / "Code Review" / "Review"; if none matches, ask the user once and persist the choice under `tracker.reviewState` in `.claude/dev-kit.json`.
+`tracker.reviewState` in `.claude/dev-kit.json` decides, for every adapter below:
+
+- **`false`** — no review transition: the linked PR is the review signal. Skip this step: don't discover states, ask, apply a label, or move a board card. The comment and owner steps still run, and §4 reports the skip.
+- **A label, state, or transition ID** — move the item there.
+- **`null` or absent** — discover the available states and pick the target named like "In Review" / "Code Review" / "Review". **Never hardcode transition/state IDs.** If none matches, ask the user once, listing the discovered options plus **"the linked PR is enough (no review status)"**, and persist the choice under `tracker.reviewState` — that answer as the boolean `false`, never a string such as `"none"`.
+
+Only a person chooses `false`. If you can't ask, apply no transition, save nothing, and report it as not done.
 
 ## Adapters
 
@@ -58,7 +64,7 @@ Honors the same `authMode` as `issue-fetch` (`"mcp"` default, `"rest"` for clien
 - Comment: `gh issue comment <number> --repo <owner/name> --body-file -`.
 - Owner: `gh issue edit <number> --add-assignee @me` if unassigned.
 - "Review status": GitHub issues have no workflow states — apply the label the team uses (e.g. `in-review`) via `gh issue edit --add-label`, and/or move it in the project board if one is configured. Persist the label under `tracker.reviewState`.
-- **Verify both writes by read-back — never trust the exit code.** `gh issue edit` can fail while applying nothing (its project-fields prefetch trips on repos whose org ever used classic Projects), which is the worst shape for the step the story is not done without. After editing, run `gh issue view <number> --json assignees,labels` and confirm the assignee and label actually landed; on a miss, apply via REST instead — `gh api repos/<owner>/<repo>/issues/<number>/assignees -f "assignees[]=<login>"` / `gh api repos/<owner>/<repo>/issues/<number>/labels -f "labels[]=<label>"` — and report which path worked.
+- **Verify every write you made by read-back — never trust the exit code.** `gh issue edit` can fail while applying nothing (its project-fields prefetch trips on repos whose org ever used classic Projects), which is the worst shape for the step the story is not done without. After editing, run `gh issue view <number> --json assignees,labels` and confirm the assignee and label actually landed (with `reviewState: false` there is no label to check); on a miss, apply via REST instead — `gh api repos/<owner>/<repo>/issues/<number>/assignees -f "assignees[]=<login>"` / `gh api repos/<owner>/<repo>/issues/<number>/labels -f "labels[]=<label>"` — and report which path worked.
 
 ### Azure DevOps (`type: "azure"`)
 - Comment and assign via the Azure DevOps MCP or REST / `az boards`.
@@ -66,10 +72,10 @@ Honors the same `authMode` as `issue-fetch` (`"mcp"` default, `"rest"` for clien
 
 ## 4. Report
 
-Tell the user, explicitly and always covering all three: comment posted (link), **owner ensured (who — or why it could not be assigned)**, and transition applied (from → to). Anything that could not be done gets a reason — no step is ever skipped silently.
+Tell the user, explicitly and always covering all three: comment posted (link), **owner ensured (who — or why it could not be assigned)**, and transition applied (from → to). With `tracker.reviewState: false`, the third reads "transition: none — linked PR is the review signal". Anything that could not be done gets a reason — no step is ever skipped silently.
 
 ## Failure handling
 
-- No matching review state (workflow differs): list the available ones and ask once; persist the answer.
+- No matching review state (workflow differs): ask once as §3 says, including "the linked PR is enough"; persist the answer.
 - No permission to transition: report it explicitly — do not silently skip.
 - The comment must be posted even if the transition fails.
