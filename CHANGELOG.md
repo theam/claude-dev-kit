@@ -10,6 +10,9 @@ PR merges and the tag is published. Pull requests add entries under
 
 ## [Unreleased]
 
+### Added
+- **The linked PR can be the review signal (#128).** Set `tracker.reviewState: false` in `.claude/dev-kit.json` when your team doesn't move tickets to a review status. `issue-update` then skips the transition on every tracker and reports "transition: none — linked PR is the review signal"; it still posts the comment and ensures an owner, and still moves a ticket when you name the status yourself. When no review status matches, its one-time question now offers "the linked PR is enough" and saves `false`, so it stops asking on every story. Repos with a saved or matching review status behave as before.
+
 ### Fixed
 - **`.claude/dev-kit.json` is found from a subfolder (#152).** When `git` didn't answer (for example, it timed out inside a sandbox) and `session-cost` ran from a subfolder, it missed the repo's `cost` setting and printed the default dollar estimate. It now walks up to the closest config, stopping at the repo boundary (`.git`), the filesystem root, or before the home folder. Opt-in telemetry had the same gap whenever a session's folder was a subfolder: it now reports the repo's `tracker_type` and self-declared `org`, as TELEMETRY.md describes. Consent and the fields sent don't change.
 

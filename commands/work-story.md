@@ -25,5 +25,6 @@ Never collapse these two steps into one dialog. Only if the arguments contain `-
 
 **Phase 2 — execution.** On approval (or auto-approve), continue the SAME coding-agent (resume it with the approval, the decisions answer if one was asked, and any user adjustments) so it keeps its context, and let it run the remaining workflow: implement, verify gates, self-review, create the PR, and update the tracker ticket.
 
-- Relay the coding-agent's final report to the user: PR URL, verification evidence (unit tests, coverage table, e2e results, lint, security pass), tracker transition applied, and follow-up risks.
+- Relay the coding-agent's final report to the user: PR URL, verification evidence (unit tests, coverage table, e2e results, lint, security pass), tracker transition applied (or skipped by `tracker.reviewState: false`), and follow-up risks.
+- If the coding-agent returns the review-status question (no status matched), ask the user with the options it lists, then resume it to apply and save the answer, and relay that `.claude/dev-kit.json` changed and needs committing. With `--auto-approve` don't ask: report the transition as not done.
 - If the current directory is a `/fullstack-dev-kit:launch-story` worktree, remind the user to remove it (`git worktree remove <path>`) once the PR merges.

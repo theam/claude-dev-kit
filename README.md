@@ -34,7 +34,7 @@ Give the `coding-agent` a user story ID from your tracker and it orchestrates th
    ├─ security-reviewer   → authorization / secrets / input / exposure pass (gate)
    ├─ pr-review → pr-fixer → self-review, then fix the blocking findings
    ├─ create-pr           → branch + commit + PR with verification evidence and cost
-   ├─ issue-update        → comment PR link on the ticket + move it to review
+   ├─ issue-update        → comment PR link on the ticket + move it to review (if the team uses a review status)
    └─ follow-ups          → offer to track leftover loose ends as linked tickets
 ```
 
@@ -54,7 +54,7 @@ It's **guided by default** — it elaborates progressively (framing → epics �
 
 - No code before the plan is approved (unless `--auto-approve` for pipelines).
 - Security pass (`security-reviewer`) with no blocking findings.
-- PR body carries the verification evidence; the ticket gets the PR link and moves to review.
+- PR body carries the verification evidence; the ticket gets the PR link and moves to review (if the team uses a review status).
 
 **Adaptive — enforce the project's *own* standard, detected each run** (the kit never imposes tests or scaffolds a framework on a project that doesn't use one):
 
@@ -239,6 +239,8 @@ fetch PROJ-1234
 
 The kit runs `dev-kit-setup`: it detects your tracker, discovers what it can (site/project/team/fields), asks only genuine choices, and persists the result to `.claude/dev-kit.json` — **no secrets, safe to commit**, so one setup serves the whole team. If that works, everything works.
 
+If your team has no review status and the linked PR is the review signal, set `"reviewState": false` in the `tracker` block: `issue-update` still comments and ensures an owner, and reports "transition: none" instead of moving the ticket. The kit also offers this when it finds no matching status.
+
 ## Day-to-day
 
 | You want to… | Type |
@@ -268,7 +270,7 @@ You don't need a tracker (or a ticket) to use the kit — the ticket integration
 - **Drive the orchestrator from a description:** in plain language, e.g. *"use the coding-agent to add a `--dry-run` flag to the export command"* — it plans (you approve), implements, runs the applicable gates, and opens the PR, skipping the fetch/update-ticket steps.
 - **Use a single skill:** `coverage-check`, `e2e-generate`, or the `security-reviewer` agent on the change you have in progress.
 
-Full **`/fullstack-dev-kit:work-story <TICKET>`** flow is ticket-first (it fetches the story and moves it to review); everything else works ticketless. Teams with no tracker can set `tracker: none` in `dev-kit-setup`.
+Full **`/fullstack-dev-kit:work-story <TICKET>`** flow is ticket-first (it fetches the story and updates the ticket); everything else works ticketless. Teams with no tracker can set `tracker: none` in `dev-kit-setup`.
 
 ## Compare it on your own repo
 
@@ -311,7 +313,7 @@ One run is an anecdote, the ticket may have changed since, and the original's to
 | `e2e-author` | agent | E2e tests in the repo's framework, with realistic edge cases |
 | `dev-kit-setup` | skill | First-use bootstrap: detects the tracker, writes `.claude/dev-kit.json` |
 | `issue-fetch` | skill | Ticket + acceptance criteria + comments (Jira/Linear/GitHub/Azure) |
-| `issue-update` | skill | Comment PR + evidence on the ticket, transition to review |
+| `issue-update` | skill | Comment PR + summary on the ticket, ensure an owner, transition to review (skipped when `tracker.reviewState` is `false`) |
 | `plan-definition` | skill | Spark → guided discovery → approved product definition (feeds `plan-backlog`) |
 | `plan-backlog` | skill | Idea/brief → well-formed backlog, created in the tracker after approval |
 | `delegate-backlog` | skill | Fan an approved backlog out to `github-copilot` or a repo-owned `self-hosted-action`, then re-apply quality via `pr-review`/`fix-pr` |
