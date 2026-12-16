@@ -65,3 +65,36 @@ test('a missing --transcript exits 2', () => {
   const r = spawnSync(process.execPath, [SCRIPT], { encoding: 'utf8' });
   assert.equal(r.status, 2);
 });
+
+const call = (id, at, usage) => JSON.stringify({ timestamp: at, message: { id, model: 'claude-opus-4-5', usage } });
+
+test('each step reports its calls and the context of its earliest first call (#214)', () => {
+  const shapes = {};
+  const first = call('w1', '2026-01-01T00:00:02Z', { input_tokens: 2, cache_read_input_tokens: 15000, cache_creation_input_tokens: 45000, output_tokens: 9 });
+  usageBySteps([
+    { step: 'work-story', lines: [first, first, call('w2', '2026-01-01T00:00:05Z', { input_tokens: 1, cache_read_input_tokens: 60500, output_tokens: 3 })] },
+    { step: 'work-story', lines: [call('r1', '2026-01-01T00:00:01Z', { input_tokens: 5, cache_read_input_tokens: 40000, output_tokens: 1 })] },
+    { step: 'main', lines: [first, call('m1', '2026-01-01T00:00:00Z', { input_tokens: 10, output_tokens: 1 })] },
+  ], { shapes });
+  assert.equal(shapes['work-story'].calls, 3);
+  assert.equal(shapes['work-story'].firstContext, 40005, 'the earliest-starting transcript wins');
+  assert.equal(shapes.main.calls, 1, 'a message claimed by a subagent is not counted again');
+  assert.equal(shapes.main.firstContext, 10);
+  const r = report(usageBySteps([{ step: 'main', lines: [call('x', null, { input_tokens: 3, output_tokens: 1 })] }]), loadPriceTable(), { main: { calls: 1, firstContext: 3 } });
+  assert.equal(r.rows[0].calls, 1);
+  assert.equal(r.rows[0].firstContext, 3);
+});
+
+test('the CLI prints calls and first context in both outputs', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'replay-step-cost-'));
+  const main = join(dir, 'sess.jsonl');
+  writeFileSync(main, [line('m', 'x-model', 10, 1), line('n', 'x-model', 30, 1)].join('\n'));
+  const j = spawnSync(process.execPath, [SCRIPT, '--transcript', main, '--json'], { encoding: 'utf8' });
+  assert.equal(j.status, 0, j.stderr);
+  const row = JSON.parse(j.stdout).rows[0];
+  assert.equal(row.calls, 2);
+  assert.equal(row.firstContext, 10);
+  const md = spawnSync(process.execPath, [SCRIPT, '--transcript', main], { encoding: 'utf8' });
+  assert.match(md.stdout, /\| Step \| Models \| Tokens \| Calls \| First context \| Est\. cost \|/);
+  assert.match(md.stdout, /\| main \| x-model \| \d+ \| 2 \| 10 \|/);
+});
