@@ -33,6 +33,7 @@ export const FILE_SOURCES = [
   'scripts/session-cost.mjs',
   'scripts/lib/session-usage.mjs',
   'scripts/lib/pr-cost.mjs',
+  'scripts/lib/repo-config.mjs',
   'scripts/lib/model-prices.json',
 ].map((f) => ({ src: join(...f.split('/')), dst: join(PLUGIN_DIR, ...f.split('/')) }));
 

@@ -2,6 +2,10 @@
 
 Generated from the entries in this folder and rebuilt on every write. Do not edit by hand.
 
+## config
+
+- [`.claude/dev-kit.json` is looked up by walking up, within the repo](config/dev-kit-json-lookup.md) — accepted — #152
+
 ## pull-requests
 
 - [A PR that delivers part of a story uses `Refs #<number>`](pull-requests/partial-delivery-refs.md) — accepted — #186
