@@ -18,7 +18,7 @@ test('issue-update: `false` skips only the transition, and the report says so', 
     '**`false`** — no review transition: the linked pr is the review signal',
     "don't discover states, ask, apply a label, or move a board card",
     'the comment and owner steps still run',
-    '"transition: none — linked pr is the review signal"',
+    'with `tracker.reviewstate: false`, the third reads "transition: none — linked pr is the review signal"',
     'with `reviewstate: false` there is no label to check',
   );
 });
@@ -30,12 +30,35 @@ test('issue-update: the rule comes before the adapters, so it binds all of them'
   assert.ok(rule < text.indexOf('## Adapters'), 'the reviewState rule must come before the adapters');
 });
 
+test('issue-update: a saved or matching status still transitions without asking', () => {
+  has(SKILL,
+    '**a label, state, or transition id** — move the item there',
+    'discover the available states and pick the target named like',
+    'if none matches, ask the user once',
+    "if none matches and you can't ask",
+  );
+});
+
+test('a subagent returns the question, and the command asks it', () => {
+  has(SKILL, '**as a subagent**, also return the question with its options', "don't repeat the comment");
+  has('commands/work-story.md',
+    'returns the review-status question',
+    'then resume it to apply and save the answer',
+  );
+});
+
+test('this repo opts in with the boolean, not a string', () => {
+  const config = JSON.parse(readFileSync(new URL('../.claude/dev-kit.json', import.meta.url), 'utf8'));
+  assert.strictEqual(config.tracker.reviewState, false);
+});
+
 test('issue-update: the question offers the linked PR, and only a person chooses it', () => {
   has(SKILL,
     '"the linked pr is enough (no review status)"',
     'as the boolean `false`, never a string',
     'only a person chooses `false`',
-    "if you can't ask, apply no transition, save nothing, and report it as not done",
+    'apply no transition, save nothing, and report it as not done',
+    'the answer applies to the whole team',
     'including "the linked pr is enough"',
   );
 });

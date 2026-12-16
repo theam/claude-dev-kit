@@ -54,7 +54,7 @@ It's **guided by default** — it elaborates progressively (framing → epics �
 
 - No code before the plan is approved (unless `--auto-approve` for pipelines).
 - Security pass (`security-reviewer`) with no blocking findings.
-- PR body carries the verification evidence; the ticket gets the PR link and moves to review.
+- PR body carries the verification evidence; the ticket gets the PR link and moves to review (if the team uses a review status).
 
 **Adaptive — enforce the project's *own* standard, detected each run** (the kit never imposes tests or scaffolds a framework on a project that doesn't use one):
 
@@ -239,7 +239,7 @@ fetch PROJ-1234
 
 The kit runs `dev-kit-setup`: it detects your tracker, discovers what it can (site/project/team/fields), asks only genuine choices, and persists the result to `.claude/dev-kit.json` — **no secrets, safe to commit**, so one setup serves the whole team. If that works, everything works.
 
-If your team has no review status and the linked PR is the review signal, set `"reviewState": false` in the `tracker` block: `issue-update` still comments and ensures an owner, and reports "transition: none" instead of moving the ticket. The kit also offers this the first time it finds no matching status.
+If your team has no review status and the linked PR is the review signal, set `"reviewState": false` in the `tracker` block: `issue-update` still comments and ensures an owner, and reports "transition: none" instead of moving the ticket. The kit also offers this when it finds no matching status.
 
 ## Day-to-day
 
@@ -270,7 +270,7 @@ You don't need a tracker (or a ticket) to use the kit — the ticket integration
 - **Drive the orchestrator from a description:** in plain language, e.g. *"use the coding-agent to add a `--dry-run` flag to the export command"* — it plans (you approve), implements, runs the applicable gates, and opens the PR, skipping the fetch/update-ticket steps.
 - **Use a single skill:** `coverage-check`, `e2e-generate`, or the `security-reviewer` agent on the change you have in progress.
 
-Full **`/fullstack-dev-kit:work-story <TICKET>`** flow is ticket-first (it fetches the story and moves it to review); everything else works ticketless. Teams with no tracker can set `tracker: none` in `dev-kit-setup`.
+Full **`/fullstack-dev-kit:work-story <TICKET>`** flow is ticket-first (it fetches the story and updates the ticket); everything else works ticketless. Teams with no tracker can set `tracker: none` in `dev-kit-setup`.
 
 ## Compare it on your own repo
 

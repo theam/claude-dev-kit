@@ -20,12 +20,12 @@ The boolean `tracker.reviewState: false` means no review transition. `issue-upda
 ## Reason and alternatives
 
 - A boolean can't be mistaken for a label or state name. Rejected: a string such as `"none"`, which would be applied as a label.
-- A run that can't ask reports the transition as not done and saves nothing: a saved `false` applies to the whole team.
+- A run that can't ask reports the transition as not done and saves nothing: a saved `false` applies to the whole team. A subagent returns the question to its caller, which asks it.
 - Rejected: asking even when a status clearly matches. It adds a prompt for teams whose transition already works; a team that has a review status but doesn't use it sets `false` by hand.
 
 ## Consequences
 
-- `null` or absent still means "not chosen yet", so existing configs behave as before.
+- `null` or absent still means "not chosen yet", so configs with a saved or matching status behave as before.
 - This repo has no review label and sets `false`.
 
 ## History
