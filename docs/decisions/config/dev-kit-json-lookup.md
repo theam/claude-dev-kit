@@ -15,7 +15,7 @@ related: []
 
 ## Decision
 
-Both scripts share `findConfigRoot` (`scripts/lib/repo-config.mjs`). It returns the closest folder, from the current one up, that holds `.claude/dev-kit.json`. It stops at a folder with `.git`, at the filesystem root, and before the home; the starting folder is always checked, even when it is the home. An empty `HOME` sets no home boundary; the other stops still apply. `session-cost` still asks `git` first and uses the walk only for the config. Telemetry uses the walk alone.
+Both scripts share `findConfigRoot` (`scripts/lib/repo-config.mjs`). It returns the closest folder, from the current one up, that holds `.claude/dev-kit.json`. It stops at a folder with `.git`, at the filesystem root, and before the home; the starting folder is always checked, even when it is the home. With an empty `HOME`, the home comes from the user's account; if there is none, only the other stops apply. `session-cost` still asks `git` first and uses the walk only for the config. Telemetry uses the walk alone.
 
 ## Reason and alternatives
 
@@ -34,4 +34,4 @@ Both scripts share `findConfigRoot` (`scripts/lib/repo-config.mjs`). It returns 
 
 - 2026-12-16 — #152: added.
 - 2026-12-16 — #152 (review): unmerged configs and deleted folders noted.
-- 2026-12-16 — #152 (review): an empty `HOME` is no boundary.
+- 2026-12-16 — #152 (review): an empty `HOME` falls back to the account's home.

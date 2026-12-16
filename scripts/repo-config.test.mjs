@@ -4,10 +4,11 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, realpathSync, symlinkSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, parse } from 'node:path';
 import { tmpdir } from 'node:os';
-import { findConfigRoot } from './lib/repo-config.mjs';
+import { findConfigRoot, userHome } from './lib/repo-config.mjs';
 
 /** Run `fn` in a temp dir with helpers to make folders and configs inside it. */
 function sandbox(fn) {
@@ -40,7 +41,23 @@ test('never climbs past the home', () => sandbox(({ dir, folder, config }) => {
   assert.equal(findConfigRoot(folder('workspace', 'app'), home), dir, 'a folder outside the home keeps climbing');
 }));
 
-test('an empty home is no boundary, not the current folder', () => sandbox(({ folder, config }) => {
+test('an empty HOME falls back to the account home, so the boundary stays', () => sandbox(({ folder, config }) => {
+  const home = config('home');
+  assert.equal(userHome(home, () => 'unused'), home);
+  assert.equal(findConfigRoot(folder('home', 'app'), userHome('', () => home)), null);
+  assert.equal(userHome('', () => { throw new Error('no such user'); }), '');
+}));
+
+test('the walk ends at the filesystem root', () => sandbox(({ dir, folder }) => {
+  // In a child process: a synchronous endless loop can only be stopped from outside.
+  const lib = new URL('./lib/repo-config.mjs', import.meta.url).href;
+  const code = `import { findConfigRoot } from ${JSON.stringify(lib)};
+    findConfigRoot(${JSON.stringify(parse(dir).root)}, ${JSON.stringify(folder('home'))});`;
+  const r = spawnSync(process.execPath, ['--input-type=module', '-e', code], { encoding: 'utf8', timeout: 10_000 });
+  assert.equal(r.status, 0, r.error?.message || r.stderr);
+}));
+
+test('with no home at all there is no boundary, and the current folder is not taken for it', () => sandbox(({ folder, config }) => {
   const repo = config('repo');
   const sub = folder('repo', 'src', 'deep');
   const before = process.cwd();
