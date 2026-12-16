@@ -10,6 +10,9 @@ PR merges and the tag is published. Pull requests add entries under
 
 ## [Unreleased]
 
+### Added
+- **The review learns from dismissed findings (#216).** `pr-review` used to raise the same false positives on every PR: `fix-pr` kept the reason for a discard, but only the story plan read it. Now `pr-review` reads two memories first. The repo's learned feedback is one file of one-line heuristics (`review.learnedFeedback` in `.claude/dev-kit.json`, default `.claude/review-feedback.md`, `false` to switch it off); the path and the file are both read from the base branch, so a PR can't change the rules it is reviewed by. The PR's memory is its review threads, the body's new "Dismissed in self-review" section, and in self-review the ledger's `DISCARD` rows. A bullet holds back a finding its reason covers, and a duplicate of a decided claim is held back too, but only a settled decision (a base-branch bullet, the developer's own reason, or a thread someone other than the author resolved) holds back a blocking finding. Security, missing tests, performance regressions, introduced duplication, and acceptance criteria are never held back, and every held-back finding is listed under a new *Held back* section in `pr-review` and `guided-review`. `fix-pr` keeps the developer's own reason for each discard and, when it holds for future PRs, proposes a bullet that is written only after the person approves its exact text in the conversation; it is committed sanitized, and the security pass re-runs on it before Ship. A subagent hands the discards it made back to the person through a self-review gate in `/work-story`, like the plan gate; pre-approved runs ask nothing and write no bullet, and a blocking finding the agent discarded stops `create-pr`. A test pins the contract.
+
 ## [0.21.0] - 2026-12-16
 
 ### Added

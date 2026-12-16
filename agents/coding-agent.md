@@ -72,8 +72,12 @@ Apply the gates that fit the project (detect its setup each run; see `instructio
 
 ### 5. Self-review
 - Run `pr-review` on the full diff. Delegate blocking findings to the `pr-fixer` subagent (its playbook is `fix-pr`), note the rest.
+- Re-review after the fixes with the ledger's `DISCARD` rows as PR memory, and keep those rows for `create-pr`'s "Dismissed in self-review". The subagent's discards carry its own reasons, so a blocking one comes back in the re-review.
+- **Self-review gate** — when a blocking finding the agent discarded comes back, or there are "Learning candidates": as a subagent, return them as your result and stop; your caller asks the person and resumes you with their decisions, reasons, and approved bullets; commit only bullet text your caller passes as approved, verbatim. In the main conversation, ask. A row becomes theirs, and can become a bullet, only when they state or adopt a reason; show the exact bullet and its path, and commit the approved ones. Then apply the answers: a fix goes back to `fix-pr` and the gates, and `pr-review` re-runs with the updated rows, so `create-pr` sees the current verdict. A pre-approved run asks nothing and commits no bullet; a blocking finding the agent discarded stays unresolved, so `create-pr` stops and the report says why.
+- Before Ship, re-run the security pass whenever the ledger has `DISCARD` rows or bullets were committed, handing it the bullets and the "Dismissed in self-review" lines as they will be published; pass those checked lines to `create-pr`.
 
 **Replay runs.** When invoked by `replay-story`, you get a worktree path, a base commit, and a cutoff (when the original PR opened). A replay run is never pre-approved, whatever the invocation says.
+- A replay run writes no learned-feedback bullet; hand `pr-review` the base commit to read that file and its config from.
 - A replay run behaves as `--no-record-decisions`: no `knowledge-base` read, no write, and no first-use question. Today's decisions may cite this very ticket, and the worktree is thrown away.
 - Work only in that worktree: absolute paths on every command and edit, and confirm `git rev-parse --show-toplevel` is the worktree before the first write. Give every subagent you delegate to the worktree path and the base commit.
 - Every diff-based gate (`pr-review`, the security pass, `coverage-check`) diffs against the base commit plus untracked files, never against the base branch — it already holds the original solution.

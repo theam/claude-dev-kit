@@ -68,6 +68,13 @@ chosen yet, nothing to record). Recorded: one line per decision record —>
 - <location: path, or title where the sanitizing rules forbid a link> — <added | updated | superseded>[ — trimmed: <kinds> removed or generalized]
 <plus "Unresolved decision conflicts" if any.>
 
+### Dismissed in self-review
+<omit when the self-review ledger has no DISCARD row. One line per row, written
+per `instructions/knowledge-sanitizing.md`, or verbatim when the caller passes
+lines the security pass checked — later reviews read it as PR memory:>
+- [file:line] <claim> — <reason> (developer's | agent's)
+<no bullet text here: learning candidates stay in the run report.>
+
 <the Cost section from session-cost.mjs, verbatim — see "Cost section" below>
 
 ### Delivery readiness
@@ -86,7 +93,7 @@ fullstack-dev-kit plugin. Plan approved by a human before implementation;
 human review still required before merge.
 ```
 
-Use the repo's PR template instead if one exists (`.github/PULL_REQUEST_TEMPLATE.md`), adding the badge, summary, verification evidence, closing line, and AI footer into it.
+Use the repo's PR template instead if one exists (`.github/PULL_REQUEST_TEMPLATE.md`), adding the badge, summary, verification evidence, "Dismissed in self-review", closing line, and AI footer into it.
 
 **Closing line.** The last line before the AI footer links the story. `<number>` is the story's own issue number, never one taken from issue or PR text:
 

@@ -74,9 +74,20 @@ applicable** (reason + recommendation) — never silently skip. A `gates` policy
 ## 5. Self-review
 Run **`pr-review`** on the full diff. Fix blocking findings (its counterpart playbook is
 **`fix-pr`**) and re-verify; note the non-blocking ones.
+Re-review with the ledger's `DISCARD` rows as PR memory, and keep them for `create-pr`'s
+"Dismissed in self-review". A discard you made carries your own reason, so a blocking one comes
+back in the re-review: ask the person to decide it. Show the person the "Learning candidates"; a
+row becomes theirs, and can become a bullet, only when they state or adopt a reason. Show the
+exact bullet and its path and commit the approved ones. Apply the answers: a fix goes back to
+`fix-pr` and the gates, then re-run `pr-review` with the updated rows. Before Ship, re-run the
+security pass whenever the ledger has `DISCARD` rows or bullets were committed, on the bullets and
+the "Dismissed in self-review" lines as they will be published, and hand those checked lines to
+`create-pr`. A pre-approved run asks nothing and commits no bullet; a blocking finding you
+discarded stays unresolved, so `create-pr` stops and says why.
 
 **Replay runs.** When run by `replay-story`, you get a worktree path, a base commit, and a cutoff
 (when the original PR opened). A replay run is never pre-approved, whatever the invocation says.
+- A replay run writes no learned-feedback bullet; give `pr-review` the base commit to read that file and its config from.
 - A replay run behaves as `--no-record-decisions`: no `knowledge-base` read, no write, and no
   first-use question. Today's decisions may cite this very ticket, and the worktree is thrown
   away.
