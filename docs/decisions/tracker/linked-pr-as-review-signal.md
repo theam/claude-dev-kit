@@ -25,9 +25,10 @@ The boolean `tracker.reviewState: false` means no review transition. `issue-upda
 
 ## Consequences
 
-- `null` or absent still means "not chosen yet", so configs with a saved or matching status behave as before.
+- `false` stops the automatic transition only: when a person names a status for a ticket, it is applied that once and the setting stays.
+- `null`, an empty string, or absent still means "not chosen yet", so configs with a saved or matching status behave as before.
 - This repo has no review label and sets `false`.
 
 ## History
 
-- 2026-12-16 — #128: added.
+- 2026-12-16 — #128: added, including the named-status exception raised in review of the PR.

@@ -23,6 +23,18 @@ test('issue-update: `false` skips only the transition, and the report says so', 
   );
 });
 
+test('issue-update: `false` still honors a status the person names, for that run only', () => {
+  has(SKILL,
+    'when the person names a status for this item',
+    'apply it this once and leave the setting as it is',
+    'unless the person named a status and you applied it',
+  );
+});
+
+test('issue-update: an empty string counts as not configured', () => {
+  has(SKILL, '**`null`, `""`, or absent** — discover the available states');
+});
+
 test('issue-update: the rule comes before the adapters, so it binds all of them', () => {
   const text = readFileSync(new URL(`../${SKILL}`, import.meta.url), 'utf8');
   const rule = text.indexOf('decides, for every adapter below');

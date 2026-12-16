@@ -42,9 +42,9 @@ Every item carries a named owner: if it has no assignee, assign it to the curren
 
 `tracker.reviewState` in `.claude/dev-kit.json` decides, for every adapter below:
 
-- **`false`** — no review transition: the linked PR is the review signal. Skip this step: don't discover states, ask, apply a label, or move a board card. The comment and owner steps still run, and §4 reports the skip.
+- **`false`** — no review transition: the linked PR is the review signal. Skip this step: don't discover states, ask, apply a label, or move a board card. The comment and owner steps still run, and §4 reports the skip. **Exception:** when the person names a status for this item ("move #12 to In Review"), apply it this once and leave the setting as it is.
 - **A label, state, or transition ID** — move the item there.
-- **`null` or absent** — discover the available states and pick the target named like "In Review" / "Code Review" / "Review". **Never hardcode transition/state IDs.** If none matches, ask the user once, saying the answer applies to the whole team and listing the discovered options plus **"the linked PR is enough (no review status)"**, and persist the choice under `tracker.reviewState` — that answer as the boolean `false`, never a string such as `"none"`.
+- **`null`, `""`, or absent** — discover the available states and pick the target named like "In Review" / "Code Review" / "Review". **Never hardcode transition/state IDs.** If none matches, ask the user once, saying the answer applies to the whole team and listing the discovered options plus **"the linked PR is enough (no review status)"**, and persist the choice under `tracker.reviewState` — that answer as the boolean `false`, never a string such as `"none"`.
 
 Only a person chooses `false`. If none matches and you can't ask, apply no transition, save nothing, and report it as not done. **As a subagent**, also return the question with its options, so your caller asks it and resumes you to apply and persist the answer; don't repeat the comment.
 
@@ -72,7 +72,7 @@ Honors the same `authMode` as `issue-fetch` (`"mcp"` default, `"rest"` for clien
 
 ## 4. Report
 
-Tell the user, explicitly and always covering all three: comment posted (link), **owner ensured (who — or why it could not be assigned)**, and transition applied (from → to). With `tracker.reviewState: false`, the third reads "transition: none — linked PR is the review signal". If you saved a choice in `.claude/dev-kit.json`, say the file changed and needs committing. Anything that could not be done gets a reason — no step is ever skipped silently.
+Tell the user, explicitly and always covering all three: comment posted (link), **owner ensured (who — or why it could not be assigned)**, and transition applied (from → to). With `tracker.reviewState: false`, the third reads "transition: none — linked PR is the review signal", unless the person named a status and you applied it. If you saved a choice in `.claude/dev-kit.json`, say the file changed and needs committing. Anything that could not be done gets a reason — no step is ever skipped silently.
 
 ## Failure handling
 
