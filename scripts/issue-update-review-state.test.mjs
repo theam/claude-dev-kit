@@ -44,6 +44,8 @@ test('a subagent returns the question, and the command asks it', () => {
   has('commands/work-story.md',
     'returns the review-status question',
     'then resume it to apply and save the answer',
+    'changed and needs committing',
+    "with `--auto-approve` don't ask: report the transition as not done",
   );
 });
 
