@@ -38,6 +38,9 @@ flow) before writing the plan. Then present, **in the chat**, the ticket summary
 plan — Understanding, Affected areas, numbered Implementation steps, Test plan, Open
 questions — and **wait for the user's explicit approval**. Write no code until they approve
 (unless the invocation says the plan is pre-approved, e.g. an automated run).
+- **Code graph (opt-in):** only when `.claude/dev-kit.json` has `"codeGraph": "graphify"`, or the
+  user asks for it, run **`code-graph`** while planning to find the dependents of what the story
+  changes. Otherwise skip it and don't mention it.
 - **Decisions** (`knowledge-base`): when the story has a decision to record, recording is on,
   and no destination is chosen, ask the first-use question (adapters found / Markdown /
   "Don't record"; the answer applies to the whole team) together with approval — never as a

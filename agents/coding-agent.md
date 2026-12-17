@@ -32,6 +32,9 @@ Load a skill that isn't preloaded at the step below that calls for it: once, and
 ### 2. Plan — WAIT FOR APPROVAL
 
 **Validate assumptions against the live product when feasible**: before writing the plan, boot the app (seeded data) and exercise the affected flow — a browser for UI stories, the API/CLI for backend ones. A plan checked against the running product beats one inferred from reading code. Skip only when booting is impractical, and say so in the plan.
+
+**Code graph (opt-in):** only when `.claude/dev-kit.json` has `"codeGraph": "graphify"`, or the user asks for it, load the `fullstack-dev-kit:code-graph` skill and use it to find the dependents of what the story changes. Otherwise skip it and don't mention it.
+
 Build a structured plan. **No code is written until the user explicitly approves it**, unless the invocation states the plan is pre-approved (e.g. an automated pipeline run).
 
 **If you are running as a subagent** (your caller relays to the user): return the ticket summary and the FULL plan as your result and stop — your caller shows it to the user and resumes you with the decision. Do not ask for approval yourself: the user cannot read your output directly, and approving an unseen plan is worthless.

@@ -10,6 +10,9 @@ PR merges and the tag is published. Pull requests add entries under
 
 ## [Unreleased]
 
+### Added
+- **Plans and reviews can use a code graph the repo already has (#219).** Set `"codeGraph": "graphify"` in `.claude/dev-kit.json`, and the plan step of a story and `pr-review` look up callers, dependents and tests in the repo's Graphify graph through the new `code-graph` skill. Every hit is checked in the code before it shapes a plan or a finding, an empty answer never clears anything, and the plan or review says how old the graph is. It is off by default: a pilot found no saving and no better plans, and the decision record has the figures. The kit never installs Graphify and never builds or updates a graph. `pr-review` also treats `graphify-out/` in a diff as generated.
+
 ### Changed
 - **Agents preload only the skills they run every time (#214).** Claude Code puts every skill in an agent's `skills:` list into its starting context. Each list now holds only what the agent runs on every invocation; the rest load once, at their step. `coding-agent` reads `.claude/dev-kit.json` before loading anything else, loads `knowledge-base` only when decision recording is on, and loads `create-pr` and `issue-update` only after the gates and self-review. `fix-pr` loads `knowledge-base` itself when recording is on. The steps and gates don't change. A test pins the lists and the load instructions.
 
