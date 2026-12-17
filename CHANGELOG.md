@@ -10,6 +10,8 @@ PR merges and the tag is published. Pull requests add entries under
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-16
+
 ### Added
 - **The linked PR can be the review signal (#128).** Set `tracker.reviewState: false` in `.claude/dev-kit.json` when your team doesn't move tickets to a review status. `issue-update` then skips the transition on every tracker and reports "transition: none — linked PR is the review signal"; it still posts the comment and ensures an owner, and still moves a ticket when you name the status yourself. When no review status matches, its one-time question now offers "the linked PR is enough" and saves `false`, so it stops asking on every story. Repos with a saved or matching review status behave as before.
 
