@@ -29,8 +29,8 @@ const AGENTS = {
   'backlog-planner': { preload: ['plan-backlog'], atStep: ['dev-kit-setup', 'figma-fetch'] },
   'coding-agent': {
     preload: ['issue-fetch', 'coverage-check', 'e2e-generate', 'pr-review'],
-    atStep: ['dev-kit-setup', 'figma-fetch', 'knowledge-base', 'create-pr', 'issue-update', 'follow-ups'],
-    notRun: ['fix-pr', 'replay-story', 'work-story', 'plan-backlog'],
+    atStep: ['dev-kit-setup', 'figma-fetch', 'knowledge-base', 'fix-pr', 'create-pr', 'issue-update', 'follow-ups'],
+    notRun: ['replay-story', 'work-story', 'plan-backlog'],
   },
   'coverage-guardian': { preload: ['coverage-check'] },
   'e2e-author': { preload: ['e2e-generate'] },
@@ -44,6 +44,7 @@ const CODING_AGENT_STEPS = {
   'dev-kit-setup': 1,
   'figma-fetch': 1,
   'knowledge-base': 1,
+  'fix-pr': 5,
   'create-pr': 6,
   'issue-update': 7,
   'follow-ups': 8,
@@ -56,10 +57,13 @@ const parse = (agent) => {
   return { skills: [...list.matchAll(/- (\S+)/g)].map((m) => m[1]), body: match[2] };
 };
 
-/* How many times the text says to load the skill; "never load" and "don't load" don't count. */
+/*
+ * How many times the text says to load the skill; "never load" and "don't load" don't count.
+ * Only the full plugin name counts: a bare name loads the repo's own skill when it has one.
+ */
 const loads = (text, skill) =>
   [...flat(text).matchAll(
-    new RegExp(`(?<!never |don't )load the (\`[a-z0-9-]+\` and )?\`${skill}\`( and \`[a-z0-9-]+\`)? skills?\\b`, 'g'),
+    new RegExp(`(?<!never |don't )load the (\`[a-z0-9:-]+\` and )?\`fullstack-dev-kit:${skill}\`( and \`[a-z0-9:-]+\`)? skills?\\b`, 'g'),
   )].length;
 
 /* The text of coding-agent's step `n`, up to the next step or section. */
@@ -79,9 +83,9 @@ for (const [agent, { preload, atStep = [], notRun = [] }] of Object.entries(AGEN
     const { skills, body } = parse(agent);
     assert.deepEqual(skills, preload, `agents/${agent}.md: preload only skills run on every invocation (#214)`);
     for (const skill of atStep) {
-      assert.equal(loads(body, skill), 1, `agents/${agent}.md must say "load the \`${skill}\` skill" once, at the step that runs it`);
+      assert.equal(loads(body, skill), 1, `agents/${agent}.md must say "load the \`fullstack-dev-kit:${skill}\` skill" once, at the step that runs it`);
     }
-    const named = new Set([...body.matchAll(/`([a-z0-9-]+)`/g)].map((m) => m[1]).filter((n) => KIT_SKILLS.has(n)));
+    const named = new Set([...body.matchAll(/`(?:fullstack-dev-kit:)?([a-z0-9-]+)`/g)].map((m) => m[1]).filter((n) => KIT_SKILLS.has(n)));
     for (const skill of named) {
       assert.ok(
         [...preload, ...atStep, ...notRun].includes(skill),
@@ -95,15 +99,16 @@ test('coding-agent reads the config before it loads any skill', () => {
   const context = flat(step(1));
   const config = context.indexOf('first, on its own, read `.claude/dev-kit.json`');
   assert.ok(config >= 0, 'step 1 does not read the config first');
-  assert.ok(context.indexOf('load the `') > config, 'step 1 loads a skill before reading the config');
+  assert.ok(context.indexOf('load the `fullstack-dev-kit:') > config, 'step 1 loads a skill before reading the config');
 });
 
 test('coding-agent loads knowledge-base only when recording is on, and still reports when it is off', () => {
   const context = flat(step(1));
   for (const phrase of [
-    'is off for this run with `--no-record-decisions`, in a replay run, or when the config has `knowledge.enabled: false`',
+    'decide it once, here; after this only the user changes it',
+    'it is off for this run with `--no-record-decisions`, in a replay run, or when the config has `knowledge.enabled: false`',
     'otherwise it is on, even with no `knowledge` key',
-    '**on:** load the `knowledge-base` skill',
+    '**on:** load the `fullstack-dev-kit:knowledge-base` skill',
     "**off:** don't load it",
     'related decisions: not checked — decision recording is off',
     'listed inline',
@@ -120,19 +125,32 @@ test('coding-agent loads each skill at its own step, never earlier', () => {
     assert.equal(loads(step(n), skill), 1, `coding-agent must load \`${skill}\` in step ${n}`);
   }
   assert.ok(flat(parse('coding-agent').body).includes('at the step below that calls for it: once, and never earlier'));
-  assert.ok(flat(step(6)).includes('with steps 4 and 5 finished, load the `create-pr` skill'));
-  assert.ok(flat(step(7)).includes('once the pr exists, load the `issue-update` skill'));
+  assert.ok(flat(step(6)).includes('with steps 4 and 5 finished, load the `fullstack-dev-kit:create-pr` skill'));
+  assert.ok(flat(step(7)).includes('once the pr exists, load the `fullstack-dev-kit:issue-update` skill'));
 });
 
 test('fix-pr loads knowledge-base only when recording is on, and is told the state of the run', () => {
   const fix = flat(read('skills/fix-pr/SKILL.md'));
-  assert.equal(loads(fix, 'knowledge-base'), 1);
+  // Shared with hosts that have no plugin namespace, so it names the skill both ways.
   for (const phrase of [
-    'it is unless `knowledge.enabled` is `false` in `.claude/dev-kit.json` or the run says otherwise',
+    'use the recording state your caller gives you. if there is none, recording is on unless `knowledge.enabled` is `false` in `.claude/dev-kit.json`',
+    "when it is on, load the kit's `knowledge-base` skill first (`fullstack-dev-kit:knowledge-base` on claude code)",
     "with recording off, don't load it: that section says recording is off and lists these decisions inline",
     'any decision text in it or in a reply is sanitized',
   ]) {
     assert.ok(fix.includes(phrase), `fix-pr is missing ${JSON.stringify(phrase)}`);
   }
-  assert.ok(flat(step(5)).includes('telling it whether decision recording is on for this run'));
+  assert.ok(flat(step(5)).includes('telling it whether decision recording is on or off for this run'));
+  assert.ok(flat(step(2)).includes("after approval, when recording is on, record the plan's decisions"));
+  assert.ok(flat(read('skills/knowledge-base/SKILL.md')).includes('when your caller says recording is on or off for this run, use that, not the config'));
+});
+
+test('coding-agent fixes findings with the fix-pr rules when pr-fixer does not, without its PR steps', () => {
+  const review = flat(step(5));
+  for (const phrase of [
+    "in a replay run, or when `pr-fixer` can't be launched, load the `fullstack-dev-kit:fix-pr` skill",
+    'no pr check, push, reply or issue filing, and no commit in a replay run',
+  ]) {
+    assert.ok(review.includes(phrase), `step 5 is missing ${JSON.stringify(phrase)}`);
+  }
 });

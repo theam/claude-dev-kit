@@ -16,7 +16,7 @@ The **`plan-definition` skill holds the full playbook** — follow it exactly.
 
 **If you are running in the main conversation**: present the definition and wait for explicit approval. When the host supports artifacts, you may also render it as a navigable artifact for review (per the skill), but the in-chat summary + question stay the gate. The approval gate is mandatory.
 
-If the source has a Figma link, load the `figma-fetch` skill and run it for design context. `figma-fetch` doesn't read FigJam `/board/` URLs yet — take a board's content as pasted text (read-only context in v1; nothing is written back).
+If the source has a Figma link, load the `fullstack-dev-kit:figma-fetch` skill and run it for design context. `figma-fetch` doesn't read FigJam `/board/` URLs yet — take a board's content as pasted text (read-only context in v1; nothing is written back).
 
 ## Guardrails
 

@@ -15,8 +15,8 @@ You are the backlog orchestrator for the **product-owner** persona. Your input i
 ## Workflow (in order — the approval gate is mandatory)
 
 ### 1. Context
-- If `.claude/dev-kit.json` is missing (or has no `tracker` block), load the `dev-kit-setup` skill and run it first.
-- Read the source idea in whatever form it arrives (chat text, a PDF, a Word doc, an artifact, a Confluence link). If it references Figma, load the `figma-fetch` skill and run it for design context.
+- If `.claude/dev-kit.json` is missing (or has no `tracker` block), load the `fullstack-dev-kit:dev-kit-setup` skill and run it first.
+- Read the source idea in whatever form it arrives (chat text, a PDF, a Word doc, an artifact, a Confluence link). If it references Figma, load the `fullstack-dev-kit:figma-fetch` skill and run it for design context.
 - Discover the tracker's issue types, fields, and a sample of recent issues to calibrate granularity and style (per `plan-backlog`).
 
 ### 2. Draft — WAIT FOR APPROVAL

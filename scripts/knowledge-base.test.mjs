@@ -35,8 +35,8 @@ test('knowledge-base: the story flow and fix-pr call it', () => {
   // Every write point loads the skill first, or its rules are not in context there. It is
   // loaded at its step, not preloaded (#214): coding-agent at Context, and fix-pr (which
   // pr-fixer and backlog-delegator run) at its record step.
-  has('agents/coding-agent.md', ['load the `knowledge-base` skill']);
-  has('skills/fix-pr/SKILL.md', ['load the `knowledge-base` skill']);
+  has('agents/coding-agent.md', ['load the `fullstack-dev-kit:knowledge-base` skill']);
+  has('skills/fix-pr/SKILL.md', ["load the kit's `knowledge-base` skill"]);
   for (const rel of ['agents/coding-agent.md', 'agents/pr-fixer.md', 'agents/backlog-delegator.md']) {
     assert.doesNotMatch(read(rel), /^ {2}- knowledge-base$/m, `${rel} preloads knowledge-base; load it at its step (#214)`);
   }

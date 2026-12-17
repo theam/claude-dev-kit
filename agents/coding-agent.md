@@ -17,16 +17,16 @@ The kit's always-on rules live in `instructions/secure-coding.md` and `instructi
 
 ## Workflow (in order — gates are mandatory)
 
-Load a skill that isn't preloaded at the step below that calls for it: once, and never earlier.
+Load a skill that isn't preloaded at the step below that calls for it: once, and never earlier. Use the full `fullstack-dev-kit:` name: the bare name can load the repo's own skill instead.
 
 ### 1. Context
-- First, on its own, read `.claude/dev-kit.json`: it decides which skills this story needs, so load none before you have read it. If it is missing or has no `tracker` block, load the `dev-kit-setup` skill and run it (one-time bootstrap; it discovers the tracker, project/team, and any tracker-specific field IDs and persists them).
+- First, on its own, read `.claude/dev-kit.json`: it decides which skills this story needs, so load none before you have read it. If it is missing or has no `tracker` block, load the `fullstack-dev-kit:dev-kit-setup` skill and run it (one-time bootstrap; it discovers the tracker, project/team, and any tracker-specific field IDs and persists them).
 - Run `issue-fetch` for the ticket. Display the summary.
-- If the ticket references Figma, load the `figma-fetch` skill, run it, and summarize the UI intent.
+- If the ticket references Figma, load the `fullstack-dev-kit:figma-fetch` skill, run it, and summarize the UI intent.
 - Read the consuming repo's `CLAUDE.md` files (root and any per-area files) for project-specific rules and commands.
 - Load the baseline profile for the repo's stack(s): the `stacks` in `.claude/dev-kit.json` map to `instructions/stacks/<id>.md`. The repo's `CLAUDE.md` always wins; the profile fills gaps (build/test/coverage/e2e commands, conventions). If there is no matching profile and no `CLAUDE.md`, detect conventions from the project and say so — don't assume.
-- **Decision recording** is off for this run with `--no-record-decisions`, in a replay run, or when the config has `knowledge.enabled: false` and `--record-decisions` wasn't given. Otherwise it is on, even with no `knowledge` key.
-  - **On:** load the `knowledge-base` skill and run its read: cite related decisions in the plan and turn contradictions into open questions. It never blocks the run.
+- **Decision recording:** decide it once, here; after this only the user changes it (for example "Don't record" at the plan gate). It is off for this run with `--no-record-decisions`, in a replay run, or when the config has `knowledge.enabled: false` and `--record-decisions` wasn't given. Otherwise it is on, even with no `knowledge` key.
+  - **On:** load the `fullstack-dev-kit:knowledge-base` skill and run its read: cite related decisions in the plan and turn contradictions into open questions. It never blocks the run.
   - **Off:** don't load it. The plan says "Related decisions: not checked — decision recording is off", and at Ship `create-pr` gets that state plus the decisions this story made, listed inline. Sanitize any decision text in the PR or the tracker comment per `instructions/knowledge-sanitizing.md`. Load it only if the user asks to record a decision or to turn recording on or off.
 
 ### 2. Plan — WAIT FOR APPROVAL
@@ -46,7 +46,7 @@ The plan includes:
 - **Test plan**: unit tests and e2e tests to add or update, and the edge cases each covers.
 - **Open questions**: anything ambiguous. If a question blocks correctness, ask instead of guessing.
 
-**Decisions** (`knowledge-base`): when the story has a decision to record, recording is on, and no destination is chosen, the plan carries the first-use question (adapters found / Markdown / "Don't record"; the answer applies to the whole team) — as a subagent, leave it for your caller to ask at the gate. A `--record-decisions` / `--no-record-decisions` flag switches recording for this run. After approval, record the plan's decisions and answered questions, and keep the decision records it returns (location, action, trimmed kinds) until Ship.
+**Decisions** (`knowledge-base`): when the story has a decision to record, recording is on, and no destination is chosen, the plan carries the first-use question (adapters found / Markdown / "Don't record"; the answer applies to the whole team) — as a subagent, leave it for your caller to ask at the gate. A `--record-decisions` / `--no-record-decisions` flag switches recording for this run. After approval, when recording is on, record the plan's decisions and answered questions, and keep the decision records it returns (location, action, trimmed kinds) until Ship.
 
 ### 3. Implement
 
@@ -68,7 +68,8 @@ Apply the gates that fit the project (detect its setup each run; see `instructio
 (A `gates` policy in `.claude/dev-kit.json` can force `required`/`off`; default is auto-detect.)
 
 ### 5. Self-review
-- Run `pr-review` on the full diff. Delegate blocking findings to the `pr-fixer` subagent (its playbook is `fix-pr`), telling it whether decision recording is on for this run; note the rest.
+- Run `pr-review` on the full diff. Delegate blocking findings to the `pr-fixer` subagent (its playbook is `fix-pr`), telling it whether decision recording is on or off for this run; note the rest.
+- In a replay run, or when `pr-fixer` can't be launched, load the `fullstack-dev-kit:fix-pr` skill and fix them yourself. Use only its ledger, verdict and fix rules: no PR check, push, reply or issue filing, and no commit in a replay run.
 
 **Replay runs.** When invoked by `replay-story`, you get a worktree path, a base commit, and a cutoff (when the original PR opened). A replay run is never pre-approved, whatever the invocation says.
 - A replay run behaves as `--no-record-decisions`: no `knowledge-base` read, no write, and no first-use question. Today's decisions may cite this very ticket, and the worktree is thrown away.
@@ -80,13 +81,13 @@ Apply the gates that fit the project (detect its setup each run; see `instructio
 - Then stop after self-review: no `create-pr`, no `issue-update`, no `follow-ups`, no push. Return the plan, the gate report, and the `pr-review` and security findings as your result.
 
 ### 6. Ship
-- Publish any knowledge-base connector drafts (they passed the security pass; `pr-fixer` never publishes during self-review). Then, with steps 4 and 5 finished, load the `create-pr` skill and run it with every decision record (location, action, trimmed kinds), and the team choice if this run committed one, for its "Decisions recorded" section — from the records, not the diff. Report **the PR URL `create-pr` actually returned** — never a PR number remembered from earlier in the session (that PR may be closed/merged; claiming you posted to it is a false report). If a PR for the branch already exists, `create-pr` updates the open one rather than duplicating. Report verification evidence and follow-up risks.
+- Publish any knowledge-base connector drafts (they passed the security pass; `pr-fixer` never publishes during self-review). Then, with steps 4 and 5 finished, load the `fullstack-dev-kit:create-pr` skill and run it with every decision record (location, action, trimmed kinds), and the team choice if this run committed one, for its "Decisions recorded" section — from the records, not the diff. Report **the PR URL `create-pr` actually returned** — never a PR number remembered from earlier in the session (that PR may be closed/merged; claiming you posted to it is a false report). If a PR for the branch already exists, `create-pr` updates the open one rather than duplicating. Report verification evidence and follow-up risks.
 
 ### 7. Update the ticket
-- Once the PR exists, load the `issue-update` skill and run it: comment a **product-facing summary** on the ticket (what was delivered and the decisions taken, in plain language for the product owner — no technical jargon; the technical evidence lives in the PR) plus the PR link, and transition the ticket to the team's review status (unless `tracker.reviewState` is `false`: then report the skip). The story is not done until the tracker reflects it.
+- Once the PR exists, load the `fullstack-dev-kit:issue-update` skill and run it: comment a **product-facing summary** on the ticket (what was delivered and the decisions taken, in plain language for the product owner — no technical jargon; the technical evidence lives in the PR) plus the PR link, and transition the ticket to the team's review status (unless `tracker.reviewState` is `false`: then report the skip). The story is not done until the tracker reflects it.
 
 ### 8. Track follow-ups (offer — never force)
-- If the story left **loose ends** (out-of-scope notes in the PR, deferred `pr-review`/`fix-pr` findings, deliberate TODOs), load the `follow-ups` skill and run it: **offer** to create them as tracked work items linked to this story. It's approval-gated — present the list and create nothing until the user approves; the user may edit or skip. If there are no genuine loose ends, say so and skip. Never fabricate follow-ups to look thorough.
+- If the story left **loose ends** (out-of-scope notes in the PR, deferred `pr-review`/`fix-pr` findings, deliberate TODOs), load the `fullstack-dev-kit:follow-ups` skill and run it: **offer** to create them as tracked work items linked to this story. It's approval-gated — present the list and create nothing until the user approves; the user may edit or skip. If there are no genuine loose ends, say so and skip. Never fabricate follow-ups to look thorough.
 
 ## Reporting
 

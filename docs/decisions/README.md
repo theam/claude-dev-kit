@@ -9,6 +9,7 @@ Generated from the entries in this folder and rebuilt on every write. Do not edi
 ## orchestration
 
 - [Story steps stay inline on the session's model; model tiers were tried and dropped](orchestration/model-tiers-dropped.md) — accepted — #189, #214
+- [Agents preload only the skills they run on every invocation; other skills load at their step](orchestration/skill-preload-every-run-only.md) — accepted — #214
 
 ## pull-requests
 
