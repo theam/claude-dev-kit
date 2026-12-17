@@ -335,16 +335,32 @@ test('knowledge-base: a connector document gets the audience chosen with the per
   assert.match(confluence, /`audience`/, 'the Confluence config has no audience');
   assert.match(confluence, /"audience": "inherit"` only once the person confirms/, 'Confluence saves inherit without confirmation');
   assert.match(confluence, /otherwise choose another parent page or destination/, 'Confluence has no path when the audience is refused');
-  assert.match(confluence, /Audience\*\* rules apply/, 'Confluence does not apply the audience rules');
+  assert.match(
+    confluence,
+    /\*\*Audience\*\*, \*\*Confirm it on read-back\*\*, and \*\*Before every update\*\* rules apply/,
+    'Confluence does not apply all three generic audience rules',
+  );
   // The sanitizing level is set before writing, never from a read-back that comes after publishing.
   has(RULES, [
     'decide the level **before writing**, from the `audience` saved with the connector',
     'an explicit value that no read-back earlier in this run has shown applied',
     'each run\'s first write is sanitized as public',
-    '`inherit` follows the level of the sharing the person confirmed at first use, public included',
-    're-check it every run, and sanitize as public if it is now wider',
+    'if its sharing can\'t be determined, sanitize as public',
+    '`inherit` saves no level, so it follows the location\'s sharing as known in this run',
+    'public included, and the wider of the two when there are both. with neither, sanitize as public',
     'a connector sanitized as public follows the public-repo reference rules',
   ]);
+  // Only "inherit" is saved, never the confirmed level: the rules and both adapters take the
+  // sharing known in this run, else public, and none relies on a first-use confirmation.
+  const generic = skill.slice(skill.indexOf('- **Audience.**'), skill.indexOf('- **Confirm it on read-back.**'));
+  const rules = read(RULES);
+  const perRun = 'the sharing the server reports or the person confirms in this run';
+  for (const [name, text] of [['rules', rules], ['Confluence', confluence], ['generic Audience', generic]]) {
+    assert.ok(text.includes(perRun), `${name}: inherit does not follow the sharing known in this run`);
+    assert.equal(text.includes('confirmed at first use'), false, `${name}: inherit relies on a confirmation that is never saved`);
+  }
+  assert.match(confluence, /in this run, and as public otherwise/, 'Confluence has no public fallback for inherit');
+  assert.match(generic, /in this run, and as public otherwise/, 'the generic adapter has no public fallback for inherit');
   const setup = read('skills/dev-kit-setup/SKILL.md');
   for (const type of ['confluence', 'mcp']) {
     const line = setup.split('\n').find((l) => l.includes(`"knowledge": { "type": "${type}"`));
@@ -395,6 +411,9 @@ test('knowledge-base: the generic adapter fixes the index document and the docum
   has(SKILL, [
     '`decisions-index`',
     'never create a second one',
+    'look for an index an earlier version generated under another name',
+    'adopt it: rename it to `decisions-index` when the update tool can rename',
+    'otherwise keep updating it under its own name and say so in the run report',
     'when the server forbids `/`',
     '`<topic>--<slug>`',
     'splits back unambiguously',
