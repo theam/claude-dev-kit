@@ -106,7 +106,7 @@ test('coding-agent loads knowledge-base only when recording is on, and still rep
   const context = flat(step(1));
   for (const phrase of [
     'decide it once, here; after this only the user changes it',
-    'it is off for this run with `--no-record-decisions`, in a replay run, or when the config has `knowledge.enabled: false`',
+    'it is off for this run with `--no-record-decisions`, in a replay run, or when the config has `knowledge.enabled: false` and `--record-decisions` wasn\'t given',
     'otherwise it is on, even with no `knowledge` key',
     '**on:** load the `fullstack-dev-kit:knowledge-base` skill',
     "**off:** don't load it",
@@ -131,16 +131,18 @@ test('coding-agent loads each skill at its own step, never earlier', () => {
 
 test('fix-pr loads knowledge-base only when recording is on, and is told the state of the run', () => {
   const fix = flat(read('skills/fix-pr/SKILL.md'));
+  assert.equal([...fix.matchAll(/(?<!never |don't )load (the |the kit's )?`[a-z0-9:-]*knowledge-base`/g)].length, 1, 'fix-pr must load knowledge-base once, at its record step');
   // Shared with hosts that have no plugin namespace, so it names the skill both ways.
   for (const phrase of [
-    'use the recording state your caller gives you. if there is none, recording is on unless `knowledge.enabled` is `false` in `.claude/dev-kit.json`',
+    'use the recording state your caller gives you (a story run\'s flag counts). if there is none, recording is on unless `knowledge.enabled` is `false` in `.claude/dev-kit.json`',
     "when it is on, load the kit's `knowledge-base` skill first (`fullstack-dev-kit:knowledge-base` on claude code)",
-    "with recording off, don't load it: that section says recording is off and lists these decisions inline",
+    "with recording off, don't load it: that section says recording is off and lists these decisions inline in your own words",
     'any decision text in it or in a reply is sanitized',
   ]) {
     assert.ok(fix.includes(phrase), `fix-pr is missing ${JSON.stringify(phrase)}`);
   }
   assert.ok(flat(step(5)).includes('telling it whether decision recording is on or off for this run'));
+  assert.ok(flat(step(3)).includes("root cause and recording is on, record it"));
   assert.ok(flat(step(2)).includes("after approval, when recording is on, record the plan's decisions"));
   assert.ok(flat(read('skills/knowledge-base/SKILL.md')).includes('when your caller says recording is on or off for this run, use that, not the config'));
 });
@@ -149,6 +151,7 @@ test('coding-agent fixes findings with the fix-pr rules when pr-fixer does not, 
   const review = flat(step(5));
   for (const phrase of [
     "in a replay run, or when `pr-fixer` can't be launched, load the `fullstack-dev-kit:fix-pr` skill",
+    'ledger, verdict, fix and re-verify rules (re-run the step 4 gates the fixes affect, the security pass always)',
     'no pr check, push, reply or issue filing, and no commit in a replay run',
   ]) {
     assert.ok(review.includes(phrase), `step 5 is missing ${JSON.stringify(phrase)}`);

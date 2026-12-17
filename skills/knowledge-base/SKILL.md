@@ -36,7 +36,7 @@ Read `knowledge` in `.claude/dev-kit.json`. **Recording is on unless it is switc
 
 - **Off means off.** Skip the Context read and every write, even if a destination is configured. The plan says "Related decisions: not checked — decision recording is off".
 - **Per-run flags.** `--record-decisions` / `--no-record-decisions` on the story invocation switch recording on or off for that run only. They never change the config: a destination chosen under `--record-decisions` while recording is off applies to this run only.
-- **A caller's state wins.** `coding-agent` (step 1) and `fix-pr` (§5) restate this rule because they decide before loading this skill: change them with it. When your caller says recording is on or off for this run, use that, not the config.
+- **A caller's state wins.** When your caller says recording is on or off for this run, use that, not the config. (Kit maintainers: `coding-agent` step 1 and `fix-pr` §5 restate this rule and must change with it.)
 - **Turn it on or off by request.** "Turn on decision recording" sets `knowledge.enabled: true` and, if there is no `type`, asks where right then (§2); "stop recording decisions" sets `knowledge.enabled: false`. Preserve the rest of the file.
 - **"Record this decision" while off: do not record.** Say recording is off and how to turn it on — ask "turn on decision recording", or set `knowledge.enabled: true` in `.claude/dev-kit.json`. While on, record it now through §6.
 

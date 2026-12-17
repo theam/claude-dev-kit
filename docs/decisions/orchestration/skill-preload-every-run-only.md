@@ -30,7 +30,7 @@ Claude Code injects the full text of every skill in an agent's `skills:` list wh
 
 - A story pays for a conditional skill only from the step that loads it.
 - The recording rule is stated in `knowledge-base`, `coding-agent` and `fix-pr`, and the three change together.
-- The `skills:` lists still use bare names, as before this change. They resolve the same way, so a repo's own skill with the same name is preloaded instead of the kit's.
+- The `skills:` lists still use bare names, as before this change. The same probe, repeated with a repo's own `pr-review` skill, preloaded the repo's skill instead of the kit's; a full name in the list preloaded the kit's.
 - Adding a skill to an agent's `skills:` needs a matching change to the test, and a reason.
 - Codex and the portable bundle ship no agents and have no preload. Only the shared skill wording reaches them.
 

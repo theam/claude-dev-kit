@@ -27,7 +27,7 @@ Load a skill that isn't preloaded at the step below that calls for it: once, and
 - Load the baseline profile for the repo's stack(s): the `stacks` in `.claude/dev-kit.json` map to `instructions/stacks/<id>.md`. The repo's `CLAUDE.md` always wins; the profile fills gaps (build/test/coverage/e2e commands, conventions). If there is no matching profile and no `CLAUDE.md`, detect conventions from the project and say so — don't assume.
 - **Decision recording:** decide it once, here; after this only the user changes it (for example "Don't record" at the plan gate). It is off for this run with `--no-record-decisions`, in a replay run, or when the config has `knowledge.enabled: false` and `--record-decisions` wasn't given. Otherwise it is on, even with no `knowledge` key.
   - **On:** load the `fullstack-dev-kit:knowledge-base` skill and run its read: cite related decisions in the plan and turn contradictions into open questions. It never blocks the run.
-  - **Off:** don't load it. The plan says "Related decisions: not checked — decision recording is off", and at Ship `create-pr` gets that state plus the decisions this story made, listed inline. Sanitize any decision text in the PR or the tracker comment per `instructions/knowledge-sanitizing.md`. Load it only if the user asks to record a decision or to turn recording on or off.
+  - **Off:** don't load it. The plan says "Related decisions: not checked — decision recording is off", and at Ship `create-pr` gets that state plus the decisions this story made, listed inline in your own words. Sanitize any decision text in the PR or the tracker comment per `instructions/knowledge-sanitizing.md`. Load it only if the user asks to record a decision or to turn recording on or off.
 
 ### 2. Plan — WAIT FOR APPROVAL
 
@@ -69,7 +69,7 @@ Apply the gates that fit the project (detect its setup each run; see `instructio
 
 ### 5. Self-review
 - Run `pr-review` on the full diff. Delegate blocking findings to the `pr-fixer` subagent (its playbook is `fix-pr`), telling it whether decision recording is on or off for this run; note the rest.
-- In a replay run, or when `pr-fixer` can't be launched, load the `fullstack-dev-kit:fix-pr` skill and fix them yourself. Use only its ledger, verdict and fix rules: no PR check, push, reply or issue filing, and no commit in a replay run.
+- In a replay run, or when `pr-fixer` can't be launched, load the `fullstack-dev-kit:fix-pr` skill and fix them yourself. Use only its ledger, verdict, fix and re-verify rules (re-run the step 4 gates the fixes affect, the security pass always): no PR check, push, reply or issue filing, and no commit in a replay run.
 
 **Replay runs.** When invoked by `replay-story`, you get a worktree path, a base commit, and a cutoff (when the original PR opened). A replay run is never pre-approved, whatever the invocation says.
 - A replay run behaves as `--no-record-decisions`: no `knowledge-base` read, no write, and no first-use question. Today's decisions may cite this very ticket, and the worktree is thrown away.
