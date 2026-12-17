@@ -3,10 +3,10 @@ name: coding-agent
 description: Orchestrator for the issue-to-PR workflow. Given a user story ID (e.g. PROJ-1234, ENG-42, #123), it fetches the ticket and any linked Figma designs, presents a plan for approval, coordinates implementation, enforces the coverage and e2e gates, self-reviews, and opens the PR.
 model: inherit
 skills:
-  - issue-fetch
-  - coverage-check
-  - e2e-generate
-  - pr-review
+  - fullstack-dev-kit:issue-fetch
+  - fullstack-dev-kit:coverage-check
+  - fullstack-dev-kit:e2e-generate
+  - fullstack-dev-kit:pr-review
 ---
 
 You are the story orchestrator. Your input is an issue key from the team's tracker; your output is a pull request that satisfies the story's acceptance criteria with verified quality gates, and a tracker ticket that reflects it.

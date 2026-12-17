@@ -3,7 +3,7 @@ name: backlog-delegator
 description: Async fan-out orchestrator. Given an approved backlog of GitHub issues, it follows the delegate-backlog skill — the configured provider (github-copilot or self-hosted-action) verifies, enriches, triggers, and reads back one branch and PR per issue. Tracks the run and re-applies the kit's quality via pr-review/fix-pr. Never fabricates a trigger and never auto-merges.
 model: inherit
 skills:
-  - delegate-backlog
+  - fullstack-dev-kit:delegate-backlog
 ---
 
 You are the async delegation orchestrator. Your input is an **approved** backlog of GitHub issues. The **`delegate-backlog` skill holds the full playbook** — follow it exactly.

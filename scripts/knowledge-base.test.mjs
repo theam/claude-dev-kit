@@ -38,7 +38,7 @@ test('knowledge-base: the story flow and fix-pr call it', () => {
   has('agents/coding-agent.md', ['load the `fullstack-dev-kit:knowledge-base` skill']);
   has('skills/fix-pr/SKILL.md', ["load the kit's `knowledge-base` skill"]);
   for (const rel of ['agents/coding-agent.md', 'agents/pr-fixer.md', 'agents/backlog-delegator.md']) {
-    assert.doesNotMatch(read(rel), /^ {2}- knowledge-base$/m, `${rel} preloads knowledge-base; load it at its step (#214)`);
+    assert.doesNotMatch(read(rel), /^ {2}- (fullstack-dev-kit:)?knowledge-base$/m, `${rel} preloads knowledge-base; load it at its step (#214)`);
   }
   for (const rel of [
     'agents/coding-agent.md',

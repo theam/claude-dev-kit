@@ -81,7 +81,8 @@ test('every agent is listed', () => {
 for (const [agent, { preload, atStep = [], notRun = [] }] of Object.entries(AGENTS)) {
   test(`${agent}: preloads only what it runs every time and loads the rest at its step`, () => {
     const { skills, body } = parse(agent);
-    assert.deepEqual(skills, preload, `agents/${agent}.md: preload only skills run on every invocation (#214)`);
+    // Full names: a bare one preloads the repo's own skill when it has one with that name.
+    assert.deepEqual(skills, preload.map((s) => `fullstack-dev-kit:${s}`), `agents/${agent}.md: preload only skills run on every invocation, by full name (#214)`);
     for (const skill of atStep) {
       assert.equal(loads(body, skill), 1, `agents/${agent}.md must say "load the \`fullstack-dev-kit:${skill}\` skill" once, at the step that runs it`);
     }
