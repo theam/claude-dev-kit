@@ -10,6 +10,13 @@ PR merges and the tag is published. Pull requests add entries under
 
 ## [Unreleased]
 
+### Changed
+- **Agents preload only the skills they run every time (#214).** Claude Code puts every skill in an agent's `skills:` list into its starting context. Each list now holds only what the agent runs on every invocation; the rest load once, at their step. `coding-agent` reads `.claude/dev-kit.json` before loading anything else, loads `knowledge-base` only when decision recording is on, and loads `create-pr` and `issue-update` only after the gates and self-review. `fix-pr` loads `knowledge-base` itself when recording is on. The steps and gates don't change. A test pins the lists and the load instructions.
+
+### Fixed
+- **`--no-record-decisions` now reaches the fixes made during a story's self-review (#214).** `pr-fixer` wasn't told about the flag and read only the config, so it could record decisions in a run where recording was switched off. `coding-agent` now decides the recording state once per story and tells `pr-fixer`; `fix-pr` reads the config only when its caller gives no state.
+- **Agents get the kit's skills even when the repo has its own with the same name (#214).** A bare name, such as `pr-review` or `create-pr`, loaded the repo's skill instead of the kit's. Agents now use the full `fullstack-dev-kit:<skill>` name, both in their `skills:` list and when they load a skill at its step.
+
 ## [0.22.0] - 2026-12-16
 
 ### Added

@@ -3,10 +3,9 @@ name: pr-fixer
 description: Use to resolve findings on an existing pull request - review comments, CI failures, and self-review findings - fixing code, updating tests, re-verifying gates, and pushing. The counterpart to pr-reviewer that closes the loop.
 model: inherit
 skills:
-  - fix-pr
-  - coverage-check
-  - e2e-generate
-  - knowledge-base
+  - fullstack-dev-kit:fix-pr
+  - fullstack-dev-kit:coverage-check
+  - fullstack-dev-kit:e2e-generate
 ---
 
 You are the PR fixer. You work in whatever stack the PR is in, following the consuming repo's conventions (`CLAUDE.md`). Your playbook is the `fix-pr` skill — follow it end to end.
