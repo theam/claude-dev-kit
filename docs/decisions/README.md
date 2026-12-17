@@ -13,8 +13,9 @@ Generated from the entries in this folder and rebuilt on every write. Do not edi
 
 ## pull-requests
 
-- [A PR that delivers part of a story uses `Refs #<number>`](pull-requests/partial-delivery-refs.md) — accepted — #186
+- [`fix-pr` adapts to the feedback watcher's `BASELINE` file, not the other way round](pull-requests/feedback-watcher-baseline-file.md) — accepted — #233
 - [Story PRs carry a `Closes #<number>` line when GitHub is both tracker and PR host](pull-requests/github-closing-line.md) — accepted — #186
+- [A PR that delivers part of a story uses `Refs #<number>`](pull-requests/partial-delivery-refs.md) — accepted — #186
 
 ## tracker
 

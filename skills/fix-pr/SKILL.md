@@ -61,12 +61,16 @@ For each `DEFER_TO_ISSUE`, confirm the batch with the user, then create a tracke
 Same as `create-pr`, adaptive to the project, every test run bounded per *Bounded test runs* in `testing-standards.md`: unit tests for touched files pass; `coverage-check` holds the project's bar with no regression; related e2e pass if user-facing and the project does e2e; lint clean; no suppressions to dodge a gate; the security pass, including any knowledge-base entries.
 
 ## 9. Watch for late feedback, then loop
-Bots and CI often post minutes after a push. Right after pushing, run the bundled watcher in the background. It ships with the kit at `scripts/watch-pr-feedback.sh`; resolve its path from the kit install — `$CLAUDE_PLUGIN_ROOT` on Claude Code, the kit checkout path on Codex:
+Bots and CI often post minutes after a push. Right after pushing, run the bundled watcher in the background. It ships with the kit at `scripts/watch-pr-feedback.sh`; resolve its path from the kit install — `$CLAUDE_PLUGIN_ROOT` on Claude Code, the kit checkout path on Codex.
+
+Always pass `BASELINE`, the path of a file that lists the ledger's GitHub items, one `kind<TAB>id` line per item. `kind` is `inline` (a review-thread comment), `conversation` (a PR conversation comment) or `review` (a review's summary body); `id` is the item's numeric GitHub id. Without `BASELINE` the watcher snapshots the PR when it starts, so feedback posted between the push and the start counts as already triaged.
 ```bash
-BASELINE=<ledger github ids> "$CLAUDE_PLUGIN_ROOT"/scripts/watch-pr-feedback.sh <pr>   # Claude Code
+BASELINE="$(mktemp)"
+printf '%s\t%s\n' inline <id> conversation <id> review <id> >"$BASELINE"   # one kind/id pair per ledger item
+BASELINE="$BASELINE" "$CLAUDE_PLUGIN_ROOT"/scripts/watch-pr-feedback.sh <pr>   # Claude Code
 # Codex: run the same script from the kit's install path (no $CLAUDE_PLUGIN_ROOT there)
 ```
-Read its exit code: **10** = new feedback (printed) → back to step 3 with the new items; **20** = a bot signalled all-clear (👍 on the PR / approving review); **0** = ten quiet minutes; **30** = inconclusive → re-run it. Only close out on **0** or **20** from a window covering the last push. (GitHub only; for other hosts, do a single post-push re-check instead.)
+Read its exit code: **10** = new feedback (printed) → back to step 3 with the new items; **20** = a bot signalled all-clear (👍 on the PR / approving review); **0** = ten quiet minutes; **30** = inconclusive → re-run it; **1** = the watcher couldn't run (wrong call, missing `BASELINE` file, no `gh`) → fix the call and re-run it; it never counts as a quiet window. Only close out on **0** or **20** from a window covering the last push. (GitHub only; for other hosts, do a single post-push re-check instead.)
 
 ## 10. Report
 Account for **every** ledger row (fixed / deferred+issue link / discarded+why / answered), the verification evidence, how the feedback window closed, and the PR URL. Never report the PR clean while blocking threads remain open.
