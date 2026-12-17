@@ -60,6 +60,8 @@ Apply the gates that fit the project (detect its setup each run; see
 applicable** (reason + recommendation) — never silently skip. A `gates` policy in
 `.claude/dev-kit.json` can force `required`/`off`; default is auto-detect.
 - Unit tests for touched files pass — if the project has a test framework (don't scaffold one).
+  Every test run — unit, coverage, e2e — is non-interactive and time-limited; a timeout fails
+  the gate (*Bounded test runs* in `instructions/testing-standards.md`).
 - **`coverage-check`** — if the project has coverage tooling (touched files meet the bar,
   default ≥ 95%, no regression). If none: recommend, don't fail.
 - **`e2e-generate`** for user-facing changes — if the project already does e2e.
@@ -73,6 +75,28 @@ applicable** (reason + recommendation) — never silently skip. A `gates` policy
 Run **`pr-review`** on the full diff. Fix blocking findings (its counterpart playbook is
 **`fix-pr`**) and re-verify; note the non-blocking ones.
 
+**Replay runs.** When run by `replay-story`, you get a worktree path, a base commit, and a cutoff
+(when the original PR opened). A replay run is never pre-approved, whatever the invocation says.
+- A replay run behaves as `--no-record-decisions`: no `knowledge-base` read, no write, and no
+  first-use question. Today's decisions may cite this very ticket, and the worktree is thrown
+  away.
+- Work only in that worktree: absolute paths on every command and edit, and confirm
+  `git rev-parse --show-toplevel` is the worktree before the first write.
+- Every diff-based gate (`pr-review`, the security pass, `coverage-check`) diffs against the base
+  commit plus untracked files, never against the base branch — it already holds the original
+  solution.
+- Don't read the original PR or any later commit. Drop every ticket comment created at or after
+  the cutoff before reading the ticket, comparing in UTC — on GitHub, in the shell:
+  `--jq '.comments |= map(select(.createdAt < "<cutoff>"))'`. Ignore the ticket's status and any
+  linked-PR or close events.
+- Install dependencies only from the lockfile as it is (a frozen install) and never change a
+  tracked file to set up. Whatever is still missing (dependencies, a `.env`) is a setup
+  difference to report, not a gate failure.
+- Run steps 1–5. Fix blocking findings yourself in the worktree and don't run `fix-pr` — there is
+  no PR, and it commits, replies, and files tracker issues. Don't commit.
+- Then stop after self-review: no `create-pr`, no `issue-update`, no `follow-ups`, no push. Hand
+  the plan, the gate report, and the `pr-review` and security findings back to `replay-story`.
+
 ## 6. Ship
 Publish any knowledge-base connector drafts (they passed the security pass; the self-review
 `fix-pr` pass never publishes), then run **`create-pr`** with every decision record (location,
@@ -84,8 +108,8 @@ duplicating. Report the verification evidence and any follow-up risks.
 
 ## 7. Update the ticket
 Run **`issue-update`**: comment a product-facing summary (plain language) plus the PR link,
-and transition the ticket to the team's review status. The story isn't done until the
-tracker reflects it.
+and transition the ticket to the team's review status (unless `tracker.reviewState` is
+`false`: then report the skip). The story isn't done until the tracker reflects it.
 
 ## 8. Track follow-ups (offer — never force)
 If the story left **loose ends** (out-of-scope notes in the PR, deferred `pr-review`/`fix-pr`

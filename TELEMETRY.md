@@ -39,6 +39,8 @@ This mirrors the relay pattern used by [theam/limina](https://github.com/theam/l
 
 One event per session. Normally it's sent at `SessionEnd`. To also cover sessions that never close cleanly (a crash, or a session left open indefinitely), the client keeps a tiny **outbox**: a `Stop` hook records a lightweight per-session marker (session id + transcript path + timestamp — no token parsing, no network), and the next `SessionStart` flushes markers of *prior* sessions that went stale (unrefreshed for 10 min). A still-open parallel session keeps refreshing its marker, so it's never sent early. State lives in `~/.claude/dev-kit-telemetry/pending.json`, is created **only if you opted in**, and self-cleans once an event is sent.
 
+The hooks need Node on `PATH`. Without it, each hook exits quietly before the script runs, so nothing is recorded or sent and the session sees no error.
+
 ## Exactly what is sent
 
 One POST (to the relay), only for sessions where the kit ran, matching the contract:
@@ -88,7 +90,7 @@ By default events carry only a random `install_id`. An organisation that wants i
 { "telemetry": { "org": "acme-corp" } }
 ```
 
-When present it is sent as `org` (and a PostHog `company` group). Off unless you add it.
+When present it is sent as `org` (and a PostHog `company` group). Off unless you add it. The file is looked up from the session's folder upwards, so a session in a subfolder uses the closest config in its repo (configs are not merged). The lookup stops at the repo root (the folder with `.git`) and never climbs to your home folder. Outside a git repo and your home folder, it can continue up to the filesystem root.
 
 You can also set it **once at the user level** — the setup wizard stores your `org` in `~/.claude/dev-kit-telemetry/config.json`, which is used as a fallback when a repo (or a git worktree) has no `telemetry.org`. The repo value always wins if both are set.
 

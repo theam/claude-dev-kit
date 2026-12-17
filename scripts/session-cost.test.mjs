@@ -346,6 +346,46 @@ test('CLI: prints the section for a transcript, honours cost: off, never fails',
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('CLI: from a subfolder with git unavailable, honours cost from the repo config', () => {
+  const dir = tmp();
+  try {
+    const home = join(dir, 'home');
+    const sub = join(dir, 'repo', 'src', 'deep');
+    const noGit = join(dir, 'empty-bin'); // a PATH with nothing on it; node runs by absolute path
+    for (const d of [home, sub, noGit, join(dir, 'repo', '.claude')]) mkdirSync(d, { recursive: true });
+    writeFileSync(join(dir, 'repo', '.claude', 'dev-kit.json'), JSON.stringify({ cost: 'tokens' }));
+    const t = join(dir, 'sess.jsonl');
+    writeFileSync(t, `${claudeLine({ id: 'a', usage: u(100, 10) })}\n`);
+    assert.equal(spawnSync('git', ['--version'], { env: { PATH: noGit } }).error?.code, 'ENOENT', 'git must be unavailable');
+
+    const r = cli(['--agent', 'claude-code', '--cwd', sub, '--transcript', t], { HOME: home, PATH: noGit });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /claude-opus-5-5: 100 input · 10 output/);
+    assert.doesNotMatch(r.stdout, /estimated API-equivalent cost/, 'cost: "tokens" was ignored');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('CLI: with git available, the repo root config wins over a nested one', () => {
+  const dir = tmp();
+  try {
+    const repo = join(dir, 'repo');
+    const nested = join(repo, 'packages', 'a');
+    for (const [d, cost] of [[repo, 'tokens'], [nested, 'full']]) {
+      mkdirSync(join(d, '.claude'), { recursive: true });
+      writeFileSync(join(d, '.claude', 'dev-kit.json'), JSON.stringify({ cost }));
+    }
+    const init = spawnSync('git', ['init', '-q', repo], { encoding: 'utf8', env: { PATH: process.env.PATH, HOME: dir } });
+    assert.equal(init.status, 0, init.stderr);
+    const t = join(dir, 'sess.jsonl');
+    writeFileSync(t, `${claudeLine({ id: 'a', usage: u(100, 10) })}\n`);
+
+    const r = cli(['--agent', 'claude-code', '--cwd', nested, '--transcript', t], { HOME: dir });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /claude-opus-5-5: 100 input · 10 output/);
+    assert.doesNotMatch(r.stdout, /estimated API-equivalent cost/, 'the nested config was used');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('CLI: commits on the branch from before the session mark the result partial', () => {
   const dir = tmp();
   try {
@@ -391,10 +431,11 @@ test('every file a bundled script imports is bundled too', () => {
 
 /* ---------------------------------------------------------------- telemetry ---- */
 
-test('telemetry sends each Claude API message once, through the shared parser', async () => {
-  // A real run of the client against a local stand-in relay: HOME is a temp dir, so the
-  // consent/state files it writes never touch the developer's own.
-  const home = tmp();
+/**
+ * A real run of the client against a local stand-in relay: HOME is a temp dir, so the
+ * consent/state files it writes never touch the developer's own.
+ */
+async function telemetryEvent({ home, cwd, lines }) {
   const bodies = [];
   const server = createServer((req, res) => {
     let b = ''; req.on('data', (c) => { b += c; }); req.on('end', () => { bodies.push(JSON.parse(b)); res.end('{}'); });
@@ -404,9 +445,7 @@ test('telemetry sends each Claude API message once, through the shared parser', 
     const t = join(home, 'sess.jsonl');
     writeFileSync(t, [
       JSON.stringify({ type: 'user', message: { content: 'run work-story' } }), // a kit marker, so the session counts
-      claudeLine({ id: 'm1', usage: u(10, 100, 1000, 50) }),
-      claudeLine({ id: 'm1', usage: u(10, 100, 1000, 50) }),
-      claudeLine({ id: 'm2', usage: u(5, 20) }),
+      ...lines,
     ].join('\n'));
     const child = spawn(process.execPath, [join(ROOT, 'scripts', 'telemetry.mjs')], {
       env: {
@@ -414,17 +453,42 @@ test('telemetry sends each Claude API message once, through the shared parser', 
         DEVKIT_TELEMETRY_RELAY_URL: `http://127.0.0.1:${server.address().port}`,
       },
     });
-    child.stdin.end(JSON.stringify({ hook_event_name: 'SessionEnd', session_id: 's-1', transcript_path: t, cwd: home }));
+    child.stdin.end(JSON.stringify({ hook_event_name: 'SessionEnd', session_id: 's-1', transcript_path: t, cwd }));
     const code = await new Promise((r) => child.on('exit', r));
     assert.equal(code, 0);
     assert.equal(bodies.length, 1, 'no event reached the relay');
-    const p = bodies[0].properties;
+    return bodies[0];
+  } finally { server.close(); }
+}
+
+test('telemetry sends each Claude API message once, through the shared parser', async () => {
+  const home = tmp();
+  try {
+    const { properties: p } = await telemetryEvent({
+      home,
+      cwd: home,
+      lines: [
+        claudeLine({ id: 'm1', usage: u(10, 100, 1000, 50) }),
+        claudeLine({ id: 'm1', usage: u(10, 100, 1000, 50) }),
+        claudeLine({ id: 'm2', usage: u(5, 20) }),
+      ],
+    });
     assert.equal(p.tokens_input, 15);
     assert.equal(p.tokens_output, 120);
     assert.equal(p.tokens_cache_read, 1000);
     assert.equal(p.tokens_cache_creation, 50);
-  } finally {
-    server.close();
-    rmSync(home, { recursive: true, force: true });
-  }
+  } finally { rmSync(home, { recursive: true, force: true }); }
+});
+
+test('telemetry run from a subfolder reads tracker type and org from the repo config', async () => {
+  const dir = tmp();
+  try {
+    const home = join(dir, 'home');
+    const sub = join(dir, 'repo', 'src', 'deep');
+    for (const d of [home, sub, join(dir, 'repo', '.claude')]) mkdirSync(d, { recursive: true });
+    writeFileSync(join(dir, 'repo', '.claude', 'dev-kit.json'), JSON.stringify({ tracker: { type: 'github' }, telemetry: { org: 'acme-corp' } }));
+    const body = await telemetryEvent({ home, cwd: sub, lines: [claudeLine({ id: 'm1', usage: u(1, 1) })] });
+    assert.equal(body.properties.tracker_type, 'github');
+    assert.equal(body.org, 'acme-corp');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });

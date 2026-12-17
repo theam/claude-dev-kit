@@ -1,5 +1,5 @@
 ---
-description: Turn a spark (an idea, even a one-liner) into a clear product definition through a guided discovery phase, then hand it to plan-backlog. Facilitate, never decide. Usage - /plan-definition <idea text | path/to/brief.pdf | URL>
+description: Turn a spark (an idea, even a one-liner) into a clear product definition through a guided discovery phase, then hand it to plan-backlog. Facilitate, never decide. Usage - /fullstack-dev-kit:plan-definition <idea text | path/to/brief.pdf | URL>
 ---
 
 Turn the spark given in the arguments into a product definition: $ARGUMENTS

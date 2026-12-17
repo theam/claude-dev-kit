@@ -1,5 +1,6 @@
 {
-  "tracker": { "type": "github", "repo": "theam/claude-dev-kit" },
+  "tracker": { "type": "github", "repo": "theam/claude-dev-kit", "reviewState": false },
   "prHost": "github",
-  "stacks": ["node"]
+  "stacks": ["node"],
+  "knowledge": { "type": "markdown", "path": "docs/decisions" }
 }
