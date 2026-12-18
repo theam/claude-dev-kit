@@ -15,11 +15,11 @@ People read the kit's plans, PR descriptions, ticket comments and final reports,
 
 ## Decision
 
-- `verbosity` in `.claude/dev-kit.json` is `brief` (the default, also when the key is absent) or `full` (the output from before the setting). An unknown value uses `brief` with a one-line warning.
-- `--brief` / `--full` on `work-story` override it for one story. If both are given, the run stops and asks which level to use.
+- `verbosity` in `.claude/dev-kit.json` is `brief` (the default, also when the key is absent) or `full` (the output from before the setting). An unknown value uses `brief` with a one-line warning that names the value.
+- `--brief` / `--full` on `work-story` override it for one story. If both are given, the run stops and asks which level to use; as a subagent it returns that question to its caller, and with `--auto-approve` it stops and reports instead of guessing.
 - The orchestrator settles the level once, at Context, names it on the plan's first line, and hands it to `create-pr` and `issue-update`. A skill run on its own reads the config.
 - The rules for each level, and the list neither level may cut, live only in `instructions/verbosity.md`. Agents and skills point to it. `scripts/verbosity.test.mjs` fails if a skill, agent or command restates them.
-- Neither level cuts these: failed, skipped and N/A checks, security findings, risks, open questions, decisions the user must make, work done outside the plan, unmet criteria, and the PR's required parts (verification, closing line, Decisions recorded, AI badge and footer). The Cost section still follows `cost`.
+- Neither level cuts these: failed, skipped and N/A checks, security findings, risks, open questions, decisions the user must make (including opening the PR anyway when a gate fails, and the follow-ups offer), work done outside the plan, unmet criteria, the decisions recorded (in the PR and in the final report, so a run that opens no PR still shows them), and the PR's required parts (verification, closing line, Decisions recorded, AI badge and footer). The Cost section still follows `cost`.
 
 ## Reason and alternatives
 
@@ -35,3 +35,4 @@ People read the kit's plans, PR descriptions, ticket comments and final reports,
 ## History
 
 - 2026-12-18 — #227: added.
+- 2026-12-18 — #227: refined after a behaviour probe at `brief`: decisions recorded also go in the final report; a failed check is reported by name and error message, never raw output; more user decisions are never cut; both flags under a caller or `--auto-approve`.

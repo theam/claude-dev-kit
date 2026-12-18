@@ -12,7 +12,7 @@ Rules:
 
 The story is worked **in the current directory** — no worktree is created here. To run several stories in parallel, use `/fullstack-dev-kit:launch-story` first: it prepares a dedicated worktree and opens a new window, and this command runs inside it.
 
-**Verbosity.** Pass `--brief` / `--full` from the arguments to the coding-agent; they set how much the plan, the PR, the ticket comment and the final report say, for this story only (`instructions/verbosity.md`). If both are given, ask the user which level before Phase 1.
+**Verbosity.** Pass `--brief` / `--full` from the arguments to the coding-agent; they set how much the plan, the PR, the ticket comment and the final report say, for this story only (`instructions/verbosity.md`). If both are given, ask the user which level before Phase 1; with `--auto-approve`, don't ask: stop and report that both flags were given. If the coding-agent returns the level question, ask it the same way and resume the coding-agent with the answer.
 
 **Phase 1 — context and plan.** Instruct the coding-agent to fetch the ticket (and any linked designs), build its implementation plan, and RETURN the ticket summary and the whole plan as its result — telling it explicitly NOT to ask for approval itself and NOT to write any code yet.
 

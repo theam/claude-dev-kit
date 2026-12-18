@@ -5,31 +5,32 @@ How much the kit writes in the four texts a person reads during a story: the **p
 ## The level
 
 - `verbosity` in `.claude/dev-kit.json`: **`brief`** (the default, also when the key is absent) or **`full`** (the longer output the kit wrote before this setting existed).
-- **An unknown value** uses `brief`, with a one-line warning in the plan and in the final report: "`verbosity` is not `brief` or `full`; using `brief`".
-- **`--brief` / `--full`** on `work-story` override it for that story only; they never change the config. **Both given: stop and ask which level** before planning.
+- **An unknown value** uses `brief`, with a one-line warning in the plan and in the final report that names it: "`verbosity` is `<value>`, not `brief` or `full`; using `brief`".
+- **`--brief` / `--full`** on `work-story` override it for that story only; they never change the config. **Both given: stop and ask which level** before planning. As a subagent, return that question to your caller instead of asking. With `--auto-approve`, ask nothing and guess nothing: stop and report that both flags were given.
 - The orchestrator settles the level once, at Context, names it on the plan's first line, and hands it to every later step that writes one of the four texts. A skill run on its own, with no level from a caller, reads the config.
 - Setup never asks it and never writes it; write the key only when the team asks, preserving the rest of the file.
 
 ## Never cut, at either level
 
-- failed, skipped, and not-applicable checks, each with its reason or result (never raw output carrying local paths, usernames, or environment values);
+- failed, skipped, and not-applicable checks, each with its reason or result. A failed check gives its name, the failing test or check names, and the error message, with repo-relative paths; never raw output carrying local paths, usernames, or environment values;
 - security findings;
 - risks;
 - open questions;
-- decisions the user must make: the plan approval, the `knowledge-base` first-use question and decision conflicts, the review-status question;
+- decisions the user must make: the plan approval, the `knowledge-base` first-use question and decision conflicts, the review-status question, the choice to open the PR anyway when a gate fails, and the `follow-ups` offer;
 - anything done that wasn't in the plan, and any acceptance criterion not met;
+- the decisions recorded, one line each, with any unresolved decision conflicts: in the PR and in the final report, so they survive a run that opens no PR;
 - the PR's required parts: **How it was verified** (the test and gate results), the **closing line**, **Decisions recorded**, and the **AI badge and footer**. The Cost section follows `cost`, not this setting.
 
 If a level would leave one of these out, write it anyway.
 
 ## `brief`
 
-Say each thing once, in the fewest words that keep it checkable. Don't restate the ticket, narrate the steps you took, or repeat what another section already says.
+Say each thing once, in the fewest words that keep it checkable. Don't restate the ticket, narrate the steps you took, or repeat what another section already says. A **line** is one bullet or one sentence.
 
-- **Plan:** the same sections. Understanding in at most three sentences; affected areas as paths with a few words each; one line per implementation step and per test; related decisions one line each. Open questions stay whole.
-- **PR description:** Summary in at most three lines; What changed, one line per area; How it was verified, one line per gate; Notes for reviewers holds only risks and deviations; Delivery readiness only the lines that apply.
-- **Ticket comment:** one bullet per criterion delivered; one line per decision, with its reason; out of scope, one line each.
-- **Final report:** the PR URL, one line per gate, the ticket result, and risks. No recap of the plan or the diff.
+- **Plan:** the same sections. Understanding in at most three sentences; affected areas as paths with a few words each; one line per implementation step and per test; related decisions one line each. Open questions stay whole; risks, if any, follow them under **Risks**, one line each.
+- **PR description:** Summary in at most three lines; What changed, one line per area; How it was verified, one line per gate; Notes for reviewers holds only risks and deviations ("Not in the plan: none." when nothing deviated); Delivery readiness only the lines that apply.
+- **Ticket comment:** one bullet per user-facing criterion delivered (technical-only criteria, such as a changelog entry or a rebuilt bundle, are covered by the PR link, not listed); one line per decision, with its reason; out of scope, one line each.
+- **Final report:** the PR URL (or why none was opened), one line per gate, the ticket result, risks, the decisions recorded and any unresolved decision conflicts, any decision the user must make, and "Not in the plan: none." when nothing deviated. No recap of the plan or the diff.
 
 ## `full`
 

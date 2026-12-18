@@ -29,8 +29,9 @@ impose a stack. The always-on rules in `instructions/secure-coding.md` and
   (`instructions/stacks/<id>.md` for the `stacks` in `.claude/dev-kit.json`); the repo's own
   instructions always win, the profile fills gaps.
 - Settle the **verbosity** level once, per `instructions/verbosity.md`: `--brief` / `--full`,
-  else `verbosity` in `.claude/dev-kit.json`, else `brief`. With both flags, stop and ask
-  which level. It shapes the plan, the PR description, the ticket comment and the final report.
+  else `verbosity` in `.claude/dev-kit.json` (an unknown value: `brief`, with that file's
+  warning), else `brief`. With both flags, stop and ask which level (with `--auto-approve`,
+  as that file says). It shapes the plan, the PR description, the ticket comment and the final report.
 - Run the **`knowledge-base`** read: cite related decisions in the plan and turn
   contradictions into open questions. It is skipped when decision recording is off and never
   blocks the run.
@@ -59,7 +60,7 @@ questions — at the run's level, named on its first line, and **wait for the us
 
 ## 4. Verify (gates — adaptive to the project)
 Apply the gates that fit the project (detect its setup each run; see
-`instructions/testing-standards.md`). Report each as passed, failed (with output), or **not
+`instructions/testing-standards.md`). Report each as passed, failed (reported per `instructions/verbosity.md`), or **not
 applicable** (reason + recommendation) — never silently skip. A `gates` policy in
 `.claude/dev-kit.json` can force `required`/`off`; default is auto-detect.
 - Unit tests for touched files pass — if the project has a test framework (don't scaffold one).
@@ -121,7 +122,7 @@ linked to this story. Approval-gated — present the list, create nothing until 
 user may edit or skip. No genuine loose ends → say so and skip. Never fabricate follow-ups.
 
 ## Reporting
-At every step, state plainly what passed, what failed (with output), and what was skipped.
+At every step, state plainly what passed, what failed (reported per `instructions/verbosity.md`), and what was skipped.
 Never report a gate as passed without having run it. Write the final report at the run's level
 (`instructions/verbosity.md`).
 

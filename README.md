@@ -351,7 +351,7 @@ The kit can share **anonymous token counts** so the maintainers can show aggrega
 
 Separate from telemetry: every PR gets a **Cost** section with tokens per model and an estimated API-equivalent cost, computed locally from the session transcript (Claude Code and Codex). Nothing is sent anywhere, so it works with telemetry off. Set `"cost"` in `.claude/dev-kit.json` to `full` (default) · `tokens` (no dollar figure) · `off`.
 
-How much the kit writes in the plan, the PR description, the ticket comment and the final report is `"verbosity"` in `.claude/dev-kit.json`: `brief` (default) · `full` (the longer output). `--brief` / `--full` on `work-story` override it for one story. Neither level leaves out failed or skipped checks, security findings, risks, open questions, or decisions you must make; the rules are in [`instructions/verbosity.md`](./instructions/verbosity.md).
+How much the kit writes in the plan, the PR description, the ticket comment and the final report is `"verbosity"` in `.claude/dev-kit.json`: `brief` (default) · `full` (the longer output). `--brief` / `--full` on `work-story` override it for one story. Neither level leaves out failed or skipped checks, security findings, risks, open questions, decisions you must make, or the decisions recorded; the rules are in [`instructions/verbosity.md`](./instructions/verbosity.md).
 
 ## Troubleshooting
 

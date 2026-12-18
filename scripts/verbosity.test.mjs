@@ -32,9 +32,12 @@ test('verbosity: one file defines the levels, the default, the flags, and the un
     '**`brief`** (the default, also when the key is absent)',
     '**`full`**',
     'an unknown value** uses `brief`, with a one-line warning',
+    '"`verbosity` is `<value>`, not `brief` or `full`; using `brief`"',
     '**`--brief` / `--full`** on `work-story` override it for that story only',
     'never change the config',
     'both given: stop and ask which level',
+    'as a subagent, return that question to your caller',
+    'with `--auto-approve`, ask nothing and guess nothing',
     'the **plan**, the **pr description**, the **ticket comment**, and the **final report**',
   ]);
 });
@@ -43,12 +46,20 @@ test('verbosity: brief never cuts what a person must see, and the PR keeps its r
   has(RULES, [
     '## never cut, at either level',
     'failed, skipped, and not-applicable checks',
+    'a failed check gives its name, the failing test or check names, and the error message, with repo-relative paths',
     'security findings',
     'risks',
     'open questions',
     'decisions the user must make',
+    'the choice to open the pr anyway when a gate fails',
+    'the `follow-ups` offer',
     "anything done that wasn't in the plan",
     'any acceptance criterion not met',
+    'in the pr and in the final report, so they survive a run that opens no pr',
+    'a **line** is one bullet or one sentence',
+    'under **risks**, one line each',
+    '"not in the plan: none." when nothing deviated',
+    'the decisions recorded and any unresolved decision conflicts',
     '**how it was verified**',
     '**closing line**',
     '**decisions recorded**',
@@ -78,7 +89,10 @@ test('verbosity: Claude Code and Codex settle the level once and apply it to all
     "run **`create-pr`** at the run's level",
     "run **`issue-update`** at the run's level",
   ]);
-  has('commands/work-story.md', ['[--brief | --full]', 'if both are given, ask the user which level']);
+  has('commands/work-story.md', ['[--brief | --full]', 'if both are given, ask the user which level', 'returns the level question']);
+  for (const rel of ['agents/coding-agent.md', 'codex/skills/work-story/SKILL.md']) {
+    assert.equal(flat(read(rel)).includes('with output'), false, `${rel} still says a failed gate is reported "with output"`);
+  }
   for (const rel of WRITERS) has(rel, [RULES, "the run's level"]);
   has('skills/dev-kit-setup/SKILL.md', ['optional top-level `verbosity` key', RULES]);
 });
@@ -88,7 +102,7 @@ test('verbosity: nothing outside the shared file restates the level rules', () =
     'say each thing once, in the fewest words that keep it checkable',
     'understanding in at most three sentences',
     'summary in at most three lines',
-    'one bullet per criterion delivered',
+    'one bullet per user-facing criterion delivered',
     'no recap of the plan or the diff',
   ];
   has(RULES, unique);

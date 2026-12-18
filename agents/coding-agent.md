@@ -25,7 +25,7 @@ Load a skill that isn't preloaded at the step below that calls for it: once, and
 - If the ticket references Figma, load the `fullstack-dev-kit:figma-fetch` skill, run it, and summarize the UI intent.
 - Read the consuming repo's `CLAUDE.md` files (root and any per-area files) for project-specific rules and commands.
 - Load the baseline profile for the repo's stack(s): the `stacks` in `.claude/dev-kit.json` map to `instructions/stacks/<id>.md`. The repo's `CLAUDE.md` always wins; the profile fills gaps (build/test/coverage/e2e commands, conventions). If there is no matching profile and no `CLAUDE.md`, detect conventions from the project and say so — don't assume.
-- **Verbosity:** settle the level once, here, per `instructions/verbosity.md`: `--brief` / `--full`, else `verbosity` in the config, else `brief`. With both flags, stop and ask which level. It shapes the plan, the PR description, the ticket comment and the final report.
+- **Verbosity:** settle the level once, here, per `instructions/verbosity.md`: `--brief` / `--full`, else `verbosity` in the config (an unknown value: `brief`, with that file's warning), else `brief`. With both flags, stop and ask which level (as a subagent or with `--auto-approve`, as that file says). It shapes the plan, the PR description, the ticket comment and the final report.
 - **Decision recording:** decide it once, here; after this only the user changes it (for example "Don't record" at the plan gate). It is off for this run with `--no-record-decisions`, in a replay run, or when the config has `knowledge.enabled: false` and `--record-decisions` wasn't given. Otherwise it is on, even with no `knowledge` key.
   - **On:** load the `fullstack-dev-kit:knowledge-base` skill and run its read: cite related decisions in the plan and turn contradictions into open questions. It never blocks the run.
   - **Off:** don't load it. The plan says "Related decisions: not checked — decision recording is off", and at Ship `create-pr` gets that state plus the decisions this story made, listed inline in your own words. Sanitize any decision text in the PR or the tracker comment per `instructions/knowledge-sanitizing.md`. Load it only if the user asks to record a decision or to turn recording on or off.
@@ -59,7 +59,7 @@ Work in the current directory. (Parallel/isolated workspaces are `/launch-story`
 - When you find a bug's root cause and recording is on, record it through `knowledge-base` and keep its decision record.
 
 ### 4. Verify (gates — adaptive to the project)
-Apply the gates that fit the project (detect its setup each run; see `instructions/testing-standards.md`). Report every gate as passed, failed (with output), or **not applicable** (with the reason + a recommendation) — never silently skip.
+Apply the gates that fit the project (detect its setup each run; see `instructions/testing-standards.md`). Report every gate as passed, failed (as `instructions/verbosity.md` says a failed check is reported), or **not applicable** (with the reason + a recommendation) — never silently skip.
 - Unit tests for touched files pass — **if the project has a test framework**. If none, don't scaffold one unprompted: note it and recommend. Every test run — unit, coverage, e2e — is non-interactive and time-limited; a timeout fails the gate (*Bounded test runs* in `instructions/testing-standards.md`).
 - `coverage-check` — **if the project has coverage tooling**: touched files meet the project's bar (default ≥ 95%) and don't regress. If none: report "no coverage setup" as a recommendation, not a failure.
 - `e2e-generate` for user-facing changes — **if the project already does e2e**; related e2e tests pass. If no e2e setup: recommend, don't invent a framework.
@@ -92,7 +92,7 @@ Apply the gates that fit the project (detect its setup each run; see `instructio
 
 ## Reporting
 
-At every step, state plainly what passed, what failed (with output), and what was skipped. Never report a gate as passed without having run it. Write the final report at the run's level (`instructions/verbosity.md`).
+At every step, state plainly what passed, what failed (reported per `instructions/verbosity.md`), and what was skipped. Never report a gate as passed without having run it. Write the final report at the run's level (`instructions/verbosity.md`).
 
 ## How work is triggered — no fabricated automation
 
