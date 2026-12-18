@@ -17,6 +17,17 @@ The pilot used Graphify 0.9.130 from [Graphify-Labs/graphify](https://github.com
 
 **Plan phase.** Two merged stories, each planned blind from its base commit, with and without a current graph. The briefs differed only in the paragraph offering the graph. One run per cell, on Opus. The score compares the existing files each plan named with the existing files the merged PR changed.
 
+The paragraph that offered the graph, with the paths shortened:
+
+> The checkout also has a prebuilt code graph (functions, types, files, SQL tables; calls, imports, references), current for this commit. Query it from Bash, after cd into the checkout, with `<wrapper>` followed by one of: `callers NAME`, `affected NAME_OR_FILE --depth 1`, `importers FILE`, `def NAME`, `outline FILE`, `tests NAME`, `explain NAME`. Prefer it for "who depends on this symbol or file" and "what is in this file"; use text search for strings, SQL column names and docs. Never read graphify-out/ files directly (graph.json is 60 MB). The graph is a hint: confirm in the code what you rely on.
+
+Both briefs told the planner to work read-only in the checkout, with no network, `gh`, MCP or subagents, to verify every file it named, and to end with a fenced `files` block: one repo-relative path per line, `NEW ` before a file to create. Scoring:
+
+- **Truth**: the merged PR's changed files, minus those it added. A plan's `NEW ` files aren't scored.
+- **Files found**: truth files the plan's `files` block names.
+- **Precision**: of the paths in the block that exist at the base commit, the share that are truth files.
+- **Cost**: the run's token usage (input, output, cache reads, and 5-minute and 1-hour cache writes, each counted once per message) at the model's list prices.
+
 | Story | Graph | Cost | Files found | Precision |
 |---|---|---|---|---|
 | Focused feature (24 files) | no | $1.54 | 10 of 19 | 77% |
@@ -57,8 +68,10 @@ Most of that noise comes from a few very common names. Text search listed no unr
 - A git-ignored graph isn't in a new worktree, so `launch-story` and `replay-story` runs fall back to text search unless one is built there. Another checkout's graph is ruled out: it describes other code, and in a replay it can hold the original solution.
 - Committing the graph is the team's call. In the pilot `graph.json` was 60 MB, and the repo changed 215 code files in a day.
 - Not measured: a full story's cost, and `pr-review`'s findings with and without a graph. Two stories in one repo show a direction, not a precise difference.
-- Remove the opt-in if no repo shows a gain. Reconsider the default if one does, or if a review misses a dependent that text search can't find.
+- **Measurement owner:** the author of #219's pilot (`hmamonk17`), by **2027-01-15**. Replay one merged story at least twice per side from the same base commit, with and without the graph, scored as above, plus the full story's cost and the `pr-review` findings each side confirms in the code. #219 stays open for it.
+- If no repo shows a gain by then, propose removing the opt-in. Reconsider the default if one does, or if a review misses a dependent that text search can't find.
 
 ## History
 
 - 2026-12-17 — #219: added, after the pilot.
+- 2026-12-18 — #219: the pilot's graph paragraph and scoring, and an owner and date for the measurement, added after review.

@@ -18,7 +18,7 @@ Read `codeGraph` in `.claude/dev-kit.json`:
 
 Then check, from the root of the working tree you are in:
 
-1. `graphify-out/graph.json` exists **in this working tree**. Never use another checkout's graph: it describes other code, and in a replay run it can hold the original solution.
+1. `graphify-out/graph.json` is a regular file **in this working tree**, and neither `graphify-out` nor `graph.json` is a symlink: `test -f graphify-out/graph.json && ! test -L graphify-out && ! test -L graphify-out/graph.json`. Treat a symlink as a missing graph. Never use another checkout's graph: it describes other code, and in a replay run it can hold the original solution.
 2. The `graphify` command runs (`graphify --version`).
 
 If either fails, say it in one line ("Code graph: on, but `graphify-out/graph.json` isn't in this worktree; using text search") and go on without it. A missing graph never blocks a step.
@@ -38,15 +38,15 @@ git ls-files --others --exclude-standard -- ':!graphify-out'
 
 ## 3. Look things up
 
-Ask about one symbol or file at a time:
+Ask about one symbol or file at a time, from the root of the working tree. Every lookup names this tree's graph with `--graph graphify-out/graph.json`, because without it Graphify reads `$GRAPHIFY_OUT/graph.json` when that variable is set, which can be another checkout's graph. Every lookup also sets `GRAPHIFY_NO_AUTO_REFRESH=1`, because otherwise Graphify may first rewrite its own agent skills in the user's home folder.
 
 | To find | Run |
 |---|---|
-| Call sites of a function or method | `graphify callers '<name>'` |
-| Everything that uses a type, constant, or class | `graphify affected '<name>' --depth 1` |
-| Files that import a file | `graphify importers '<path>'` |
-| Tests that exercise a symbol | `graphify tests '<name>'` |
-| Where a name is defined | `graphify def '<name>'` |
+| Call sites of a function or method | `GRAPHIFY_NO_AUTO_REFRESH=1 graphify callers '<name>' --graph graphify-out/graph.json` |
+| Everything that uses a type, constant, or class | `GRAPHIFY_NO_AUTO_REFRESH=1 graphify affected '<name>' --depth 1 --graph graphify-out/graph.json` |
+| Files that import a file | `GRAPHIFY_NO_AUTO_REFRESH=1 graphify importers '<path>' --graph graphify-out/graph.json` |
+| Tests that exercise a symbol | `GRAPHIFY_NO_AUTO_REFRESH=1 graphify tests '<name>' --graph graphify-out/graph.json` |
+| Where a name is defined | `GRAPHIFY_NO_AUTO_REFRESH=1 graphify def '<name>' --graph graphify-out/graph.json` |
 
 - **An empty answer is not "no dependents".** `callers` on a type or constant prints nothing and exits 0. Use `affected` for those, and confirm with a text search.
 - **Fields aren't in the graph.** For a renamed or removed field, object key, enum value, or string, the lookups show who uses the type, not who sets or reads the field. Search the text for its name.
