@@ -10,6 +10,9 @@ PR merges and the tag is published. Pull requests add entries under
 
 ## [Unreleased]
 
+### Added
+- **Plans and reviews can use a code graph the repo already has (#219).** Set `"codeGraph": "graphify"` in `.claude/dev-kit.json`, and the plan step of a story and `pr-review` look up callers, dependents and tests in the repo's Graphify graph through the new `code-graph` skill. Every hit is checked in the code before it shapes a plan or a finding, an empty answer never clears anything, and the plan or review says how old the graph is. It is off by default: a pilot found no saving and no better plans, and the decision record has the figures. The kit never installs Graphify and never builds or updates a graph. Lookups read only this working tree's graph (`--graph graphify-out/graph.json`, never `GRAPHIFY_OUT` or a symlinked graph) and don't let Graphify refresh its own files. Whether or not the switch is on, `pr-review` reads a PR's code changes without the large graph files, lists the folder's files with one `git diff --name-status` call and never puts a name from the PR into a command, treats only the files Graphify writes as generated and only when the base branch already tracks them or says so, always reads the diff of `GRAPH_REPORT.md`, and searches a changed `graph.json` for prose in its labels.
+
 ## [0.23.0] - 2026-12-18
 
 ### Added
