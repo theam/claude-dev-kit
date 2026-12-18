@@ -97,6 +97,30 @@ test('verbosity: Claude Code and Codex settle the level once and apply it to all
   has('skills/dev-kit-setup/SKILL.md', ['optional top-level `verbosity` key', RULES]);
 });
 
+test('verbosity: a brief PR keeps the follow-ups source, says each decision once, and the open-anyway choice reaches the user', () => {
+  has(RULES, [
+    'saying what was delivered without repeating the decisions (they are in **decisions recorded**)',
+    'notes for reviewers holds only risks, deviations',
+    'and out-of-scope notes or follow-ups, one line each',
+  ]);
+  // coding-agent step 8 reads its loose ends from the PR's out-of-scope notes.
+  has('agents/coding-agent.md', ['out-of-scope notes in the pr']);
+  has('agents/coding-agent.md', [
+    "the pr waits on the user's choice to open it anyway",
+    'return that question with the failed gate to your caller',
+    "with `--auto-approve`, don't ask and don't open the pr: stop and report the failed gate",
+  ]);
+  has('commands/work-story.md', [
+    'returns the open-anyway question',
+    'resume it with the answer',
+    "with `--auto-approve` don't ask: no pr is opened",
+  ]);
+  has('codex/skills/work-story/SKILL.md', [
+    'ask the user whether to open the pr anyway',
+    "with `--auto-approve`, don't ask and don't open the pr: stop and report the failed gate",
+  ]);
+});
+
 test('verbosity: nothing outside the shared file restates the level rules', () => {
   const unique = [
     'say each thing once, in the fewest words that keep it checkable',

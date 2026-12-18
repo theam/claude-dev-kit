@@ -82,6 +82,7 @@ Apply the gates that fit the project (detect its setup each run; see `instructio
 - Then stop after self-review: no `create-pr`, no `issue-update`, no `follow-ups`, no push. Return the plan, the gate report, and the `pr-review` and security findings as your result.
 
 ### 6. Ship
+- If a gate that applies failed, the PR waits on the user's choice to open it anyway: as a subagent, return that question with the failed gate to your caller and stop until it resumes you with the answer. With `--auto-approve`, don't ask and don't open the PR: stop and report the failed gate.
 - Publish any knowledge-base connector drafts (they passed the security pass; `pr-fixer` never publishes during self-review). Then, with steps 4 and 5 finished, load the `fullstack-dev-kit:create-pr` skill and run it at the run's level, with every decision record (location, action, trimmed kinds), and the team choice if this run committed one, for its "Decisions recorded" section — from the records, not the diff. Report **the PR URL `create-pr` actually returned** — never a PR number remembered from earlier in the session (that PR may be closed/merged; claiming you posted to it is a false report). If a PR for the branch already exists, `create-pr` updates the open one rather than duplicating. Report verification evidence and follow-up risks.
 
 ### 7. Update the ticket

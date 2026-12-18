@@ -102,6 +102,10 @@ Run **`pr-review`** on the full diff. Fix blocking findings (its counterpart pla
   the plan, the gate report, and the `pr-review` and security findings back to `replay-story`.
 
 ## 6. Ship
+If a gate that applies failed, ask the user whether to open the PR anyway, naming the failed
+gate, and wait for the answer. With `--auto-approve`, don't ask and don't open the PR: stop and
+report the failed gate.
+
 Publish any knowledge-base connector drafts (they passed the security pass; the self-review
 `fix-pr` pass never publishes), then run **`create-pr`** at the run's level, with every decision record (location,
 action, trimmed kinds), and the team choice if this run committed one, for its "Decisions
