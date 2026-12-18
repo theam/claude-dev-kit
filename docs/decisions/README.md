@@ -6,6 +6,10 @@ Generated from the entries in this folder and rebuilt on every write. Do not edi
 
 - [`.claude/dev-kit.json` is looked up by walking up, within the repo](config/dev-kit-json-lookup.md) — accepted — #152
 
+## knowledge-base
+
+- [An inherited connector audience is sanitized from the sharing known in the run](knowledge-base/inherited-audience-per-run.md) — accepted — #141
+
 ## orchestration
 
 - [Story steps stay inline on the session's model; model tiers were tried and dropped](orchestration/model-tiers-dropped.md) — accepted — #189, #214
