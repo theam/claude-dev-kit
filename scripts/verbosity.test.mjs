@@ -134,6 +134,13 @@ test('verbosity: the self-review and security pass are always reported, and deci
   ]);
 });
 
+test('verbosity: brief shortens the writing, not the thinking', () => {
+  has(RULES, [
+    '`brief` changes how much is written, never what is decided: weigh the same tests, risks and options as at `full`, then write them shorter.',
+    "the tests say whether new code gets its own tests, with a reason when it doesn't",
+  ]);
+});
+
 test('verbosity: nothing outside the shared file restates the level rules', () => {
   const unique = [
     'say each thing once, in the fewest words that keep it checkable',
