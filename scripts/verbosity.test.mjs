@@ -121,6 +121,19 @@ test('verbosity: a brief PR keeps the follow-ups source, says each decision once
   ]);
 });
 
+test('verbosity: the self-review and security pass are always reported, and decisions survive recording off', () => {
+  has(RULES, [
+    "the self-review (`pr-review`) verdict and the security-pass result, each on its own line in **how it was verified** and among the final report's gate lines",
+    '**how it was verified** (the test and gate results, the self-review and security pass included)',
+    'how it was verified, one line per gate, the self-review and the security pass included',
+    'one line per gate (the self-review and the security pass included)',
+    'with recording on: the decisions recorded, one line each',
+    "with recording off: the pr's **decisions recorded** section lists the decisions taken, one line each",
+    'the final report says in one line that recording was off and points to it (with no pr, the final report lists them)',
+    "(recording off: one line saying so and pointing to the pr's decisions)",
+  ]);
+});
+
 test('verbosity: nothing outside the shared file restates the level rules', () => {
   const unique = [
     'say each thing once, in the fewest words that keep it checkable',
