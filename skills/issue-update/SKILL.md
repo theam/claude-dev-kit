@@ -17,7 +17,7 @@ Close the loop: after the code ships, the tracker must reflect it without anyone
 
 **Audience: product owners and other non-technical readers.** The comment explains what was delivered and why, in user terms — no test counts, coverage percentages, lint, or tooling jargon. All technical evidence lives in the PR, which is linked.
 
-Post a comment (via the adapter below) containing:
+Post a comment (via the adapter below), written at the run's level per `instructions/verbosity.md` (the caller's, else the config), containing:
 
 ```
 Pull request: <PR URL>

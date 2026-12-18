@@ -28,6 +28,9 @@ impose a stack. The always-on rules in `instructions/secure-coding.md` and
 - Read the repo's project instructions and load the baseline stack profile
   (`instructions/stacks/<id>.md` for the `stacks` in `.claude/dev-kit.json`); the repo's own
   instructions always win, the profile fills gaps.
+- Settle the **verbosity** level once, per `instructions/verbosity.md`: `--brief` / `--full`,
+  else `verbosity` in `.claude/dev-kit.json`, else `brief`. With both flags, stop and ask
+  which level. It shapes the plan, the PR description, the ticket comment and the final report.
 - Run the **`knowledge-base`** read: cite related decisions in the plan and turn
   contradictions into open questions. It is skipped when decision recording is off and never
   blocks the run.
@@ -36,7 +39,7 @@ impose a stack. The always-on rules in `instructions/secure-coding.md` and
 Validate assumptions against the running product when feasible (boot the app / exercise the
 flow) before writing the plan. Then present, **in the chat**, the ticket summary and a full
 plan — Understanding, Affected areas, numbered Implementation steps, Test plan, Open
-questions — and **wait for the user's explicit approval**. Write no code until they approve
+questions — at the run's level, named on its first line, and **wait for the user's explicit approval**. Write no code until they approve
 (unless the invocation says the plan is pre-approved, e.g. an automated run).
 - **Decisions** (`knowledge-base`): when the story has a decision to record, recording is on,
   and no destination is chosen, ask the first-use question (adapters found / Markdown /
@@ -99,7 +102,7 @@ Run **`pr-review`** on the full diff. Fix blocking findings (its counterpart pla
 
 ## 6. Ship
 Publish any knowledge-base connector drafts (they passed the security pass; the self-review
-`fix-pr` pass never publishes), then run **`create-pr`** with every decision record (location,
+`fix-pr` pass never publishes), then run **`create-pr`** at the run's level, with every decision record (location,
 action, trimmed kinds), and the team choice if this run committed one, for its "Decisions
 recorded" section — from the records, not the diff. Report **the PR URL `create-pr` actually
 returned** — never a PR number remembered from earlier in the session (it may be closed/merged; claiming you posted
@@ -107,7 +110,7 @@ to it is a false report). `create-pr` updates an existing open PR for the branch
 duplicating. Report the verification evidence and any follow-up risks.
 
 ## 7. Update the ticket
-Run **`issue-update`**: comment a product-facing summary (plain language) plus the PR link,
+Run **`issue-update`** at the run's level: comment a product-facing summary (plain language) plus the PR link,
 and transition the ticket to the team's review status (unless `tracker.reviewState` is
 `false`: then report the skip). The story isn't done until the tracker reflects it.
 
@@ -119,7 +122,8 @@ user may edit or skip. No genuine loose ends → say so and skip. Never fabricat
 
 ## Reporting
 At every step, state plainly what passed, what failed (with output), and what was skipped.
-Never report a gate as passed without having run it.
+Never report a gate as passed without having run it. Write the final report at the run's level
+(`instructions/verbosity.md`).
 
 ## How work is triggered — no fabricated automation
 You work a story **interactively, in this session** — that is the only trigger the kit provides.

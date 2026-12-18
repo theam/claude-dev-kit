@@ -1,0 +1,113 @@
+/*
+ * Verbosity (#227). `brief` (default) or `full` sets how much the kit writes in the plan,
+ * the PR description, the ticket comment and the final report. The rules for each level
+ * live in one file, instructions/verbosity.md; the orchestrators and skills point to it
+ * and never restate it. `brief` never drops what a person must see. The two longest
+ * skills were cut by at least 25% with no rule removed, and the ceilings below keep them
+ * there. Phrase presence, not byte-identical prose.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');
+const flat = (text) => text.toLowerCase().replace(/\s+/g, ' ');
+const RULES = 'instructions/verbosity.md';
+
+const has = (rel, phrases) => {
+  const text = flat(read(rel));
+  for (const phrase of phrases) {
+    assert.ok(text.includes(phrase.toLowerCase()), `${rel} is missing ${JSON.stringify(phrase)}`);
+  }
+};
+
+const ORCHESTRATORS = ['agents/coding-agent.md', 'codex/skills/work-story/SKILL.md', 'commands/work-story.md'];
+const WRITERS = ['skills/create-pr/SKILL.md', 'skills/issue-update/SKILL.md'];
+
+test('verbosity: one file defines the levels, the default, the flags, and the unknown-value warning', () => {
+  has(RULES, [
+    '**`brief`** (the default, also when the key is absent)',
+    '**`full`**',
+    'an unknown value** uses `brief`, with a one-line warning',
+    '**`--brief` / `--full`** on `work-story` override it for that story only',
+    'never change the config',
+    'both given: stop and ask which level',
+    'the **plan**, the **pr description**, the **ticket comment**, and the **final report**',
+  ]);
+});
+
+test('verbosity: brief never cuts what a person must see, and the PR keeps its required parts', () => {
+  has(RULES, [
+    '## never cut, at either level',
+    'failed, skipped, and not-applicable checks',
+    'security findings',
+    'risks',
+    'open questions',
+    'decisions the user must make',
+    "anything done that wasn't in the plan",
+    'any acceptance criterion not met',
+    '**how it was verified**',
+    '**closing line**',
+    '**decisions recorded**',
+    '**ai badge and footer**',
+    'write it anyway',
+  ]);
+  // The template keeps every required part whatever the level.
+  has('skills/create-pr/SKILL.md', ['### How it was verified', '### Decisions recorded', '<closing line', 'Generated with [Claude Code]', '![AI-generated]']);
+});
+
+test('verbosity: Claude Code and Codex settle the level once and apply it to all four texts', () => {
+  for (const rel of ORCHESTRATORS) has(rel, ['--brief', '--full', RULES, "the run's level"]);
+  for (const rel of ['agents/coding-agent.md', 'codex/skills/work-story/SKILL.md']) {
+    has(rel, [
+      'stop and ask which level',
+      'the plan, the pr description, the ticket comment and the final report',
+      "write the final report at the run's level",
+    ]);
+  }
+  has('agents/coding-agent.md', [
+    'the plan names its level on its first line',
+    "`fullstack-dev-kit:create-pr` skill and run it at the run's level",
+    "`fullstack-dev-kit:issue-update` skill and run it at the run's level",
+  ]);
+  has('codex/skills/work-story/SKILL.md', [
+    "at the run's level, named on its first line",
+    "run **`create-pr`** at the run's level",
+    "run **`issue-update`** at the run's level",
+  ]);
+  has('commands/work-story.md', ['[--brief | --full]', 'if both are given, ask the user which level']);
+  for (const rel of WRITERS) has(rel, [RULES, "the run's level"]);
+  has('skills/dev-kit-setup/SKILL.md', ['optional top-level `verbosity` key', RULES]);
+});
+
+test('verbosity: nothing outside the shared file restates the level rules', () => {
+  const unique = [
+    'say each thing once, in the fewest words that keep it checkable',
+    'understanding in at most three sentences',
+    'summary in at most three lines',
+    'one bullet per criterion delivered',
+    'no recap of the plan or the diff',
+  ];
+  has(RULES, unique);
+  const files = [
+    ...['agents', 'commands'].flatMap((d) => readdirSync(join(ROOT, d)).map((f) => `${d}/${f}`)),
+    ...['skills', 'codex/skills'].flatMap((d) => readdirSync(join(ROOT, d)).map((s) => `${d}/${s}/SKILL.md`)),
+  ];
+  for (const rel of files) {
+    const text = flat(read(rel));
+    for (const phrase of unique) assert.equal(text.includes(phrase), false, `${rel} restates ${JSON.stringify(phrase)}`);
+  }
+});
+
+test('verbosity: knowledge-base and create-pr stay at least 25% shorter than before #227', () => {
+  // Word counts (wc -w) on main at 2098994: knowledge-base 4,011, create-pr 1,619.
+  // Raising a ceiling needs a reason in the PR.
+  const words = (rel) => read(rel).split(/\s+/).filter(Boolean).length;
+  for (const [rel, ceiling] of [['skills/knowledge-base/SKILL.md', 3008], ['skills/create-pr/SKILL.md', 1214]]) {
+    const n = words(rel);
+    assert.ok(n <= ceiling, `${rel} has ${n} words; the ceiling is ${ceiling}`);
+  }
+});
