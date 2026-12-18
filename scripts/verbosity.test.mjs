@@ -128,9 +128,10 @@ test('verbosity: the self-review and security pass are always reported, and deci
     'how it was verified, one line per gate, the self-review and the security pass included',
     'one line per gate (the self-review and the security pass included)',
     'with recording on: the decisions recorded, one line each',
-    "with recording off: the pr's **decisions recorded** section lists the decisions taken, one line each",
-    'the final report says in one line that recording was off and points to it (with no pr, the final report lists them)',
-    "(recording off: one line saying so and pointing to the pr's decisions)",
+    "the pr's **decisions recorded** section lists the decisions taken, one line each",
+    'with recording off, or no knowledge base chosen yet: the pr',
+    'the final report says in one line why nothing was recorded and points to it (with no pr, the final report lists them)',
+    "(recording off or no knowledge base chosen: one line saying so and pointing to the pr's decisions)",
   ]);
 });
 
@@ -168,4 +169,138 @@ test('verbosity: knowledge-base and create-pr stay at least 25% shorter than bef
     const n = words(rel);
     assert.ok(n <= ceiling, `${rel} has ${n} words; the ceiling is ${ceiling}`);
   }
+});
+
+const section = (rel, start, end) => {
+  const text = flat(read(rel));
+  const from = text.indexOf(start.toLowerCase());
+  const to = end ? text.indexOf(end.toLowerCase(), from + 1) : text.length;
+  assert.ok(from !== -1 && to > from, `${rel} has no section ${JSON.stringify(start)}`);
+  return text.slice(from, to);
+};
+const inSection = (rel, start, end, phrases) => {
+  const text = section(rel, start, end);
+  for (const phrase of phrases) {
+    assert.ok(text.includes(phrase.toLowerCase()), `${rel} ${JSON.stringify(start)} is missing ${JSON.stringify(phrase)}`);
+  }
+};
+
+test('verbosity: each never-cut item sits in the never-cut list, and the list applies per text', () => {
+  inSection(RULES, '## never cut, at either level', '## `brief`', [
+    '- failed, skipped, and not-applicable checks',
+    '- security findings;',
+    "- the self-review (`pr-review`) verdict and the security-pass result",
+    '- risks;',
+    '- open questions;',
+    '- decisions the user must make:',
+    "- anything done that wasn't in the plan, and any acceptance criterion not met;",
+    '- the decisions.',
+    "- the pr's required parts:",
+    'write it anyway, in the text that carries it',
+    'the ticket comment keeps its product-facing scope (`issue-update`)',
+  ]);
+});
+
+test('verbosity: a skill run on its own states its level in its reply only', () => {
+  has(RULES, [
+    'a skill run on its own, with no level from a caller, reads the config and states the level it used in one line of its reply to the user ("verbosity: brief")',
+    'with an unknown value, that line is the warning above',
+    'that line goes only in the reply, never in the pr body or the ticket comment',
+    'in a story it goes in the plan and in the final report',
+  ]);
+});
+
+test('verbosity: the orchestrators point to the shared file and never restate the order or the default', () => {
+  for (const rel of ['agents/coding-agent.md', 'codex/skills/work-story/SKILL.md']) {
+    has(rel, ['settle the level once, here, per `instructions/verbosity.md`']);
+  }
+  for (const rel of ORCHESTRATORS) {
+    const text = flat(read(rel));
+    for (const chain of ['else `brief`', 'else `full`', 'else `verbosity`', 'else the config', 'else verbosity']) {
+      assert.equal(text.includes(chain), false, `${rel} restates the resolution order (${JSON.stringify(chain)})`);
+    }
+    assert.doesNotMatch(text, /default[^.;\n]{0,40}`(brief|full)`|`(brief|full)`[^.;\n]{0,40}default/, `${rel} names a default level`);
+  }
+  // Writers name only the shared file, not the order.
+  for (const rel of WRITERS) assert.equal(flat(read(rel)).includes("the caller's, else the config"), false, `${rel} restates the order`);
+});
+
+test('verbosity: the command hands the flags on, and every plan gate shows the WHOLE plan', () => {
+  has('commands/work-story.md', ['pass `--brief` / `--full` from the arguments to the coding-agent']);
+  has('agents/coding-agent.md', ["the whole plan (at the run's level)"]);
+  has('codex/skills/work-story/SKILL.md', ['the ticket summary and the whole plan']);
+  has('commands/work-story.md', ["the coding-agent's whole plan (at its level), verbatim"]);
+  has('commands/replay-story.md', ['print the whole plan in the chat first']);
+  for (const rel of [...ORCHESTRATORS, 'commands/replay-story.md']) {
+    const text = flat(read(rel));
+    for (const weak of ['a full plan', 'the full plan', 'summary of the plan']) {
+      assert.equal(text.includes(weak), false, `${rel} weakens the plan gate (${JSON.stringify(weak)})`);
+    }
+  }
+});
+
+test('verbosity: a failed security pass means no PR and is never offered open-anyway', () => {
+  has(RULES, ['never offered for a security pass with blocking findings']);
+  for (const rel of ['agents/coding-agent.md', 'codex/skills/work-story/SKILL.md']) {
+    has(rel, ['a security pass with blocking findings means no pr, and no open-anyway choice']);
+  }
+  has('commands/work-story.md', ['never the security pass, which means no pr']);
+  has('skills/create-pr/SKILL.md', ['never over blocking security findings', 'the security pass with no blocking findings (**always applies**)']);
+});
+
+test('verbosity: create-pr keeps its preconditions, closing-line read-back, Delivery readiness lines and label fallback', () => {
+  const CP = 'skills/create-pr/SKILL.md';
+  inSection(CP, '## preconditions', '## branch & commit', [
+    'unit tests for touched files (*with a test framework*)',
+    '`coverage-check` (*with coverage tooling*',
+    '`e2e-generate` ran for user-facing changes',
+    'lint on touched files',
+    'self-review with no unresolved blocking findings',
+    'the security pass with no blocking findings (**always applies**)',
+    'not applicable, recommend adding',
+  ]);
+  inSection(CP, '### delivery readiness', '<closing line', [
+    '<only the lines that apply',
+    "- rollback: safe to revert alone? flag anything that isn't.",
+    '- migrations: reversible and live-db safe?',
+    '- config/secrets: safe defaults; nothing required-but-undocumented.',
+    '- docs/contract:',
+    '- breaking change / feature flag: called out.',
+  ]);
+  has(CP, [
+    'on github, after creating or updating, read it back',
+    'if it is still missing, report it — never loop',
+    '**verify it stuck** (`gh pr view <url> --json labels`',
+    'labels[]=ai-generated',
+    'if none works, skip silently',
+  ]);
+});
+
+test('verbosity: knowledge-base keeps the rules the shortening must not lose', () => {
+  const KB = 'skills/knowledge-base/SKILL.md';
+  has(KB, [
+    // §1 on request
+    'sets `knowledge.enabled: true` and, with no `type`, asks where right then (§2)',
+    'say recording is off and how to turn it on',
+    'while on, record it now through §6',
+    // §2 exception to the plan gate
+    'never a separate pause (a "turn on decision recording" request asks right then)',
+    // §3
+    'if nothing qualifies, record nothing and say so',
+    // §4 ADR folder
+    'leave its existing records as they are',
+    // §6
+    'same decision, more detail, no contradiction',
+    'in the story flow, by the orchestrator at ship, never `fix-pr` during self-review',
+    'choosing a connector is consent to publish sanitized entries',
+    'in the main conversation, show the drafts first',
+    'a subagent lists them in its report',
+    // §7 no destination chosen lists the decisions
+    '"nothing recorded — no knowledge base chosen yet", then list this story\'s decisions inline',
+  ]);
+  inSection(KB, '- **index.** one document named `decisions-index`', '- **publish**', [
+    '(markdown when it takes markdown)',
+    '`<title> — accepted — <stories> — <link or id>`',
+    'superseded after with `superseded by <title>`',
+  ]);
 });

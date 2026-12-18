@@ -28,17 +28,15 @@ impose a stack. The always-on rules in `instructions/secure-coding.md` and
 - Read the repo's project instructions and load the baseline stack profile
   (`instructions/stacks/<id>.md` for the `stacks` in `.claude/dev-kit.json`); the repo's own
   instructions always win, the profile fills gaps.
-- Settle the **verbosity** level once, per `instructions/verbosity.md`: `--brief` / `--full`,
-  else `verbosity` in `.claude/dev-kit.json` (an unknown value: `brief`, with that file's
-  warning), else `brief`. With both flags, stop and ask which level (with `--auto-approve`,
-  as that file says). It shapes the plan, the PR description, the ticket comment and the final report.
+- **Verbosity:** settle the level once, here, per `instructions/verbosity.md`. With both
+  `--brief` and `--full`, stop and ask which level (with `--auto-approve`, as that file says). It shapes the plan, the PR description, the ticket comment and the final report.
 - Run the **`knowledge-base`** read: cite related decisions in the plan and turn
   contradictions into open questions. It is skipped when decision recording is off and never
   blocks the run.
 
 ## 2. Plan — WAIT FOR APPROVAL
 Validate assumptions against the running product when feasible (boot the app / exercise the
-flow) before writing the plan. Then present, **in the chat**, the ticket summary and a full
+flow) before writing the plan. Then present, **in the chat**, the ticket summary and the WHOLE
 plan — Understanding, Affected areas, numbered Implementation steps, Test plan, Open
 questions — at the run's level, named on its first line, and **wait for the user's explicit approval**. Write no code until they approve
 (unless the invocation says the plan is pre-approved, e.g. an automated run).
@@ -102,8 +100,9 @@ Run **`pr-review`** on the full diff. Fix blocking findings (its counterpart pla
   the plan, the gate report, and the `pr-review` and security findings back to `replay-story`.
 
 ## 6. Ship
-If a gate that applies failed, ask the user whether to open the PR anyway, naming the failed
-gate, and wait for the answer. With `--auto-approve`, don't ask and don't open the PR: stop and
+A security pass with blocking findings means no PR, and no open-anyway choice. If another gate
+that applies failed, ask the user whether to open the PR anyway, naming the failed gate, and wait
+for the answer. With `--auto-approve`, don't ask and don't open the PR: stop and
 report the failed gate.
 
 Publish any knowledge-base connector drafts (they passed the security pass; the self-review

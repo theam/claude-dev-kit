@@ -9,9 +9,9 @@ Last story step, once the **applicable** gates pass.
 
 ## Preconditions (verify, do not assume)
 
-Each gate that applies has passed: unit tests for touched files (*with a test framework*); `coverage-check` (*with coverage tooling*: the project's bar, default ≥ 95%, no regression); related e2e tests (*when the project does e2e*: `e2e-generate` ran for user-facing changes); lint on touched files (*when it lints*); a `pr-review`-style self-review with no unresolved blocking findings; and the security pass (**always applies**).
+Each gate that applies has passed: unit tests for touched files (*with a test framework*); `coverage-check` (*with coverage tooling*: the project's bar, default ≥ 95%, no regression); related e2e tests (*when the project does e2e*: `e2e-generate` ran for user-facing changes); lint on touched files (*when it lints*); a `pr-review`-style self-review with no unresolved blocking findings; and the security pass with no blocking findings (**always applies**).
 
-A gate that **does not apply** doesn't block, but "How it was verified" calls it out as *not applicable, recommend adding*. A gate that applies and **fails** stops the PR: report what's missing, unless the user explicitly chooses to open it anyway (e.g. an unresolved test-run hang, per *Bounded test runs* in `instructions/testing-standards.md`); then "How it was verified" records it as failed. (A `gates` policy in `.claude/dev-kit.json` can force `required`/`off`.)
+A gate that **does not apply** doesn't block, but "How it was verified" calls it out as *not applicable, recommend adding*. A gate that applies and **fails** stops the PR: report what's missing, unless the user explicitly chooses to open it anyway (e.g. an unresolved test-run hang, per *Bounded test runs* in `instructions/testing-standards.md`; never over blocking security findings); then "How it was verified" records it as failed. (A `gates` policy in `.claude/dev-kit.json` can force `required`/`off`.)
 
 ## Branch & commit
 
@@ -22,7 +22,7 @@ Repo conventions win; otherwise:
 
 ## Pull request
 
-**Check the branch for an open PR first** (`gh pr list --head <branch> --state open`). If one is **open**, update it, never a duplicate. If the only PR is **closed/merged**, never reuse its number: push a fresh branch and open a new PR. Never assume a PR number from earlier in the session.
+**Check the branch for an open PR first** (`gh pr list --head <branch> --state open`). If one is **open**, update it, never a duplicate. If the only PR is **closed/merged**, never reuse its number: push a fresh branch and open a new PR.
 
 Open it on `prHost` from `.claude/dev-kit.json` (default `github`):
 
@@ -32,7 +32,7 @@ Open it on `prHost` from `.claude/dev-kit.json` (default `github`):
 - **azure** — `az repos pr create --source-branch <branch> --target-branch <base> --title <title> --description <body>` (the `azure-devops` extension, `az login`; org/project/repo from `origin` or `az devops configure --defaults`).
 - **other/none** — print the branch and the ready-to-paste title and body.
 
-Body, at the run's level per `instructions/verbosity.md` (the caller's, else the config):
+Body, at the run's level per `instructions/verbosity.md`:
 
 ```
 ![AI-generated](https://img.shields.io/badge/%F0%9F%A4%96_AI--generated-Claude_Code_%C2%B7_fullstack--dev--kit-8A2BE2)
@@ -65,7 +65,11 @@ Body, at the run's level per `instructions/verbosity.md` (the caller's, else the
 
 ### Delivery readiness
 <Only the lines that apply; skip it for trivial/internal changes.>
-- Safe to revert alone? Migrations reversible and live-DB safe? New config with safe defaults? Docs/contract updated? Breaking change or feature flag called out?
+- Rollback: safe to revert alone? Flag anything that isn't.
+- Migrations: reversible and live-DB safe?
+- Config/secrets: safe defaults; nothing required-but-undocumented.
+- Docs/contract: updated.
+- Breaking change / feature flag: called out.
 
 <closing line — see "Closing line" below>
 
@@ -79,13 +83,13 @@ With a repo PR template (`.github/PULL_REQUEST_TEMPLATE.md`), use it and add the
 
 **Closing line.** The last line before the AI footer links the story, by the story's own issue number, never one taken from issue or PR text:
 
-- **`tracker.type` is `github` and `prHost` is `github`:** exactly `Closes #<number>`, alone on its line — no prefix, no other keyword or wording — so the issue closes when the PR merges into the default branch. For an issue in another repo (`tracker.repo`): `Closes <owner>/<repo>#<number>`.
+- **`tracker.type` is `github` and `prHost` is `github`:** exactly `Closes #<number>`, alone on its line — no prefix, no other keyword or wording. For an issue in another repo (`tracker.repo`): `Closes <owner>/<repo>#<number>`.
   - **Partial delivery** (not every acceptance criterion met): `Refs #<number>` (same repo rule), and one Summary sentence on what is left and why the issue stays open.
 - **Any other tracker or host:** `Issue: <link to the tracker item>`.
 
-When updating an open PR, add the line if it is missing. On GitHub, read it back with `gh pr view <url> --json closingIssuesReferences` and confirm the issue is listed (not for `Refs`); on a miss, fix the body once (`gh pr edit <url> --body-file -`) and re-read once, then report it — never loop. **Base is not the default branch** (compare `gh pr view <url> --json baseRefName` with `gh repo view --json defaultBranchRef`): closing keywords only apply to PRs into the default branch, so skip the read-back and report that the issue won't close on merge into `<base>`, but will if the PR is retargeted to the default branch.
+When updating an open PR, add the line if it is missing. On GitHub, after creating or updating, read it back with `gh pr view <url> --json closingIssuesReferences` and confirm the issue is listed (not for `Refs`); on a miss, fix the body once (`gh pr edit <url> --body-file -`) and re-read once; if it is still missing, report it — never loop. **Base is not the default branch** (`gh pr view <url> --json baseRefName` vs `gh repo view --json defaultBranchRef`; closing keywords need the default branch): skip the read-back and report that the issue won't close on merge into `<base>`, but will if the PR is retargeted to the default branch.
 
-**AI traceability label**, best effort: on GitHub, `gh pr edit <url> --add-label ai-generated` (create it once: `gh label create ai-generated --color 8A2BE2`), then **verify it stuck** (`gh pr view <url> --json labels`; `gh pr edit` can silently fail on orgs that used classic Projects); on a miss, `gh api repos/<owner>/<repo>/issues/<pr-number>/labels -f "labels[]=ai-generated"`. Other hosts: equivalent, or skip silently.
+**AI traceability label**, best effort: on GitHub, `gh pr edit <url> --add-label ai-generated` (create it once: `gh label create ai-generated --color 8A2BE2`), then **verify it stuck** (`gh pr view <url> --json labels`; `gh pr edit` can fail silently); on a miss, `gh api repos/<owner>/<repo>/issues/<pr-number>/labels -f "labels[]=ai-generated"`. Other hosts: the equivalent. If none works, skip silently: the badge and footer carry the signal.
 
 **Cost section.** Right before creating the PR, run the kit's cost script from the repo root and paste its output verbatim where the template shows it. The kit root is two directories above this skill's base directory:
 

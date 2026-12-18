@@ -29,5 +29,5 @@ Never collapse these two steps into one dialog. Only if the arguments contain `-
 
 - Relay the coding-agent's final report to the user, at the run's level: PR URL, verification evidence (unit tests, coverage table, e2e results, lint, security pass), tracker transition applied (or skipped by `tracker.reviewState: false`), and follow-up risks.
 - If the coding-agent returns the review-status question (no status matched), ask the user with the options it lists, then resume it to apply and save the answer, and relay that `.claude/dev-kit.json` changed and needs committing. With `--auto-approve` don't ask: report the transition as not done.
-- If the coding-agent returns the open-anyway question (a gate that applies failed), ask the user, naming the failed gate, then resume it with the answer. With `--auto-approve` don't ask: no PR is opened, and the report names the failed gate.
+- If the coding-agent returns the open-anyway question (a gate that applies failed; never the security pass, which means no PR), ask the user, naming the failed gate, then resume it with the answer. With `--auto-approve` don't ask: no PR is opened, and the report names the failed gate.
 - If the current directory is a `/fullstack-dev-kit:launch-story` worktree, remind the user to remove it (`git worktree remove <path>`) once the PR merges.
