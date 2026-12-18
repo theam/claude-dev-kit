@@ -68,7 +68,7 @@ Most of that noise comes from a few very common names. Text search listed no unr
 - A git-ignored graph isn't in a new worktree, so `launch-story` and `replay-story` runs fall back to text search unless one is built there. Another checkout's graph is ruled out: it describes other code, and in a replay it can hold the original solution.
 - Committing the graph is the team's call. In the pilot `graph.json` was 60 MB, and the repo changed 215 code files in a day.
 - Not measured: a full story's cost, and `pr-review`'s findings with and without a graph. Two stories in one repo show a direction, not a precise difference.
-- **Measurement owner:** the author of #219's pilot (`hmamonk17`), by **2027-01-15**. Replay one merged story at least twice per side from the same base commit, with and without the graph, scored as above, plus the full story's cost and the `pr-review` findings each side confirms in the code. #219 stays open for it.
+- **Measurement owner:** the #219 assignee, by **2027-01-15**. Replay one merged story at least twice per side from the same base commit, with and without the graph, scored as above, plus the full story's cost and the `pr-review` findings each side confirms in the code. #219 stays open for it.
 - If no repo shows a gain by then, propose removing the opt-in. Reconsider the default if one does, or if a review misses a dependent that text search can't find.
 
 ## History
