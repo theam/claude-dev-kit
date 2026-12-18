@@ -251,6 +251,7 @@ If your team has no review status and the linked PR is the review signal, set `"
 | Fan an approved backlog out to the configured async provider | `/fullstack-dev-kit:delegate-backlog <issues>` |
 | Prepare a story worktree + new VS Code window | `/fullstack-dev-kit:launch-story PROJ-1234` |
 | Unattended run (no plan gate — pipelines only) | append `--auto-approve` |
+| Longer plans, PR descriptions and reports for one story | append `--full` (or `--brief`) |
 | Review a PR or your current diff | `/fullstack-dev-kit:pr-review #42` |
 | Fix the findings on an existing PR | `/fullstack-dev-kit:fix-pr #42` |
 | Prepare to review a PR yourself (reading order with the agent's findings pinned, flow, how to check it) | `/fullstack-dev-kit:guided-review #42` |
@@ -313,7 +314,7 @@ One run is an anecdote, the ticket may have changed since, and the original's to
 | `e2e-author` | agent | E2e tests in the repo's framework, with realistic edge cases |
 | `dev-kit-setup` | skill | First-use bootstrap: detects the tracker, writes `.claude/dev-kit.json` |
 | `issue-fetch` | skill | Ticket + acceptance criteria + comments (Jira/Linear/GitHub/Azure) |
-| `issue-update` | skill | Comment PR + summary on the ticket, ensure an owner, transition to review (skipped when `tracker.reviewState` is `false`) |
+| `issue-update` | skill | Comment PR + summary (at the run's `verbosity`) on the ticket, ensure an owner, transition to review (skipped when `tracker.reviewState` is `false`) |
 | `plan-definition` | skill | Spark → guided discovery → approved product definition (feeds `plan-backlog`) |
 | `plan-backlog` | skill | Idea/brief → well-formed backlog, created in the tracker after approval |
 | `delegate-backlog` | skill | Fan an approved backlog out to `github-copilot` or a repo-owned `self-hosted-action`, then re-apply quality via `pr-review`/`fix-pr` |
@@ -322,13 +323,13 @@ One run is an anecdote, the ticket may have changed since, and the original's to
 | `figma-fetch` | skill | Frame hierarchy + text content from a Figma URL |
 | `coverage-check` | skill | Runs the repo's coverage command (non-interactive, time-limited), enforces the project's coverage bar (default 95%) when it has one |
 | `e2e-generate` | skill | Playbook for creating/updating e2e tests, run non-interactively under a time limit |
-| `create-pr` | skill | Branch, commit, and PR — only after all gates pass; the PR gets a Cost section (tokens + estimated cost, computed locally); with GitHub Issues it ends `Closes #N`, so the issue closes on merge |
+| `create-pr` | skill | Branch, commit, and PR — only after all gates pass; the description follows `verbosity` and always keeps the test results, closing line, decisions recorded and AI footer; the PR gets a Cost section (tokens + estimated cost, computed locally); with GitHub Issues it ends `Closes #N`, so the issue closes on merge |
 | `pr-review` | skill | Review playbook: findings by dimension, verdict, AC check (incl. whether a GitHub-tracked story PR closes its issue) |
 | `fix-pr` | skill | Playbook: findings → fixes → re-verified gates → push |
 | `guided-review` | skill | Prepares a human reviewer: reading order, what to skim, the flow, how to check it, questions for the author. Runs or reuses `pr-review`, pins each finding to its stop, and ends with the agent's verdict as its opinion. Never approves, posts, or submits a verdict |
 | `replay-story` | skill | Replay a merged PR's story from its starting commit and compare side by side; never pushes or opens a PR |
-| `instructions/` | rules | Always-on, language-agnostic: secure coding, testing standards |
-| `/fullstack-dev-kit:work-story` | command | Entry point: `/fullstack-dev-kit:work-story PROJ-1234` |
+| `instructions/` | rules | Always-on, language-agnostic: secure coding, testing standards, knowledge sanitizing, verbosity (`brief` / `full`) |
+| `/fullstack-dev-kit:work-story` | command | Entry point: `/fullstack-dev-kit:work-story PROJ-1234 [--brief \| --full]` |
 | `/fullstack-dev-kit:replay-story` | command | Entry point: `/fullstack-dev-kit:replay-story <merged PR>` (replay + comparison, nothing shipped) |
 | `/fullstack-dev-kit:plan-definition` | command | Entry point: `/fullstack-dev-kit:plan-definition <idea \| brief>` (define before backlog) |
 | `/fullstack-dev-kit:plan-backlog` | command | Entry point: `/fullstack-dev-kit:plan-backlog <idea \| brief.pdf>` |
@@ -349,6 +350,8 @@ Adding a tracker, PR host, or design tool is an **adapter**, not a rewrite — s
 The kit can share **anonymous token counts** so the maintainers can show aggregate impact. It is **off by default**; you opt in via the setup wizard (`npm create @theagilemonkeys/dev-kit`). Clients ship **no API key** and never call analytics directly — they POST to a [relay](./packages/telemetry-relay/) that re-enforces a [machine-readable contract](./telemetry/contract.v1.json) and strips your IP before forwarding to PostHog. Events are anonymous (a random `install_id`); never prompts, code, file names, ticket contents, emails, or org-instance data — and only sessions where the kit actually ran. Kill switch: `DEVKIT_TELEMETRY=0`. Runs in the CLI, IDE extensions, and the Desktop app's **Code tab** (needs Node on `PATH`; without it the hooks exit quietly and nothing is sent). Full details and the exact payload: **[TELEMETRY.md](./TELEMETRY.md)**.
 
 Separate from telemetry: every PR gets a **Cost** section with tokens per model and an estimated API-equivalent cost, computed locally from the session transcript (Claude Code and Codex). Nothing is sent anywhere, so it works with telemetry off. Set `"cost"` in `.claude/dev-kit.json` to `full` (default) · `tokens` (no dollar figure) · `off`.
+
+How much the kit writes in the plan, the PR description, the ticket comment and the final report is `"verbosity"` in `.claude/dev-kit.json`: `brief` (default) · `full` (the longer output). `--brief` / `--full` on `work-story` override it for one story. Neither level leaves out failed or skipped checks, security findings, risks, open questions, decisions you must make, or the decisions recorded; the rules are in [`instructions/verbosity.md`](./instructions/verbosity.md).
 
 ## Troubleshooting
 
