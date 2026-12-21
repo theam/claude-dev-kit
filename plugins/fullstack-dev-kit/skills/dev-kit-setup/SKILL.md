@@ -63,9 +63,10 @@ Identify the tech stack from the project's files so the kit can load the right b
 | `go.mod` | `go` |
 | `Gemfile` | `ruby` |
 | `composer.json` | `php` |
+| `Plugin Name:` header in a PHP file / `Theme Name:` header in `style.css` | `wordpress` |
 | `Cargo.toml` | `rust` |
 
-A JS/TS frontend matches **both** `node` and its framework — prefer the **more specific** one (`angular`/`react`/`vue`); those profiles reference `node` for the shared toolchain. A monorepo may match several — record all of them (e.g. `["dotnet", "angular"]`). If nothing matches a shipped profile, record the closest label anyway and tell the user there is no stack profile yet (the kit still works from the repo's `CLAUDE.md` and generic rules — and contributing `instructions/stacks/<id>.md` is one small PR).
+A JS/TS frontend matches **both** `node` and its framework — prefer the **more specific** one (`angular`/`react`/`vue`); those profiles reference `node` for the shared toolchain. The same goes for a WordPress plugin or theme, which also matches `php` (and `node` when it has a JS build): record `wordpress`, which builds on them. A monorepo may match several — record all of them (e.g. `["dotnet", "angular"]`). If nothing matches a shipped profile, record the closest label anyway and tell the user there is no stack profile yet (the kit still works from the repo's `CLAUDE.md` and generic rules — and contributing `instructions/stacks/<id>.md` is one small PR).
 
 ## 4. Persist
 

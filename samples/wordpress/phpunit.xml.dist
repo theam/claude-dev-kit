@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="tests/bootstrap.php"
+         backupGlobals="false"
+         colors="true"
+         failOnWarning="true"
+         failOnRisky="true"
+         beStrictAboutTestsThatDoNotTestAnything="true">
+  <testsuites>
+    <testsuite name="plugin">
+      <directory prefix="test-" suffix=".php">tests</directory>
+    </testsuite>
+  </testsuites>
+  <!-- Scope coverage to the plugin's own code. This is the PHPUnit 9 syntax: the
+       WordPress test suite does not run on PHPUnit 10+, where it became <source>. -->
+  <coverage>
+    <include>
+      <file>dev-kit-sample.php</file>
+      <directory suffix=".php">includes</directory>
+    </include>
+  </coverage>
+  <php>
+    <!-- Read by wp-phpunit: where the tests configuration of this project lives. -->
+    <env name="WP_PHPUNIT__TESTS_CONFIG" value="tests/wp-tests-config.php"/>
+  </php>
+</phpunit>

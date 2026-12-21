@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<ruleset name="Dev Kit Sample">
+	<description>WordPress Coding Standards for the sample plugin and its tests.</description>
+
+	<file>.</file>
+	<!-- Relative patterns: a plain "/wordpress/*" would also match the path of a
+	     project that is itself in a folder named "wordpress", and lint nothing. -->
+	<exclude-pattern type="relative">^vendor/*</exclude-pattern>
+	<exclude-pattern type="relative">^wordpress/*</exclude-pattern>
+
+	<arg name="extensions" value="php"/>
+	<arg value="sp"/>
+
+	<config name="minimum_wp_version" value="7.0"/>
+
+	<rule ref="WordPress"/>
+
+	<!-- Everything the plugin declares globally lives in this namespace. -->
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="DevKitSample"/>
+				<element value="dev_kit_sample"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- The tests configuration is WordPress's own: it has to set WordPress's
+	     constants and $table_prefix, under WordPress's names. -->
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<exclude-pattern>tests/wp-tests-config\.php$</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.WP.GlobalVariablesOverride">
+		<exclude-pattern>tests/wp-tests-config\.php$</exclude-pattern>
+	</rule>
+</ruleset>

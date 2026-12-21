@@ -1,0 +1,27 @@
+{
+  "name": "theam/dev-kit-wordpress-sample",
+  "description": "Minimal WordPress plugin exercising the kit's lint, unit and coverage gates in CI with its tests loaded in WordPress — the WordPress row of the stack matrix (#50).",
+  "type": "wordpress-plugin",
+  "license": "Apache-2.0",
+  "require": {
+    "php": ">=7.4"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^9.6",
+    "roots/wordpress-core-installer": "^4.0",
+    "roots/wordpress-full": ">=7.2",
+    "wp-coding-standards/wpcs": "^3.4",
+    "wp-phpunit/wp-phpunit": ">=7.2",
+    "yoast/phpunit-polyfills": "^4.0"
+  },
+  "config": {
+    "allow-plugins": {
+      "dealerdirect/phpcodesniffer-composer-installer": true,
+      "roots/wordpress-core-installer": true
+    },
+    "sort-packages": true
+  },
+  "extra": {
+    "wordpress-install-dir": "wordpress"
+  }
+}

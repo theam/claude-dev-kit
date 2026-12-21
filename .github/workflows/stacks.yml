@@ -79,3 +79,52 @@ jobs:
       # follow-up if the matrix wants parity with the php row.
       - name: Unit tests with coverage bar (profile command)
         run: pytest --cov=dev_kit_sample --cov-branch --cov-report=xml --cov-report=term-missing --cov-fail-under=95
+
+  wordpress:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: samples/wordpress
+    # The WordPress test suite drops WordPress's tables in its database and installs
+    # WordPress again on each run, so it gets a database of its own. No password is
+    # set: the container lives for this job only and holds nothing else.
+    services:
+      mariadb:
+        image: mariadb:lts
+        env:
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: '1'
+          MARIADB_DATABASE: wordpress_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.3'
+          extensions: mysqli
+          coverage: pcov
+
+      # The steps below run the WordPress profile's own commands
+      # (instructions/stacks/wordpress.md) — same manual coupling as the php job:
+      # these are copies, so a profile edit must update them (and vice versa).
+      # Composer installs WordPress and its test suite, so the install step is
+      # the whole setup; tests/wp-tests-config.php points at the service above.
+      - name: Install (profile command)
+        run: composer install --no-interaction --no-progress
+
+      - name: Lint (profile command)
+        run: vendor/bin/phpcs
+
+      - name: Tests loaded in WordPress, with coverage (profile command, PCOV driver)
+        run: vendor/bin/phpunit --coverage-clover coverage.xml
+
+      - name: Enforce the kit's coverage bar (default ≥ 95% per file)
+        run: node ../../scripts/check-clover.mjs coverage.xml 95

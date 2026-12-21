@@ -10,6 +10,9 @@ PR merges and the tag is published. Pull requests add entries under
 
 ## [Unreleased]
 
+### Added
+- **WordPress stack profile, checked in CI.** `instructions/stacks/wordpress.md` covers plugins and themes, WooCommerce extensions included: the three ways a repo sets up the WordPress test suite (Composer packages, `bin/install-wp-tests.sh`, wp-env), WordPress Coding Standards, Playwright through `@wordpress/scripts`, and what goes wrong when WordPress is treated as plain PHP: the suite runs on PHPUnit 9 only, it drops the tables of the database it is given, and code that runs while the plugin loads reports as uncovered. `dev-kit-setup` detects the stack from a plugin or theme header. A sample plugin in `samples/wordpress/` and a `wordpress` job in the Stacks workflow run the profile's install, lint, test and coverage commands on every change to either, with the tests loaded in WordPress on a MariaDB service.
+
 ### Fixed
 - **Re-running the setup wizard preserves tracker settings (#222).** Selecting the same tracker keeps its existing settings. Switching trackers starts a fresh block, and selecting None for the tracker or PR host removes that setting instead of choosing a default.
 - **`fix-pr` starts the late-feedback watcher from the plugin's own path (#248).** Its command read `$CLAUDE_PLUGIN_ROOT` in Bash, where Claude Code doesn't set it, so the path was wrong and late comments could go unchecked. It now uses `${CLAUDE_PLUGIN_ROOT}`, which Claude Code replaces with the real path when it loads the skill.

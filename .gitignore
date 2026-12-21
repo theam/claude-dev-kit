@@ -22,3 +22,11 @@ samples/python/**/__pycache__/
 samples/python/**/*.egg-info/
 samples/python/.pytest_cache/
 samples/python/coverage.xml
+
+# WordPress stack sample (samples/wordpress) — WordPress core, deps and reports are produced
+# by the Stacks CI job; the lock is deliberately uncommitted, as for the PHP sample.
+samples/wordpress/vendor/
+samples/wordpress/wordpress/
+samples/wordpress/composer.lock
+samples/wordpress/coverage.xml
+samples/wordpress/.phpunit.result.cache
