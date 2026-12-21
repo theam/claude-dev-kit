@@ -1,5 +1,5 @@
 ---
-title: A PR that delivers part of a story uses `Refs #<number>`
+title: "A PR that delivers part of a story uses `Refs #<number>`"
 topic: pull-requests
 status: accepted
 date: 2026-12-10

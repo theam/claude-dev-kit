@@ -163,9 +163,10 @@ test('verbosity: nothing outside the shared file restates the level rules', () =
 
 test('verbosity: knowledge-base and create-pr stay at least 25% shorter than before #227', () => {
   // Word counts (wc -w) on main at 2098994: knowledge-base 4,011, create-pr 1,619.
-  // Raising a ceiling needs a reason in the PR.
+  // Raising a ceiling needs a reason in the PR. #241 raised knowledge-base by 17 words for the
+  // front-matter quoting rule: every other cut considered removed a rule or a test-pinned phrase.
   const words = (rel) => read(rel).split(/\s+/).filter(Boolean).length;
-  for (const [rel, ceiling] of [['skills/knowledge-base/SKILL.md', 3008], ['skills/create-pr/SKILL.md', 1214]]) {
+  for (const [rel, ceiling] of [['skills/knowledge-base/SKILL.md', 3025], ['skills/create-pr/SKILL.md', 1214]]) {
     const n = words(rel);
     assert.ok(n <= ceiling, `${rel} has ${n} words; the ceiling is ${ceiling}`);
   }

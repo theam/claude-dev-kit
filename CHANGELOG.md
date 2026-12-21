@@ -22,6 +22,7 @@ PR merges and the tag is published. Pull requests add entries under
 - **No knowledge base chosen yet now lists the decisions taken (#227),** in the PR's Decisions recorded section, as recording off does, so an `--auto-approve` run in a repo with no `knowledge` key doesn't lose them.
 
 ### Fixed
+- **Decision titles that mention an issue number keep their full text (#241).** In a decision record's front matter, an unquoted ` #123` started a YAML comment, so anything reading the title, such as an index or a connector, got it cut short. `knowledge-base` now writes `title` and any other free-text front-matter value in double quotes, escaping `"` and `\`, and the kit's two cut titles are quoted. The front-matter test now checks decision titles too, also catches a value that starts with `#`, a ` #` on a later line, a value that starts on the next line and an unquoted `: `, and lists every offending file at once. The `knowledge-base` word cap rises from 3,008 to 3,025 words to fit the rule, since no other wording could go without losing a rule.
 - **`coding-agent`, `issue-fetch` and Codex's `work-story` load their full description.** The `#123` example started a YAML comment, so Claude Code and Codex saw each description cut off at "ENG-42," and missed when to use it (for `coding-agent`, everything it does). The descriptions are now quoted, and a test fails on any unquoted description that holds ` #`.
 
 ## [0.23.0] - 2026-12-18

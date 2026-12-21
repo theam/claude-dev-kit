@@ -1,5 +1,5 @@
 ---
-title: Story PRs carry a `Closes #<number>` line when GitHub is both tracker and PR host
+title: "Story PRs carry a `Closes #<number>` line when GitHub is both tracker and PR host"
 topic: pull-requests
 status: accepted
 date: 2026-12-10
