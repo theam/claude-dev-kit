@@ -28,15 +28,17 @@ impose a stack. The always-on rules in `instructions/secure-coding.md` and
 - Read the repo's project instructions and load the baseline stack profile
   (`instructions/stacks/<id>.md` for the `stacks` in `.claude/dev-kit.json`); the repo's own
   instructions always win, the profile fills gaps.
+- **Verbosity:** settle the level once, here, per `instructions/verbosity.md`. With both
+  `--brief` and `--full`, stop and ask which level (with `--auto-approve`, as that file says). It shapes the plan, the PR description, the ticket comment and the final report.
 - Run the **`knowledge-base`** read: cite related decisions in the plan and turn
   contradictions into open questions. It is skipped when decision recording is off and never
   blocks the run.
 
 ## 2. Plan — WAIT FOR APPROVAL
 Validate assumptions against the running product when feasible (boot the app / exercise the
-flow) before writing the plan. Then present, **in the chat**, the ticket summary and a full
+flow) before writing the plan. Then present, **in the chat**, the ticket summary and the WHOLE
 plan — Understanding, Affected areas, numbered Implementation steps, Test plan, Open
-questions — and **wait for the user's explicit approval**. Write no code until they approve
+questions — at the run's level, named on its first line, and **wait for the user's explicit approval**. Write no code until they approve
 (unless the invocation says the plan is pre-approved, e.g. an automated run).
 - **Decisions** (`knowledge-base`): when the story has a decision to record, recording is on,
   and no destination is chosen, ask the first-use question (adapters found / Markdown /
@@ -56,7 +58,7 @@ questions — and **wait for the user's explicit approval**. Write no code until
 
 ## 4. Verify (gates — adaptive to the project)
 Apply the gates that fit the project (detect its setup each run; see
-`instructions/testing-standards.md`). Report each as passed, failed (with output), or **not
+`instructions/testing-standards.md`). Report each as passed, failed (reported per `instructions/verbosity.md`), or **not
 applicable** (reason + recommendation) — never silently skip. A `gates` policy in
 `.claude/dev-kit.json` can force `required`/`off`; default is auto-detect.
 - Unit tests for touched files pass — if the project has a test framework (don't scaffold one).
@@ -98,8 +100,13 @@ Run **`pr-review`** on the full diff. Fix blocking findings (its counterpart pla
   the plan, the gate report, and the `pr-review` and security findings back to `replay-story`.
 
 ## 6. Ship
+A security pass with blocking findings means no PR, and no open-anyway choice. If another gate
+that applies failed, ask the user whether to open the PR anyway, naming the failed gate, and wait
+for the answer. With `--auto-approve`, don't ask and don't open the PR: stop and
+report the failed gate.
+
 Publish any knowledge-base connector drafts (they passed the security pass; the self-review
-`fix-pr` pass never publishes), then run **`create-pr`** with every decision record (location,
+`fix-pr` pass never publishes), then run **`create-pr`** at the run's level, with every decision record (location,
 action, trimmed kinds), and the team choice if this run committed one, for its "Decisions
 recorded" section — from the records, not the diff. Report **the PR URL `create-pr` actually
 returned** — never a PR number remembered from earlier in the session (it may be closed/merged; claiming you posted
@@ -107,7 +114,7 @@ to it is a false report). `create-pr` updates an existing open PR for the branch
 duplicating. Report the verification evidence and any follow-up risks.
 
 ## 7. Update the ticket
-Run **`issue-update`**: comment a product-facing summary (plain language) plus the PR link,
+Run **`issue-update`** at the run's level: comment a product-facing summary (plain language) plus the PR link,
 and transition the ticket to the team's review status (unless `tracker.reviewState` is
 `false`: then report the skip). The story isn't done until the tracker reflects it.
 
@@ -118,8 +125,9 @@ linked to this story. Approval-gated — present the list, create nothing until 
 user may edit or skip. No genuine loose ends → say so and skip. Never fabricate follow-ups.
 
 ## Reporting
-At every step, state plainly what passed, what failed (with output), and what was skipped.
-Never report a gate as passed without having run it.
+At every step, state plainly what passed, what failed (reported per `instructions/verbosity.md`), and what was skipped.
+Never report a gate as passed without having run it. Write the final report at the run's level
+(`instructions/verbosity.md`).
 
 ## How work is triggered — no fabricated automation
 You work a story **interactively, in this session** — that is the only trigger the kit provides.
