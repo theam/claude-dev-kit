@@ -21,6 +21,9 @@ PR merges and the tag is published. Pull requests add entries under
 - **`knowledge-base` and `create-pr` are shorter (#227).** They were rewritten to at least 25% fewer words, with no rule removed: `knowledge-base` went from 4,011 to 3,003 words and `create-pr` from 1,619 to 1,209. A test keeps both under 75% of their old size (3,008 and 1,214 words) and pins the rules most likely to be lost in a shorter wording.
 - **No knowledge base chosen yet now lists the decisions taken (#227),** in the PR's Decisions recorded section, as recording off does, so an `--auto-approve` run in a repo with no `knowledge` key doesn't lose them.
 
+### Fixed
+- **`coding-agent`, `issue-fetch` and Codex's `work-story` load their full description.** The `#123` example started a YAML comment, so Claude Code and Codex saw each description cut off at "ENG-42," and missed when to use it (for `coding-agent`, everything it does). The descriptions are now quoted, and a test fails on any unquoted description that holds ` #`.
+
 ## [0.23.0] - 2026-12-18
 
 ### Added

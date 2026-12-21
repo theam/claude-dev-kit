@@ -1,6 +1,6 @@
 ---
 name: coding-agent
-description: Orchestrator for the issue-to-PR workflow. Given a user story ID (e.g. PROJ-1234, ENG-42, #123), it fetches the ticket and any linked Figma designs, presents a plan for approval, coordinates implementation, enforces the coverage and e2e gates, self-reviews, and opens the PR.
+description: "Orchestrator for the issue-to-PR workflow. Given a user story ID (e.g. PROJ-1234, ENG-42, #123), it fetches the ticket and any linked Figma designs, presents a plan for approval, coordinates implementation, enforces the coverage and e2e gates, self-reviews, and opens the PR."
 model: inherit
 skills:
   - fullstack-dev-kit:issue-fetch

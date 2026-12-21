@@ -9,7 +9,7 @@ A Claude Code / Agent-Plugins plugin: **agents, skills, commands, and instructio
 ## Canonical sources vs. the generated bundle
 
 - **Edit the sources:** `agents/`, `skills/`, `codex/skills/`, `commands/`, `instructions/`.
-- **Never hand-edit `plugins/fullstack-dev-kit/`** — it is *generated*. Change the source, then run the build. `scripts/lib/bundle-sources.mjs` is the single source of truth for what is copied/derived; the three bundle manifests (`.codex-plugin` / portable / cursor) are derived from `.codex-plugin/plugin.json`, and the version is synced from `.claude-plugin/plugin.json`.
+- **Never hand-edit `plugins/fullstack-dev-kit/`** — it is *generated* — except its Codex manifest, `plugins/fullstack-dev-kit/.codex-plugin/plugin.json`, which is a source. Change the source, then run the build. `scripts/lib/bundle-sources.mjs` is the single source of truth for what is copied/derived; the portable and Cursor manifests are derived from the Codex manifest, and the version is synced from `.claude-plugin/plugin.json`.
 - The two `contract.v1.json` copies (`telemetry/` + `packages/telemetry-relay/`) must stay **byte-identical**.
 
 ## The gates (this repo's own standard — what `work-story`/`create-pr` must run here)
@@ -23,7 +23,7 @@ node --test scripts/*.test.mjs        # drift guard, contract parity, PR-detect,
 git diff --exit-code                  # a dirty tree = the bundle wasn't rebuilt/committed
 ```
 
-CI (`.github/workflows/ci.yml`, the `verify` job) runs exactly this. A gate that genuinely doesn't apply is **reported as N/A with a reason**, never silently skipped.
+CI (`.github/workflows/ci.yml`, the `verify` job) runs the same commands. A gate that genuinely doesn't apply is **reported as N/A with a reason**, never silently skipped.
 
 ## Writing conventions
 
@@ -36,7 +36,7 @@ CI (`.github/workflows/ci.yml`, the `verify` job) runs exactly this. A gate that
 
 ## Versioning (read before touching the version)
 
-`version` in `.claude-plugin/plugin.json` is what reaches installed clients. **The release job owns it, not your PR** (#87):
+`version` in `.claude-plugin/plugin.json` is what reaches installed clients. **The release job owns it, not your PR:**
 
 - **Never edit** `.claude-plugin/plugin.json`'s version, a `## [X.Y.Z]` CHANGELOG heading, or a tag. `forbid-version-file` (a required check) fails a feature PR that touches the version file.
 - **Instead:** give the PR a conventional title **and** conventional commit subjects (`fix:` → patch, `feat:` → minor, `feat!:` or a `BREAKING CHANGE` footer → flagged breaking): the squash subject the release reads is the PR title, or the commit's subject when the PR has one commit. Add the user-facing entry under `CHANGELOG.md` `[Unreleased]`. That subject and entry are the release's input.
