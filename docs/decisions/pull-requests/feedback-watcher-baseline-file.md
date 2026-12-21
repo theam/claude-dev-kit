@@ -22,14 +22,14 @@ Fix the instruction, not the script. Step 2 writes every GitHub item already on 
 - The script's contract is documented in its header and sound; the skill was the side that drifted. Rejected: teaching the script to also accept a list of ids, which widens a working contract to fit one wrong caller.
 - `BASELINE` is always passed: without it the watcher snapshots the PR when it starts, so feedback posted between the push and the start would count as already triaged.
 - The list holds every item, not only the ledger's: the watcher reports whatever is missing from it, so comments in threads resolved before the run came back as new. It is written before the feedback is read, so a comment that lands in between is reported again rather than lost.
-- The script's header is the source of truth for the test, so a new exit code or kind there fails the test until step 9 names it.
+- The script's header is the source of truth for the test, so a new exit code or kind there fails the test until step 9 names it and step 2 writes it from the same endpoint, paginated, into `BASELINE`.
 
 ## Consequences
 
-- Changing the watcher's exit codes, kinds or `BASELINE` format means updating `fix-pr` step 9 in the same PR; the test enforces it.
+- Changing the watcher's exit codes, kinds or `BASELINE` format means updating `fix-pr` steps 2 and 9 in the same PR; the tests enforce it.
 - An exit 1 is never mistaken for a clean feedback window.
 
 ## History
 
 - 2026-12-17 — #233: added.
-- 2026-12-19 — #236: the list covers settled items too, and exit 1 without `gh` stops instead of retrying.
+- 2026-12-19 — #236: the list covers settled items too, and exit 1 without `gh` stops instead of retrying. A test pins step 2's commands to the watcher's endpoints and kinds, and each exit 1 has a stated way out.

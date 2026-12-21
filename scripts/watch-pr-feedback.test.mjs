@@ -84,3 +84,25 @@ test('§9 stops when the call cannot fix exit 1, and §10 reports the window as 
   assert.ok(flat.includes("(no `gh`, not signed in), don't retry"), 'fix-pr §9 must not loop without gh');
   assert.ok(flatten(sectionOf(10)).includes('`feedback window: not checked (<reason>)`'), 'fix-pr §10 must report the unchecked window');
 });
+
+test('§2 writes each endpoint the watcher reads under the same kind, paginated, into BASELINE (#236)', () => {
+  const pairs = SCRIPT.split('\n').filter((l) => l.includes('(.id|tostring)'))
+    .map((l) => [l.match(/\$REPO\/([a-z]+\/\$PR\/[a-z]+)"/)[1].replace('$PR', '<pr>'), l.match(/\[\\"([a-z]+)\\",\(\.id\|tostring\)/)[1]]);
+  assert.equal(pairs.length, 3, "could not read the watcher's endpoints");
+  for (const [path, kind] of pairs) {
+    const line = gather.split('\n').find((l) => l.includes(`/${path}"`));
+    assert.ok(line, `fix-pr §2 does not list ${path}`);
+    assert.match(line, /^gh api --paginate /, `${path} must be read with --paginate`);
+    assert.ok(line.includes(`'.[] | "${kind}\\t\\(.id)"'`), `${path} must be written as ${kind}, every item`);
+    assert.match(line, />>?"\$BASELINE"/, `${path} must be written into the BASELINE file`);
+  }
+});
+
+test('§2 and §9 give every exit 1 a way out instead of a retry loop (#236)', () => {
+  const text = flatten(gather);
+  assert.ok(text.includes('redo all three once. If it fails again, don\'t run the watcher'), 'fix-pr §2 must not loop on a failed list');
+  assert.ok(text.includes("`feedback window: not checked (could not list the PR's items: <reason>)`"), 'fix-pr §2 must report why the window was not checked');
+  assert.ok(flat.includes('If the `BASELINE` file is missing, don\'t build a new one or pass an empty one: redo step 2'), 'fix-pr §9 must recover a lost BASELINE through step 2');
+  assert.ok(flat.includes('`could not resolve owner/repo`'), 'fix-pr §9 must say what to do with the watcher\'s owner/repo error');
+  assert.ok(SCRIPT.includes('could not resolve owner/repo'), 'the watcher no longer prints that message');
+});
