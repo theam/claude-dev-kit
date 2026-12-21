@@ -130,6 +130,14 @@ Shape of `tracker` per type: **jira** → `site`, `cloudId`, `projectKey`, `fiel
 
 `full` (default, and the value when the key is **absent** — models, tokens and an estimated API-equivalent cost) · `tokens` (models and tokens, no price) · `off` (no Cost section). It is computed locally from the session transcript and never sent anywhere. **Do not ask this in setup and do not write it by default.** Write it only when the user asks — for example in a public repo, where the PR body is public: set the key, preserving the rest of the file.
 
+**Optional top-level `verbosity` key** (how much the plan, the PR description, the ticket comment and the final report say):
+
+```json
+{ "verbosity": "brief" }
+```
+
+`brief` (default, and the value when the key is **absent**) · `full` (the longer output). The levels and what neither ever leaves out are in `instructions/verbosity.md`. **Do not ask this in setup and do not write it by default.** Write it only when the user asks (e.g. *"give me the full plans"*), preserving the rest of the file.
+
 **Optional top-level `codeGraph` key** (an existing code graph used at the plan step and in `pr-review`, honored by `code-graph`):
 
 ```json
