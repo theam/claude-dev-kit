@@ -6,7 +6,7 @@ date: 2026-12-21
 stories: ["#241"]
 supersedes: null
 superseded_by: null
-related: ["skill-writing/longest-skills-word-ceiling"]
+related: []
 ---
 
 ## Context

@@ -27,7 +27,8 @@ Generated from the entries in this folder and rebuilt on every write. Do not edi
 
 ## skill-writing
 
-- [`knowledge-base` and `create-pr` have word ceilings pinned by a test](skill-writing/longest-skills-word-ceiling.md) — accepted — #227, #241
+- [Long skills stay concise through review, not a word cap](skill-writing/long-skills-concise-by-review.md) — accepted — #241
+- [`knowledge-base` and `create-pr` have word ceilings pinned by a test](skill-writing/longest-skills-word-ceiling.md) — superseded by [long-skills-concise-by-review](skill-writing/long-skills-concise-by-review.md) — #227
 
 ## tracker
 

@@ -3,8 +3,9 @@
  * the PR description, the ticket comment and the final report. The rules for each level
  * live in one file, instructions/verbosity.md; the orchestrators and skills point to it
  * and never restate it. `brief` never drops what a person must see. The two longest
- * skills were cut by at least 25% with no rule removed, and the ceilings below keep them
- * there. Phrase presence, not byte-identical prose.
+ * skills were cut by at least 25%, and the phrases below pin the rules a shorter wording
+ * could lose. Their length is kept in check by review, not a word cap (#241).
+ * Phrase presence, not byte-identical prose.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -158,17 +159,6 @@ test('verbosity: nothing outside the shared file restates the level rules', () =
   for (const rel of files) {
     const text = flat(read(rel));
     for (const phrase of unique) assert.equal(text.includes(phrase), false, `${rel} restates ${JSON.stringify(phrase)}`);
-  }
-});
-
-test('verbosity: knowledge-base and create-pr stay at least 25% shorter than before #227', () => {
-  // Word counts (wc -w) on main at 2098994: knowledge-base 4,011, create-pr 1,619.
-  // Raising a ceiling needs a reason in the PR. #241 raised knowledge-base by 17 words for the
-  // front-matter quoting rule: every other cut considered removed a rule or a test-pinned phrase.
-  const words = (rel) => read(rel).split(/\s+/).filter(Boolean).length;
-  for (const [rel, ceiling] of [['skills/knowledge-base/SKILL.md', 3025], ['skills/create-pr/SKILL.md', 1214]]) {
-    const n = words(rel);
-    assert.ok(n <= ceiling, `${rel} has ${n} words; the ceiling is ${ceiling}`);
   }
 });
 
