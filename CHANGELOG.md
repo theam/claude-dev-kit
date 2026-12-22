@@ -10,6 +10,9 @@ PR merges and the tag is published. Pull requests add entries under
 
 ## [Unreleased]
 
+### Fixed
+- **Agents find the kit's instruction files from any repo (#253).** Six agents named files such as `instructions/secure-coding.md` without saying they are in the plugin's folder, so `security-reviewer` could look for its rulebook in your repo, not find it and still pass the change. Each agent now says where the files are, and `security-reviewer` says so in its verdict if it can't read the rulebook.
+
 ## [0.24.0] - 2026-12-22
 
 ### Added
