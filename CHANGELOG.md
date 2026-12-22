@@ -10,6 +10,9 @@ PR merges and the tag is published. Pull requests add entries under
 
 ## [Unreleased]
 
+### Fixed
+- **The PR footer no longer says a human approved the plan when nobody did (#255).** It was fixed text, so PRs from `--auto-approve` runs, and from `create-pr` with no plan, said it too. The footer now says that a human approved the plan, that it was auto-approved, or nothing about a plan. It still asks for human review before merge every time.
+
 ## [0.24.0] - 2026-12-22
 
 ### Added
