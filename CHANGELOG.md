@@ -10,6 +10,9 @@ PR merges and the tag is published. Pull requests add entries under
 
 ## [Unreleased]
 
+### Fixed
+- **A story's self-review can fix its findings before the PR exists (#247).** It handed blocking findings to `pr-fixer` (`fix-pr` on Codex), whose first rule is to stop when the branch has no PR. The caller now says there is no PR yet, and the fixer skips that check and every step that needs a PR: push, replies, issue filing and the feedback watcher. Deferred items go back to the story for `follow-ups`. Any other run still stops without an open PR.
+
 ## [0.24.0] - 2026-12-22
 
 ### Added
