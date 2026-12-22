@@ -10,6 +10,9 @@ PR merges and the tag is published. Pull requests add entries under
 
 ## [Unreleased]
 
+### Fixed
+- **The late-feedback watcher no longer takes a failed GitHub call for a bot all-clear (#249).** `gh api` prints error bodies on stdout, and the watcher counted any output as an approval, so `fix-pr` could close out on an error such as a rate limit. It now needs both the reactions and the reviews calls to succeed; if one fails, it says so and keeps watching.
+
 ## [0.24.0] - 2026-12-22
 
 ### Added
