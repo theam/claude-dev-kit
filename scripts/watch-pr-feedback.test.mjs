@@ -51,6 +51,12 @@ test('§9 passes BASELINE as a file in the format the script reads', () => {
   assert.ok(!section.includes('<ledger github ids>'), 'fix-pr §9 passes ids where the script expects a file');
 });
 
+test('§9 starts the watcher with the form Claude Code replaces, not a shell variable (#248)', () => {
+  const line = section.split('\n').find((l) => l.startsWith('BASELINE='));
+  assert.ok(line, 'fix-pr §9 lost its Claude Code command');
+  assert.ok(line.includes('"${CLAUDE_PLUGIN_ROOT}"/scripts/watch-pr-feedback.sh'), 'Bash has no CLAUDE_PLUGIN_ROOT: §9 must use ${CLAUDE_PLUGIN_ROOT}, which Claude Code replaces with the real path');
+});
+
 test('§9 names exactly the kinds the script accepts', () => {
   const accepted = SCRIPT.match(/\$1 !~ \/\^\(([a-z|]+)\)\$\//);
   assert.ok(accepted, 'could not find the kind check in watch-pr-feedback.sh');
