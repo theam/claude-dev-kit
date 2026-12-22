@@ -72,7 +72,7 @@ Apply the gates that fit the project (detect its setup each run; see `instructio
 (A `gates` policy in `.claude/dev-kit.json` can force `required`/`off`; default is auto-detect.)
 
 ### 5. Self-review
-- Run `pr-review` on the full diff. Delegate blocking findings to the `pr-fixer` subagent (its playbook is `fix-pr`), telling it whether decision recording is on or off for this run; note the rest.
+- Run `pr-review` on the full diff. Delegate blocking findings to the `pr-fixer` subagent (its playbook is `fix-pr`), telling it whether decision recording is on or off for this run and that this is a self-review with no PR yet; note the rest, and any item it deferred, for step 8.
 - In a replay run, or when `pr-fixer` can't be launched, load the `fullstack-dev-kit:fix-pr` skill and fix them yourself. Use only its ledger, verdict, fix and re-verify rules (re-run the step 4 gates the fixes affect, the security pass always): no PR check, push, reply or issue filing, and no commit in a replay run.
 
 **Replay runs.** When invoked by `replay-story`, you get a worktree path, a base commit, and a cutoff (when the original PR opened). A replay run is never pre-approved, whatever the invocation says.

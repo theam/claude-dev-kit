@@ -78,7 +78,8 @@ applicable** (reason + recommendation) — never silently skip. A `gates` policy
 
 ## 5. Self-review
 Run **`pr-review`** on the full diff. Fix blocking findings (its counterpart playbook is
-**`fix-pr`**) and re-verify; note the non-blocking ones.
+**`fix-pr`**; tell it this is a self-review with no PR yet) and re-verify; note the non-blocking
+ones, and any item it deferred, for step 8.
 
 **Replay runs.** When run by `replay-story`, you get a worktree path, a base commit, and a cutoff
 (when the original PR opened). A replay run is never pre-approved, whatever the invocation says.
