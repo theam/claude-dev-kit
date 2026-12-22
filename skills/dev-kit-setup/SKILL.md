@@ -146,7 +146,7 @@ Shape of `tracker` per type: **jira** → `site`, `cloudId`, `projectKey`, `fiel
 
 `off` (default, and the value when the key is **absent**) · `graphify` (look up dependents in the repo's `graphify-out/graph.json`). **Do not ask this in setup and do not write it by default**, even when the repo has a graph. Write it only when the user asks, preserving the rest of the file. The kit never installs Graphify or builds the graph.
 
-**Optional top-level `evidence` key** (a before/after video in story PRs, honored by `video-evidence`):
+**Optional top-level `evidence` key** (a before/after or demo video in story PRs, honored by `video-evidence`):
 
 ```json
 { "evidence": { "video": "ask" } }

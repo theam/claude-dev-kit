@@ -33,7 +33,7 @@ Give the `coding-agent` a user story ID from your tracker and it orchestrates th
    ├─ e2e-generate        → e2e tests (repo's framework) incl. edge cases
    ├─ security-reviewer   → authorization / secrets / input / exposure pass (gate)
    ├─ pr-review → pr-fixer → self-review, then fix the blocking findings
-   ├─ video-evidence      → optional before/after MP4 of the changed flow (never a gate)
+   ├─ video-evidence      → optional MP4: before/after of a changed flow, demo of a new one (never a gate)
    ├─ create-pr           → branch + commit + PR with verification evidence and cost
    ├─ issue-update        → comment PR link on the ticket + move it to review (if the team uses a review status)
    └─ follow-ups          → offer to track leftover loose ends as linked tickets
@@ -328,7 +328,7 @@ One run is an anecdote, the ticket may have changed since, and the original's to
 | `figma-fetch` | skill | Frame hierarchy + text content from a Figma URL |
 | `coverage-check` | skill | Runs the repo's coverage command (non-interactive, time-limited), enforces the project's coverage bar (default 95%) when it has one |
 | `e2e-generate` | skill | Playbook for creating/updating e2e tests, run non-interactively under a time limit |
-| `video-evidence` | skill | Optional before/after MP4 of the changed flow (Playwright/Cypress), handed off to the PR; `evidence.video`: `ask` · `always` · `never` |
+| `video-evidence` | skill | Optional MP4 (Playwright/Cypress): before/after of a changed flow, demo of a new one, handed off to the PR; `evidence.video`: `ask` · `always` · `never` |
 | `create-pr` | skill | Branch, commit, and PR — only after all gates pass; the description follows `verbosity` and always keeps the test results, closing line, decisions recorded and AI footer; the PR gets a Cost section (tokens + estimated cost, computed locally); with GitHub Issues it ends `Closes #N`, so the issue closes on merge |
 | `pr-review` | skill | Review playbook: findings by dimension, verdict, AC check (incl. whether a GitHub-tracked story PR closes its issue) |
 | `fix-pr` | skill | Playbook: findings → fixes → re-verified gates → push |

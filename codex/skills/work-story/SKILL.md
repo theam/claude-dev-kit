@@ -58,8 +58,8 @@ plan — Understanding, Affected areas, numbered Implementation steps, Test plan
   Pre-approved runs ask nothing: the stored `evidence.video` applies, per `video-evidence`.
 
 ## 3. Implement
-- When the approved plan records video, record the "before" per `video-evidence` first, on
-  the untouched tree.
+- When the approved plan records video, record the "before" of each changed flow per
+  `video-evidence` first, on the untouched tree (a new flow has none).
 - Follow the repo's conventions and architecture. Keep the diff scoped to the story — no
   opportunistic refactors.
 - Update every side of any changed contract (payload/route/enum/schema/validation) together.

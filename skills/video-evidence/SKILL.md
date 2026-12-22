@@ -1,6 +1,6 @@
 ---
 name: video-evidence
-description: Record a short before/after MP4 of a story's changed user flow from the repo's own e2e spec and prepare it for the PR. Optional evidence, never a gate. Use from the story workflow when the plan offers it, or when asked for a video of a flow.
+description: Record a short before/after MP4 of a story's changed user flow, or an after-only demo of a new one, from the repo's own e2e spec and prepare it for the PR. Optional evidence, never a gate. Use from the story workflow when the plan offers it, or when asked for a video of a flow.
 ---
 
 # Video Evidence
@@ -23,10 +23,12 @@ Also probe ffmpeg (`ffmpeg -hide_banner -encoders | grep libx264`) and the repo'
 
 Read `evidence.video` in `.claude/dev-kit.json`: `ask` (default, and the value when absent) · `always` · `never`. `always` still respects detection.
 
-Put exactly one **Evidence** line in the plan:
+Tell each flow apart: **changed** when an existing spec or route covers it before the story (before/after), **new** when none does (an after-only **demo**). A story can have both.
 
-- `Evidence: Video offered — before/after of <flow> (evidence.video: ask; ffmpeg: available|missing; repo: private|public)`
-- `Evidence: Video will be recorded — before/after of <flow> (evidence.video: always; ffmpeg: available|missing; repo: private|public)`
+Put exactly one **Evidence** line in the plan, where `<clips>` is `before/after of <changed flow>`, `demo of <new flow>`, or both joined by `; `:
+
+- `Evidence: Video offered — <clips> (evidence.video: ask; ffmpeg: available|missing; repo: private|public)`, e.g. `Evidence: Video offered — demo of <new flow> (…)`
+- `Evidence: Video will be recorded — <clips> (evidence.video: always; ffmpeg: available|missing; repo: private|public)`
 - `Evidence: Video not recorded (evidence.video: never)`
 - `Evidence: Video not offered (<reason>)` — e.g. `no user-facing change`, `no browser e2e framework`, `Selenium has no built-in recording yet`, `flow needs interactive login`, `target is not a local/test environment`
 
@@ -55,8 +57,8 @@ On an always/never answer, set `evidence.video` to `always`/`never` in the worki
 
 - **Target check first** — confirm detection condition 5 against the resolved `baseURL` before recording; if it fails, don't record.
 - **Nothing lands in the repo.** Write recordings to a temp directory outside the repo (`mktemp -d`; no spaces or commas in the path). A temporary config or spec copy that must sit inside the repo (so relative imports resolve, and next to the original so it matches the framework's spec pattern) goes in `.git/info/exclude` and is deleted afterwards. **Never edit the committed tests** or their config, and never commit video files to the PR branch.
-- **Before** — at the start of Implement, on the untouched tree: for a bug, the repro spec written first, failing; for a changed flow, the existing spec. If that wasn't possible, use a temporary `git worktree` of the base branch running the same spec (needs a dependency install; watch for dev-server port collisions), and remove it afterwards.
-- **After** — once the gates and self-review pass, from the already-green spec, reusing the server the e2e gate started.
+- **Before** — changed flows only; a new flow has none, so skip it (no base-branch worktree, no failing run). At the start of Implement, on the untouched tree: for a bug, the repro spec written first, failing; for a changed flow, the existing spec. If that wasn't possible, use a temporary `git worktree` of the base branch running the same spec (needs a dependency install; watch for dev-server port collisions), and remove it afterwards.
+- **After** — once the gates and self-review pass, from the already-green spec, reusing the server the e2e gate started. For a new flow, this is the demo.
 - **Playwright** — a temporary config that extends the repo's: `use: { video: 'on', launchOptions: { slowMo: 300–600 }, viewport }`, `outputDir` in the temp directory. Run only the chosen test, once: `-g '<escaped name>' --project=<one> --retries=0 --workers=1`. Other bindings: pytest-playwright `--video on --slowmo 500 --output <temp dir>`; .NET/Java set `RecordVideoDir` on the context in the temporary copy.
 - **Cypress** — `npx cypress run --spec <temp copy> --config video=true,videosFolder=<temp dir>`. Cypress has no slowMo: pace the temporary copy, never the committed spec.
 - **Readable without audio** — in the temporary copy, inject a caption overlay into the page for each step.
@@ -86,14 +88,14 @@ Extract about one frame per second into the temp directory (`ffmpeg -i <clip> -v
 
 | `prHost` | Hand-off |
 |---|---|
-| `gitlab` | Upload each clip: `curl --header "PRIVATE-TOKEN: $GITLAB_TOKEN" --form "file=@<clip>" "<gitlab>/api/v4/projects/<id>/uploads"` — reference the variable, never print, echo, or log its value, and never put it in a URL. Post the returned `markdown` as an MR note under "Before"/"After". Inline playback on self-managed instances: verify. |
+| `gitlab` | Upload each clip: `curl --header "PRIVATE-TOKEN: $GITLAB_TOKEN" --form "file=@<clip>" "<gitlab>/api/v4/projects/<id>/uploads"` — reference the variable, never print, echo, or log its value, and never put it in a URL. Post the returned `markdown` as an MR note under "Before"/"After", or "Demo" for a new flow. Inline playback on self-managed instances: verify. |
 | `github` | Prepared hand-off (the API cannot attach a video that plays inline). |
 | `bitbucket`, `azure`, other | Prepared hand-off; the host may only link the file rather than play it. |
 
 **Prepared hand-off:**
 
 1. Reveal the files: `open -R <clip>` (macOS) · `xdg-open <dir>` (Linux) · `explorer /select,<clip>` (Windows).
-2. Give a paste-ready comment with a **Before** and an **After** heading.
+2. Give a paste-ready comment with a **Before** and an **After** heading per changed flow, and a **Demo** heading per new flow.
 3. Give the exact instruction: "Open the PR, start a new comment, paste the text, drag each file under its heading, wait for the upload to finish, then post."
 
 **Never claim an attachment that wasn't made.** The line stays "pending attachment" until a `github.com/user-attachments/assets/` link (or the host's equivalent) is actually seen in the PR. Once it is — or the GitLab upload succeeded — update the `Video:` line in the PR body to `attached`. Clean up the temp directory and any worktree afterwards; keep the final clips until the person confirms the hand-off.
@@ -102,7 +104,7 @@ Extract about one frame per second into the temp directory (`ffmpeg -i <clip> -v
 
 Hand `create-pr` exactly one `Video:` line:
 
-- `Video: attached (before/after)` — set on the PR body only after the attachment is really there (§6)
+- `Video: attached (before/after)`, `Video: attached (demo)`, or `Video: attached (before/after; demo)` — set on the PR body only after the attachment is really there (§6)
 - `Video: recorded, pending attachment` (add `(public repo — needs a human check)` when §5 applies)
 - `Video: WebM (ffmpeg not available), pending attachment`
 - `Video: not offered (<reason>)`

@@ -50,7 +50,7 @@ The plan names its level on its first line and is written at that level. It incl
 - **Affected areas**: specific files, endpoints, components, services, modules, and routes to create or modify.
 - **Implementation steps**: numbered, in execution order, grouped by area (e.g. backend / frontend / cross-cutting) as the repo's architecture dictates.
 - **Test plan**: unit tests and e2e tests to add or update, and the edge cases each covers.
-- **Evidence**: the `video-evidence` line — whether a before/after video is offered, and why not when it isn't. As a subagent, leave the video question for your caller to ask at the gate. In the main conversation, ask it together with approval when the line says offered and `evidence.video` is `ask`, and, when the video will be recorded, its follow-ups (ffmpeg missing, public-repo upload go-ahead).
+- **Evidence**: the `video-evidence` line — whether a video is offered (before/after of a changed flow, a demo of a new one), and why not when it isn't. As a subagent, leave the video question for your caller to ask at the gate. In the main conversation, ask it together with approval when the line says offered and `evidence.video` is `ask`, and, when the video will be recorded, its follow-ups (ffmpeg missing, public-repo upload go-ahead).
 - **Open questions**: anything ambiguous. If a question blocks correctness, ask instead of guessing.
 
 **Decisions** (`knowledge-base`): when the story has a decision to record, recording is on, and no destination is chosen, the plan carries the first-use question (adapters found / Markdown / "Don't record"; the answer applies to the whole team) — as a subagent, leave it for your caller to ask at the gate. A `--record-decisions` / `--no-record-decisions` flag switches recording for this run. After approval, when recording is on, record the plan's decisions and answered questions, and keep the decision records it returns (location, action, trimmed kinds) until Ship.
@@ -58,7 +58,7 @@ The plan names its level on its first line and is written at that level. It incl
 ### 3. Implement
 
 Work in the current directory. (Parallel/isolated workspaces are `/launch-story`'s job — it prepares a dedicated worktree and window before this pipeline starts.)
-- When the approved plan records video, record the "before" per `video-evidence` first, on the untouched tree.
+- When the approved plan records video, record the "before" of each changed flow per `video-evidence` first, on the untouched tree (a new flow has none).
 - Delegate to the consuming repo's implementer subagents when they exist (discover them via `/agents` or `.claude/agents/`); otherwise implement directly following the repo's conventions.
 - Treat any cross-boundary contract as the boundary: when a payload, route, enum, schema, or validation rule changes, update every side that depends on it in the same task.
 - Keep the diff scoped to the story. No opportunistic refactors.

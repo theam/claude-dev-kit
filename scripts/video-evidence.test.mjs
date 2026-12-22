@@ -89,3 +89,15 @@ test('video-evidence: a replay run records no video', () => {
     assert.ok(read(rel).includes('It records no video: the Evidence line is `Evidence: Video not offered (replay run)`'), `${rel} lets a replay run record video`);
   }
 });
+
+test('video-evidence: a new flow gets an after-only demo', () => {
+  const skill = read('skills/video-evidence/SKILL.md');
+  assert.ok(skill.includes('**new** when none does (an after-only **demo**)'), 'the skill does not tell a new flow from a changed one');
+  assert.ok(skill.includes('`Evidence: Video offered — demo of <new flow> (…)`'), 'the Evidence line has no demo form');
+  assert.ok(skill.includes('a new flow has none, so skip it (no base-branch worktree, no failing run)'), 'a new flow still records a "before"');
+  assert.ok(skill.includes('a **Demo** heading per new flow'), 'the hand-off has no Demo heading');
+  assert.match(skill, /^- `Video: attached \(before\/after\)`, `Video: attached \(demo\)`/m);
+  for (const rel of ['agents/coding-agent.md', 'codex/skills/work-story/SKILL.md']) {
+    assert.ok(read(rel).replace(/\s+/g, ' ').includes('(a new flow has none)'), `${rel} records a "before" for a new flow`);
+  }
+});
