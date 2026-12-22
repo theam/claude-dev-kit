@@ -81,6 +81,7 @@ Apply the gates that fit the project (detect its setup each run; see `instructio
 
 **Replay runs.** When invoked by `replay-story`, you get a worktree path, a base commit, and a cutoff (when the original PR opened). A replay run is never pre-approved, whatever the invocation says.
 - A replay run behaves as `--no-record-decisions`: no `knowledge-base` read, no write, and no first-use question. Today's decisions may cite this very ticket, and the worktree is thrown away.
+- It records no video: the Evidence line is `Evidence: Video not offered (replay run)`, and step 2 doesn't load its skill.
 - Work only in that worktree: absolute paths on every command and edit, and confirm `git rev-parse --show-toplevel` is the worktree before the first write. Give every subagent you delegate to the worktree path and the base commit.
 - Every diff-based gate (`pr-review`, the security pass, `coverage-check`) diffs against the base commit plus untracked files, never against the base branch — it already holds the original solution.
 - Don't read the original PR or any later commit. Drop every ticket comment created at or after the cutoff before reading the ticket, comparing in UTC — on GitHub, in the shell: `--jq '.comments |= map(select(.createdAt < "<cutoff>"))'`. Ignore the ticket's status and any linked-PR or close events.

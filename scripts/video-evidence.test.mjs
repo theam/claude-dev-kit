@@ -76,3 +76,16 @@ test('video-evidence: setup documents the key and does not default it', () => {
   const example = setup.slice(firstJson, setup.indexOf('```', firstJson + 3));
   assert.equal(example.includes('"evidence"'), false);
 });
+
+test('video-evidence: brief never cuts the Video line or a pending hand-off (#227)', () => {
+  const rules = read('instructions/verbosity.md');
+  const neverCut = rules.slice(rules.indexOf('## Never cut'), rules.indexOf('## `brief`'));
+  assert.ok(neverCut.includes('**How it was verified** (the test and gate results, the self-review and security pass included) with its `Video:` line'));
+  assert.ok(neverCut.includes('a video clip pending attachment: its hand-off steps (`video-evidence`), in the final report'));
+});
+
+test('video-evidence: a replay run records no video', () => {
+  for (const rel of ['agents/coding-agent.md', 'codex/skills/work-story/SKILL.md']) {
+    assert.ok(read(rel).includes('It records no video: the Evidence line is `Evidence: Video not offered (replay run)`'), `${rel} lets a replay run record video`);
+  }
+});

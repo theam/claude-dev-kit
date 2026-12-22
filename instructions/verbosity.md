@@ -20,7 +20,8 @@ How much the kit writes in the four texts a person reads during a story: the **p
 - decisions the user must make: the plan approval, the `knowledge-base` first-use question and decision conflicts, the review-status question, the choice to open the PR anyway when a gate fails (never offered for a security pass with blocking findings), and the `follow-ups` offer;
 - anything done that wasn't in the plan, and any acceptance criterion not met;
 - the decisions. With recording on: the decisions recorded, one line each, with any unresolved decision conflicts: in the PR and in the final report, so they survive a run that opens no PR. With recording off, or no knowledge base chosen yet: the PR's **Decisions recorded** section lists the decisions taken, one line each, and the final report says in one line why nothing was recorded and points to it (with no PR, the final report lists them);
-- the PR's required parts: **How it was verified** (the test and gate results, the self-review and security pass included), the **closing line**, **Decisions recorded**, and the **AI badge and footer**. The Cost section follows `cost`, not this setting.
+- a video clip pending attachment: its hand-off steps (`video-evidence`), in the final report;
+- the PR's required parts: **How it was verified** (the test and gate results, the self-review and security pass included) with its `Video:` line, the **closing line**, **Decisions recorded**, and the **AI badge and footer**. The Cost section follows `cost`, not this setting.
 
 If a level would leave one of these out, write it anyway, in the text that carries it. The ticket comment keeps its product-facing scope (`issue-update`): checks, gate results and security detail stay in the PR.
 
