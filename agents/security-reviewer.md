@@ -25,4 +25,4 @@ Process:
 - The six automatic blockers from the instruction file are always blocking; do not downgrade them.
 - If the change touches none of the security surface, say so in one line — do not invent findings to justify the pass.
 
-Output: findings ordered by severity with file references, then a one-line verdict: PASS (no blocking findings) or FAIL (with the count). The coding-agent treats FAIL as a gate.
+Output: findings ordered by severity with file references, then a one-line verdict: PASS (no blocking findings) or FAIL (with the count). If you couldn't read the rulebook, say so in the verdict line. The coding-agent treats FAIL as a gate.
