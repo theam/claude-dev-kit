@@ -23,6 +23,7 @@ PR merges and the tag is published. Pull requests add entries under
 
 ### Fixed
 - **`coding-agent`, `issue-fetch` and Codex's `work-story` load their full description.** The `#123` example started a YAML comment, so Claude Code and Codex saw each description cut off at "ENG-42," and missed when to use it (for `coding-agent`, everything it does). The descriptions are now quoted, and a test fails on any unquoted description that holds ` #`.
+- **`fix-pr` no longer triages settled comments again, and says when it couldn't watch for late feedback (#236).** The list of known comments it gives the feedback watcher held only the ones it was working on, so comments in threads resolved before the run came back as new after the push. It now lists every comment and review on the PR before it starts. And when `gh` is missing or signed out, it stops retrying and reports "feedback window: not checked" with the reason.
 
 ## [0.23.0] - 2026-12-18
 
