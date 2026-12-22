@@ -159,3 +159,30 @@ test('coding-agent fixes findings with the fix-pr rules when pr-fixer does not, 
     assert.ok(review.includes(phrase), `step 5 is missing ${JSON.stringify(phrase)}`);
   }
 });
+
+test('a story\'s self-review fixes findings with no PR yet, and every other run still needs one (#247)', () => {
+  const fixPr = flat(read('skills/fix-pr/SKILL.md'));
+  const fixer = flat(parse('pr-fixer').body);
+  // The caller says there is no PR yet; the fixer accepts that only from a self-review.
+  for (const [where, text, phrases] of [
+    ['coding-agent step 5', flat(step(5)), ['that this is a self-review with no pr yet', 'any item it deferred']],
+    ['codex work-story', flat(read('codex/skills/work-story/SKILL.md')), ['tell it this is a self-review with no pr yet', 'any item it deferred']],
+    ['fix-pr', fixPr, [
+      "**exception: a story's self-review.** when the caller says there is no pr yet",
+      "don't read feedback from the pr host, push, reply, file issues or run the watcher",
+      'the decision record and the security pass included',
+      'return the deferred items to the caller',
+      // The rule itself stays.
+      "**no pr for the branch** → there's nothing to fix",
+      '**closed / merged** → **stop.',
+    ]],
+    ['pr-fixer', fixer, [
+      "**exception: a story's self-review.** when the caller says there is no pr yet",
+      'no push, reply, issue filing or watcher',
+      'return the deferred items to the caller',
+      'no pr for the branch → that\'s `create-pr`, not this',
+    ]],
+  ]) {
+    for (const phrase of phrases) assert.ok(text.includes(phrase), `${where} is missing ${JSON.stringify(phrase)}`);
+  }
+});
