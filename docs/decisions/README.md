@@ -23,6 +23,7 @@ Generated from the entries in this folder and rebuilt on every write. Do not edi
 - [`fix-pr` adapts to the feedback watcher's `BASELINE` file, not the other way round](pull-requests/feedback-watcher-baseline-file.md) — accepted — #233, #236
 - [Story PRs carry a `Closes #<number>` line when GitHub is both tracker and PR host](pull-requests/github-closing-line.md) — accepted — #186
 - [A PR that delivers part of a story uses `Refs #<number>`](pull-requests/partial-delivery-refs.md) — accepted — #186
+- [Story PRs carry an optional MP4 video, asked at the plan gate, handed off by hand on GitHub, uploaded from a public repo only with a go-ahead, and after-only for a new flow](pull-requests/video-evidence.md) — accepted — #110
 
 ## skill-writing
 
