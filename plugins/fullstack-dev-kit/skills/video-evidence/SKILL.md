@@ -88,7 +88,7 @@ Extract about one frame per second into the temp directory (`ffmpeg -i <clip> -v
 
 | `prHost` | Hand-off |
 |---|---|
-| `gitlab` | Upload each clip: `curl --header "PRIVATE-TOKEN: $GITLAB_TOKEN" --form "file=@<clip>" "<gitlab>/api/v4/projects/<id>/uploads"` — reference the variable, never print, echo, or log its value, and never put it in a URL. Post the returned `markdown` as an MR note under "Before"/"After", or "Demo" for a new flow. Inline playback on self-managed instances: verify. |
+| `gitlab` | Upload each clip, with the token header on stdin so it is never on the command line or in `ps`: `curl --header @- --form "file=@<clip>" "<gitlab>/api/v4/projects/<id>/uploads" <<< "PRIVATE-TOKEN: $GITLAB_TOKEN"` (bash or zsh; curl 7.55+). Without a here-string, write the header with the `printf` builtin to a `mktemp` file created under `umask 077` (mode 0600), pass `--header @<file>`, and delete the file right after. Never put the token in an argument or a URL, and never print, echo, or log it. Post the returned `markdown` as an MR note under "Before"/"After", or "Demo" for a new flow. Inline playback on self-managed instances: verify. |
 | `github` | Prepared hand-off (the API cannot attach a video that plays inline). |
 | `bitbucket`, `azure`, other | Prepared hand-off; the host may only link the file rather than play it. |
 

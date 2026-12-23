@@ -101,3 +101,10 @@ test('video-evidence: a new flow gets an after-only demo', () => {
     assert.ok(read(rel).replace(/\s+/g, ' ').includes('(a new flow has none)'), `${rel} records a "before" for a new flow`);
   }
 });
+
+test('video-evidence: the GitLab token never reaches the command line', () => {
+  const skill = read('skills/video-evidence/SKILL.md');
+  assert.ok(skill.includes('`curl --header @- --form "file=@<clip>" "<gitlab>/api/v4/projects/<id>/uploads" <<< "PRIVATE-TOKEN: $GITLAB_TOKEN"`'), 'the upload does not pass the token header on stdin');
+  assert.ok(skill.includes('a `mktemp` file created under `umask 077` (mode 0600), pass `--header @<file>`, and delete the file right after'), 'the fallback is not a private temp file');
+  assert.doesNotMatch(skill, /(--header|-H) ["']?PRIVATE-TOKEN/, 'the token header is a curl argument');
+});
