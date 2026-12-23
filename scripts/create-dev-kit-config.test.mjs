@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mergeRepoConfig, selectOption } from '../packages/create-dev-kit/repo-config.mjs';
+import { mergeRepoConfig, selectOption, TRACKER_OPTIONS, PR_HOST_OPTIONS } from '../packages/create-dev-kit/repo-config.mjs';
 
 const existing = {
   tracker: { type: 'github', repo: 'acme/app', reviewState: false },
@@ -39,8 +39,8 @@ test('None leaves no integration key in a fresh config', () => {
 
 test('explicit None is distinct from Enter and unknown answers', () => {
   for (const [options, none, fallback] of [
-    [{ 1: 'jira', 5: null }, '5', 'jira'],
-    [{ 1: 'github', 4: null }, '4', 'github'],
+    [TRACKER_OPTIONS, '5', 'jira'],
+    [PR_HOST_OPTIONS, '4', 'github'],
   ]) {
     assert.equal(selectOption(options, none, fallback), null);
     assert.equal(selectOption(options, '1', fallback), fallback);

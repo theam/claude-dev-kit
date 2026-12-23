@@ -130,6 +130,22 @@ Shape of `tracker` per type: **jira** → `site`, `cloudId`, `projectKey`, `fiel
 
 `full` (default, and the value when the key is **absent** — models, tokens and an estimated API-equivalent cost) · `tokens` (models and tokens, no price) · `off` (no Cost section). It is computed locally from the session transcript and never sent anywhere. **Do not ask this in setup and do not write it by default.** Write it only when the user asks — for example in a public repo, where the PR body is public: set the key, preserving the rest of the file.
 
+**Optional top-level `verbosity` key** (how much the plan, the PR description, the ticket comment and the final report say):
+
+```json
+{ "verbosity": "brief" }
+```
+
+`brief` (default, and the value when the key is **absent**) · `full` (the longer output). The levels and what neither ever leaves out are in `instructions/verbosity.md`. **Do not ask this in setup and do not write it by default.** Write it only when the user asks (e.g. *"give me the full plans"*), preserving the rest of the file.
+
+**Optional top-level `codeGraph` key** (an existing code graph used at the plan step and in `pr-review`, honored by `code-graph`):
+
+```json
+{ "codeGraph": "graphify" }
+```
+
+`off` (default, and the value when the key is **absent**) · `graphify` (look up dependents in the repo's `graphify-out/graph.json`). **Do not ask this in setup and do not write it by default**, even when the repo has a graph. Write it only when the user asks, preserving the rest of the file. The kit never installs Graphify or builds the graph.
+
 **Optional top-level `delegation` key** (async fan-out, honored by `delegate-backlog`). Do not ask this in setup. Do not write it by default. Only write the block when the user asks to configure delegation, and only after they pick the provider. If they have not picked one, detect what is available (the Copilot coding-agent bot in the repo's assignable actors, and any workflow file that declares `workflow_dispatch` and an input named `issue`) and ask. Do not pick one for them.
 
 ```json
@@ -149,14 +165,14 @@ Shape of `tracker` per type: **jira** → `site`, `cloudId`, `projectKey`, `fiel
 ```
 
 ```json
-{ "knowledge": { "type": "confluence", "site": "https://<org>.atlassian.net", "cloudId": "<id>", "spaceKey": "<KEY>", "parentPageId": "<id>" } }
+{ "knowledge": { "type": "confluence", "site": "https://<org>.atlassian.net", "cloudId": "<id>", "spaceKey": "<KEY>", "parentPageId": "<id>", "audience": "inherit" } }
 ```
 
 ```json
-{ "knowledge": { "type": "mcp", "server": "<server name in the session>", "serverId": "<non-secret identity, e.g. its URL>", "location": { "space": "<id>" } } }
+{ "knowledge": { "type": "mcp", "server": "<server name in the session>", "serverId": "<non-secret identity, e.g. its URL>", "location": { "space": "<id>" }, "audience": "<the server's own value, or inherit>" } }
 ```
 
-`type: "mcp"` is any connected document-store server whose tools can search, read, and write documents; detection is by capability, never by product name. `{ "knowledge": { "enabled": false } }` switches recording off: no read, no write, and the PR says so. No secrets here — auth stays in the MCP grant.
+`type: "mcp"` is any connected document-store server whose tools can search, read, and write documents; detection is by capability, never by product name. A connector also stores `audience`, who can open the documents it creates; `knowledge-base` says how it is chosen and used. `{ "knowledge": { "enabled": false } }` switches recording off: no read, no write, and the PR says so. No secrets here — auth stays in the MCP grant.
 
 **If the repo has no `CLAUDE.md`:** say so, proceed using the stack profile(s) + detected commands as the baseline, and suggest the user run `/init` (or let the kit propose a minimal `CLAUDE.md`) so future runs are grounded in the repo's own conventions. Never silently assume conventions the repo hasn't stated.
 

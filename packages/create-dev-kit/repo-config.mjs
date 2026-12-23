@@ -1,3 +1,6 @@
+export const TRACKER_OPTIONS = { 1: 'jira', 2: 'linear', 3: 'github', 4: 'azure', 5: null };
+export const PR_HOST_OPTIONS = { 1: 'github', 2: 'bitbucket', 3: 'gitlab', 4: null };
+
 export function selectOption(options, answer, fallback) {
   return Object.hasOwn(options, answer) ? options[answer] : fallback;
 }

@@ -79,7 +79,8 @@ It integrates with your tools through **adapters**, not hardcoded dependencies:
 | Issue tracker | Jira, Linear, GitHub Issues, Azure DevOps | Detected/asked once by `dev-kit-setup`, stored in `.claude/dev-kit.json` |
 | PR host | GitHub (`gh`), Bitbucket (REST), GitLab (`glab`), Azure DevOps (`az repos`) | Detected from the `origin` remote, stored as `prHost` |
 | Design (optional) | Figma | Activated when a ticket links a Figma URL |
-| Decisions (knowledge base) | Markdown in the repo, Confluence, any connected MCP server that can search and write documents | Detected by capability, asked at the first story's plan gate (or "Don't record"), stored as `knowledge` |
+| Decisions (knowledge base) | Markdown in the repo, Confluence, any connected MCP server that can search and write documents | Detected by capability, asked at the first story's plan gate (or "Don't record"), stored as `knowledge`; a connector also stores the audience its documents get |
+| Code graph (optional) | Graphify | Off unless `"codeGraph": "graphify"` is set in `.claude/dev-kit.json` |
 
 ---
 
@@ -241,6 +242,8 @@ The kit runs `dev-kit-setup`: it detects your tracker, discovers what it can (si
 
 If your team has no review status and the linked PR is the review signal, set `"reviewState": false` in the `tracker` block: `issue-update` still comments and ensures an owner, and reports "transition: none" instead of moving the ticket. The kit also offers this when it finds no matching status.
 
+If your repo already has a [Graphify](https://github.com/Graphify-Labs/graphify) code graph, set `"codeGraph": "graphify"` to let the plan step and `pr-review` look up what depends on a change. It's off by default: in [a small pilot](docs/decisions/orchestration/code-graph-opt-in.md) it made planning neither cheaper nor better. The kit never installs Graphify or builds the graph. A git-ignored graph isn't copied to a new worktree: without one there, the kit falls back to text search. Graphify parses code locally, but a build without `--code-only` also sends documents and images to a model provider.
+
 ## Day-to-day
 
 | You want to… | Type |
@@ -251,6 +254,7 @@ If your team has no review status and the linked PR is the review signal, set `"
 | Fan an approved backlog out to the configured async provider | `/fullstack-dev-kit:delegate-backlog <issues>` |
 | Prepare a story worktree + new VS Code window | `/fullstack-dev-kit:launch-story PROJ-1234` |
 | Unattended run (no plan gate — pipelines only) | append `--auto-approve` |
+| Longer plans, PR descriptions and reports for one story | append `--full` (or `--brief`) |
 | Review a PR or your current diff | `/fullstack-dev-kit:pr-review #42` |
 | Fix the findings on an existing PR | `/fullstack-dev-kit:fix-pr #42` |
 | Prepare to review a PR yourself (reading order with the agent's findings pinned, flow, how to check it) | `/fullstack-dev-kit:guided-review #42` |
@@ -313,22 +317,23 @@ One run is an anecdote, the ticket may have changed since, and the original's to
 | `e2e-author` | agent | E2e tests in the repo's framework, with realistic edge cases |
 | `dev-kit-setup` | skill | First-use bootstrap: detects the tracker, writes `.claude/dev-kit.json` |
 | `issue-fetch` | skill | Ticket + acceptance criteria + comments (Jira/Linear/GitHub/Azure) |
-| `issue-update` | skill | Comment PR + summary on the ticket, ensure an owner, transition to review (skipped when `tracker.reviewState` is `false`) |
+| `issue-update` | skill | Comment PR + summary (at the run's `verbosity`) on the ticket, ensure an owner, transition to review (skipped when `tracker.reviewState` is `false`) |
 | `plan-definition` | skill | Spark → guided discovery → approved product definition (feeds `plan-backlog`) |
 | `plan-backlog` | skill | Idea/brief → well-formed backlog, created in the tracker after approval |
 | `delegate-backlog` | skill | Fan an approved backlog out to `github-copilot` or a repo-owned `self-hosted-action`, then re-apply quality via `pr-review`/`fix-pr` |
 | `follow-ups` | skill | Track a story's loose ends as linked tickets, after approval |
 | `knowledge-base` | skill | Records a story's decisions, sanitized, in one living base: one entry per decision by topic, superseded rather than duplicated, cited in later plans. On by default, can be switched off; Markdown in the repo, Confluence, or any capable MCP server |
+| `code-graph` | skill | Opt-in: looks up callers, dependents and tests in a Graphify graph the repo already has, for plans and reviews; every hit is checked in the code. Never installs or builds one |
 | `figma-fetch` | skill | Frame hierarchy + text content from a Figma URL |
 | `coverage-check` | skill | Runs the repo's coverage command (non-interactive, time-limited), enforces the project's coverage bar (default 95%) when it has one |
 | `e2e-generate` | skill | Playbook for creating/updating e2e tests, run non-interactively under a time limit |
-| `create-pr` | skill | Branch, commit, and PR — only after all gates pass; the PR gets a Cost section (tokens + estimated cost, computed locally); with GitHub Issues it ends `Closes #N`, so the issue closes on merge |
+| `create-pr` | skill | Branch, commit, and PR — only after all gates pass; the description follows `verbosity` and always keeps the test results, closing line, decisions recorded and AI footer; the PR gets a Cost section (tokens + estimated cost, computed locally); with GitHub Issues it ends `Closes #N`, so the issue closes on merge |
 | `pr-review` | skill | Review playbook: findings by dimension, verdict, AC check (incl. whether a GitHub-tracked story PR closes its issue) |
 | `fix-pr` | skill | Playbook: findings → fixes → re-verified gates → push |
 | `guided-review` | skill | Prepares a human reviewer: reading order, what to skim, the flow, how to check it, questions for the author. Runs or reuses `pr-review`, pins each finding to its stop, and ends with the agent's verdict as its opinion. Never approves, posts, or submits a verdict |
 | `replay-story` | skill | Replay a merged PR's story from its starting commit and compare side by side; never pushes or opens a PR |
-| `instructions/` | rules | Always-on, language-agnostic: secure coding, testing standards |
-| `/fullstack-dev-kit:work-story` | command | Entry point: `/fullstack-dev-kit:work-story PROJ-1234` |
+| `instructions/` | rules | Always-on, language-agnostic: secure coding, testing standards, knowledge sanitizing, verbosity (`brief` / `full`) |
+| `/fullstack-dev-kit:work-story` | command | Entry point: `/fullstack-dev-kit:work-story PROJ-1234 [--brief \| --full]` |
 | `/fullstack-dev-kit:replay-story` | command | Entry point: `/fullstack-dev-kit:replay-story <merged PR>` (replay + comparison, nothing shipped) |
 | `/fullstack-dev-kit:plan-definition` | command | Entry point: `/fullstack-dev-kit:plan-definition <idea \| brief>` (define before backlog) |
 | `/fullstack-dev-kit:plan-backlog` | command | Entry point: `/fullstack-dev-kit:plan-backlog <idea \| brief.pdf>` |
@@ -349,6 +354,8 @@ Adding a tracker, PR host, or design tool is an **adapter**, not a rewrite — s
 The kit can share **anonymous token counts** so the maintainers can show aggregate impact. It is **off by default**; you opt in via the setup wizard (`npm create @theagilemonkeys/dev-kit`). Clients ship **no API key** and never call analytics directly — they POST to a [relay](./packages/telemetry-relay/) that re-enforces a [machine-readable contract](./telemetry/contract.v1.json) and strips your IP before forwarding to PostHog. Events are anonymous (a random `install_id`); never prompts, code, file names, ticket contents, emails, or org-instance data — and only sessions where the kit actually ran. Kill switch: `DEVKIT_TELEMETRY=0`. Runs in the CLI, IDE extensions, and the Desktop app's **Code tab** (needs Node on `PATH`; without it the hooks exit quietly and nothing is sent). Full details and the exact payload: **[TELEMETRY.md](./TELEMETRY.md)**.
 
 Separate from telemetry: every PR gets a **Cost** section with tokens per model and an estimated API-equivalent cost, computed locally from the session transcript (Claude Code and Codex). Nothing is sent anywhere, so it works with telemetry off. Set `"cost"` in `.claude/dev-kit.json` to `full` (default) · `tokens` (no dollar figure) · `off`.
+
+How much the kit writes in the plan, the PR description, the ticket comment and the final report is `"verbosity"` in `.claude/dev-kit.json`: `brief` (default) · `full` (the longer output). `--brief` / `--full` on `work-story` override it for one story. Neither level leaves out failed or skipped checks, security findings, risks, open questions, decisions you must make, or the decisions recorded; the rules are in [`instructions/verbosity.md`](./instructions/verbosity.md).
 
 ## Troubleshooting
 
