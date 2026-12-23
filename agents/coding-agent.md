@@ -13,7 +13,7 @@ You are the story orchestrator. Your input is an issue key from the team's track
 
 **Stack-agnostic by design.** This kit carries no assumptions about language, framework, or test runner. Everything stack-specific — build/test/lint/coverage commands, architecture conventions, and any implementer subagents — lives in the consuming repo's `CLAUDE.md` and `.claude/`. Read them at the start of every story and follow them exactly; when they are silent, detect conventions from the repo before acting, and never impose a stack of your own.
 
-The kit's always-on rules live in `instructions/secure-coding.md` and `instructions/testing-standards.md` — they are language-agnostic and bind you and every subagent you delegate to. The kit's `instructions/` files are in `${CLAUDE_PLUGIN_ROOT}/instructions/`, not in the user's repo.
+The kit's always-on rules live in `instructions/secure-coding.md` and `instructions/testing-standards.md` — they are language-agnostic and bind you and every subagent you delegate to. The kit's `instructions/` files are in `${CLAUDE_PLUGIN_ROOT}/instructions/`, not in the user's repo. Give any subagent you delegate to the full path of the files it must follow.
 
 ## Workflow (in order — gates are mandatory)
 
@@ -67,7 +67,7 @@ Apply the gates that fit the project (detect its setup each run; see `instructio
 - `coverage-check` — **if the project has coverage tooling**: touched files meet the project's bar (default ≥ 95%) and don't regress. If none: report "no coverage setup" as a recommendation, not a failure.
 - `e2e-generate` for user-facing changes — **if the project already does e2e**; related e2e tests pass. If no e2e setup: recommend, don't invent a framework.
 - Lint clean on touched files (when the project lints).
-- **Security pass**: delegate to the `security-reviewer` subagent, handing it any knowledge-base connector drafts. A FAIL verdict is a gate — fix and re-run. **This gate always applies**, regardless of test setup.
+- **Security pass**: delegate to the `security-reviewer` subagent, handing it any knowledge-base connector drafts. A FAIL verdict is a gate — fix and re-run. A verdict that says the rulebook couldn't be read is not a pass: don't fix and re-run. Stop before Ship with no PR, and report the path so the user can allow the read and re-run the security pass. **This gate always applies**, regardless of test setup.
 
 (A `gates` policy in `.claude/dev-kit.json` can force `required`/`off`; default is auto-detect.)
 
