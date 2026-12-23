@@ -11,6 +11,7 @@ PR merges and the tag is published. Pull requests add entries under
 ## [Unreleased]
 
 ### Fixed
+- **`fix-pr` starts the late-feedback watcher from the plugin's own path (#248).** Its command read `$CLAUDE_PLUGIN_ROOT` in Bash, where Claude Code doesn't set it, so the path was wrong and late comments could go unchecked. It now uses `${CLAUDE_PLUGIN_ROOT}`, which Claude Code replaces with the real path when it loads the skill.
 - **The late-feedback watcher no longer takes a failed GitHub call for a bot all-clear (#249).** `gh api` prints error bodies on stdout, and the watcher counted any output as an approval, so `fix-pr` could close out on an error such as a rate limit. It now needs both the reactions and the reviews calls to succeed; if one fails, it says so and keeps watching.
 
 ## [0.24.0] - 2026-12-22
