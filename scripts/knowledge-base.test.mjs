@@ -428,7 +428,7 @@ test('knowledge-base: the PR has a state for every decision held back', () => {
 test('knowledge-base: Markdown entries double-quote free-text front matter (#241)', () => {
   // Unquoted, " #123" starts a YAML comment and cuts a title short; frontmatter-description.test.mjs guards the kit's own entries.
   const markdown = read(SKILL).slice(read(SKILL).indexOf('### Markdown'), read(SKILL).indexOf('### Confluence'));
-  for (const phrase of ['Double-quote `title` and any other free-text value', 'escaping `"` and `\\`']) {
+  for (const phrase of ['Double-quote `title`, each `stories` item and any other free-text value', 'escaping `"` and `\\`']) {
     assert.ok(markdown.includes(phrase), `the Markdown adapter is missing ${JSON.stringify(phrase)}`);
   }
 });

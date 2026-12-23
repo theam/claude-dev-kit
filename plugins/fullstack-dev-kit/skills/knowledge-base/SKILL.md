@@ -100,7 +100,7 @@ If a record is missing, re-derive its kinds by comparing the entry with its sour
 
 ### Markdown (`type: "markdown"`)
 Config: `path` (default `docs/decisions`).
-- Entry: `<path>/<topic>/<slug>.md`, YAML front matter for the §4 fields. Double-quote `title` and any other free-text value, escaping `"` and `\`: unquoted, ` #` cuts it short and `: ` breaks it.
+- Entry: `<path>/<topic>/<slug>.md`, YAML front matter for the §4 fields. Double-quote `title`, each `stories` item and any other free-text value, escaping `"` and `\`: unquoted, ` #` cuts it short and `: ` breaks it.
 - Index: `<path>/README.md`: a first line saying it is generated from the entries and rebuilt, not hand-edited; a heading per topic; `- [<title>](<topic>/<slug>.md) — accepted — <stories>`, superseded after with `superseded by [<slug>](<path>)`. Never overwrite a `README.md` the kit did not generate: use `<path>/INDEX.md`.
 - Read: the index, then the topic folders.
 
