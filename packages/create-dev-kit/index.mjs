@@ -15,6 +15,7 @@ import { join, dirname } from 'node:path';
 import { homedir } from 'node:os';
 import { randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
+import { mergeRepoConfig, selectOption, TRACKER_OPTIONS, PR_HOST_OPTIONS } from './repo-config.mjs';
 
 const rl = createInterface({ input: stdin, output: stdout });
 const b = (s) => `\x1b[1m${s}\x1b[0m`;
@@ -29,10 +30,10 @@ async function yn(q, def = true) {
   if (!a) return def;
   return a.startsWith('y');
 }
-function mergeJson(path, patch) {
+function mergeJson(path, patch, merge = (cur, updates) => ({ ...cur, ...updates })) {
   let cur = {};
   if (existsSync(path)) { try { cur = JSON.parse(readFileSync(path, 'utf8')); } catch { cur = {}; } }
-  const next = { ...cur, ...patch };
+  const next = merge(cur, patch);
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, JSON.stringify(next, null, 2) + '\n');
   return next;
@@ -175,14 +176,13 @@ async function main() {
 
   // 1. Issue tracker
   console.log(b('1. Issue tracker'));
-  const trackers = { 1: 'jira', 2: 'linear', 3: 'github', 4: 'azure', 5: null };
   console.log('   1) Jira');
   console.log('   2) Linear');
   console.log('   3) GitHub Issues');
   console.log('   4) Azure DevOps');
   console.log('   5) None');
-  let tChoice = await ask('   Which tracker does this repo use?', '1');
-  const tracker = trackers[tChoice] ?? 'jira';
+  const tChoice = await ask('   Which tracker does this repo use?', '1');
+  const tracker = selectOption(TRACKER_OPTIONS, tChoice, 'jira');
 
   const TRACKER_HINT = {
     jira: 'To connect Jira, authorize the Atlassian MCP after installing:\n     • in a Claude Code session: /mcp → authorize "atlassian"\n     • or from the terminal: claude mcp login atlassian\n     • already connected in Claude Desktop? claude mcp add-from-claude-desktop',
@@ -194,13 +194,12 @@ async function main() {
 
   // 2. Pull request host
   console.log(`\n${b('2. Pull request host')}`);
-  const hosts = { 1: 'github', 2: 'bitbucket', 3: 'gitlab', 4: null };
   console.log('   1) GitHub');
   console.log('   2) Bitbucket');
   console.log('   3) GitLab');
   console.log('   4) Other / none');
   const hChoice = await ask('   Where do pull requests live?', '1');
-  const prHost = hosts[hChoice] ?? 'github';
+  const prHost = selectOption(PR_HOST_OPTIONS, hChoice, 'github');
   const HOST_HINT = {
     github: 'Authenticate the GitHub CLI: gh auth login',
     bitbucket: 'Bitbucket: create an app password / access token and export it (e.g. BITBUCKET_TOKEN).\n     The kit pushes with git and opens the PR via the Bitbucket REST API.',
@@ -235,11 +234,9 @@ async function main() {
 
   // --- Write repo config ---------------------------------------------------
   const repoCfgPath = join(process.cwd(), '.claude', 'dev-kit.json');
-  const repoPatch = { figma };
-  if (tracker) repoPatch.tracker = { type: tracker };
-  if (prHost) repoPatch.prHost = prHost;
+  const repoPatch = { figma, tracker, prHost };
   if (org.trim()) repoPatch.telemetry = { org: org.trim().slice(0, 64) };
-  mergeJson(repoCfgPath, repoPatch);
+  mergeJson(repoCfgPath, repoPatch, mergeRepoConfig);
 
   // --- Write per-user telemetry consent ------------------------------------
   const consentPath = join(homedir(), '.claude', 'dev-kit-telemetry', 'config.json');

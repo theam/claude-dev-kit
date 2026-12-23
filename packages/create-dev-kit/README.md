@@ -18,6 +18,8 @@ Walks you through setup and writes the config, then installs the plugin:
 4. **Telemetry** — shows exactly what anonymous usage data would be collected and lets you **opt in or out** (off by default).
 5. **Organisation** — an optional label to attribute your usage (company-level, never a person).
 
+Re-running setup keeps all settings for the same tracker and leaves unrelated config alone. Changing trackers starts a fresh tracker block. Choose **None** to remove the tracker, or **Other / none** to remove the pull request host. Press Enter to accept the defaults, Jira and GitHub, not your saved answers. To keep your tracker settings, pick the same tracker again.
+
 It writes:
 
 - `.claude/dev-kit.json` in the repo (tracker, PR host, Figma, org) — commit it; shared by your team.
