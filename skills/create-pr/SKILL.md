@@ -61,7 +61,7 @@ Body, at the run's level per `instructions/verbosity.md`:
 - <location: path, or title where the sanitizing rules forbid a link> — <added | updated | superseded>[ — trimmed: <kinds> removed or generalized]
 <plus "Unresolved decision conflicts" if any.>
 
-<the Cost section from session-cost.mjs, verbatim — see "Cost section" below>
+<the Cost section from session-cost.mjs, verbatim — see below>
 
 ### Delivery readiness
 <Only the lines that apply; skip it for trivial/internal changes.>
@@ -75,8 +75,9 @@ Body, at the run's level per `instructions/verbosity.md`:
 
 ---
 🤖 Generated with [Claude Code](https://claude.com/claude-code) via the
-fullstack-dev-kit plugin. Plan approved by a human before implementation;
-human review still required before merge.
+fullstack-dev-kit plugin. <plan line: "Plan approved by a human before implementation." if a person approved it;
+"Plan auto-approved, not reviewed by a human." if auto- or pre-approved; nothing if no plan or unknown>
+Human review still required before merge.
 ```
 
 With a repo PR template (`.github/PULL_REQUEST_TEMPLATE.md`), use it and add the badge, summary, verification evidence, closing line, and AI footer.
@@ -89,9 +90,9 @@ With a repo PR template (`.github/PULL_REQUEST_TEMPLATE.md`), use it and add the
 
 When updating an open PR, add the line if it is missing. On GitHub, after creating or updating, read it back with `gh pr view <url> --json closingIssuesReferences` and confirm the issue is listed (not for `Refs`); on a miss, fix the body once (`gh pr edit <url> --body-file -`) and re-read once; if it is still missing, report it — never loop. **Base is not the default branch** (`gh pr view <url> --json baseRefName` vs `gh repo view --json defaultBranchRef`; closing keywords need the default branch): skip the read-back and report that the issue won't close on merge into `<base>`, but will if the PR is retargeted to the default branch.
 
-**AI traceability label**, best effort: on GitHub, `gh pr edit <url> --add-label ai-generated` (create it once: `gh label create ai-generated --color 8A2BE2`), then **verify it stuck** (`gh pr view <url> --json labels`; `gh pr edit` can fail silently); on a miss, `gh api repos/<owner>/<repo>/issues/<pr-number>/labels -f "labels[]=ai-generated"`. Other hosts: the equivalent. If none works, skip silently: the badge and footer carry the signal.
+**AI traceability label**, best effort: on GitHub, `gh pr edit <url> --add-label ai-generated` (create it once: `gh label create ai-generated --color 8A2BE2`), then **verify it stuck** (`gh pr view <url> --json labels`; `gh pr edit` can fail silently); on a miss, `gh api repos/<owner>/<repo>/issues/<pr-number>/labels -f "labels[]=ai-generated"`. Other hosts: the equivalent. If none works, skip silently.
 
-**Cost section.** Right before creating the PR, run the kit's cost script from the repo root and paste its output verbatim where the template shows it. The kit root is two directories above this skill's base directory:
+**Cost section.** Right before creating the PR, run the kit's cost script from the repo root and paste its output verbatim. The kit root is two directories above this skill's base directory:
 
 ```bash
 node "<kit root>/scripts/session-cost.mjs"                # Claude Code
@@ -100,7 +101,7 @@ node "<kit root>/scripts/session-cost.mjs" --agent codex  # Codex
 
 It reads this session's transcripts locally, sends nothing, and marks the result **Partial** when other sessions also worked the branch. `cost` in `.claude/dev-kit.json` is `full` (default), `tokens`, or `off` (no section); in a public repo, `tokens` or `off` limit what the public body shows. Don't edit the numbers, and never price a model the script left as tokens only.
 
-**If the command can't run** (`node` isn't on `PATH`, or it exits non-zero), leave the Cost section out and put one line in its place saying it was skipped and why: `Cost: not available — Node.js isn't installed.` or `Cost: not available — the cost script failed.` Never paste the error output (it can carry local paths) — no paths, usernames, or environment values — never estimate or hand-compute the numbers, and don't retry or install Node to get them. With `cost` set to `off` (or any value other than `full` or `tokens`, which the script reads as `off`), add no line. A missing Cost section never blocks the PR.
+**If the command can't run** (`node` isn't on `PATH`, or it exits non-zero), leave the Cost section out and put one line in its place saying it was skipped and why: `Cost: not available — Node.js isn't installed.` or `Cost: not available — the cost script failed.` Never paste the error output (it can carry local paths) — no paths, usernames, or environment values — never estimate or hand-compute the numbers, and don't retry or install Node to get them. With `cost` set to `off` (or any value other than `full` or `tokens`), add no line. A missing Cost section never blocks the PR.
 
 When updating an open PR, keep the Cost section it already has, and replace a `Cost: not available` line once the script runs. From the same session, replace the section with the new output; from a later session, add the new output under it as `#### Later session` (without its `### Cost` heading).
 
