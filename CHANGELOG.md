@@ -11,6 +11,7 @@ PR merges and the tag is published. Pull requests add entries under
 ## [Unreleased]
 
 ### Fixed
+- **Re-running the setup wizard preserves tracker settings (#222).** Selecting the same tracker keeps its existing settings. Switching trackers starts a fresh block, and selecting None for the tracker or PR host removes that setting instead of choosing a default.
 - **`fix-pr` starts the late-feedback watcher from the plugin's own path (#248).** Its command read `$CLAUDE_PLUGIN_ROOT` in Bash, where Claude Code doesn't set it, so the path was wrong and late comments could go unchecked. It now uses `${CLAUDE_PLUGIN_ROOT}`, which Claude Code replaces with the real path when it loads the skill.
 - **The late-feedback watcher no longer takes a failed GitHub call for a bot all-clear (#249).** `gh api` prints error bodies on stdout, and the watcher counted any output as an approval, so `fix-pr` could close out on an error such as a rate limit. It now needs both the reactions and the reviews calls to succeed; if one fails, it says so and keeps watching.
 - **The PR footer no longer says a human approved the plan when nobody did (#255).** It was fixed text, so PRs from `--auto-approve` runs, and from `create-pr` with no plan, said it too. The footer now says that a human approved the plan, that it was auto-approved, or nothing about a plan. It still asks for human review before merge every time.
