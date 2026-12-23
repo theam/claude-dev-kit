@@ -27,6 +27,15 @@ Collect from every surface, deduplicated. Commands below are for `github` (`prHo
 2. **Review feedback**: unresolved inline threads, review summary bodies, and PR conversation comments — bots included (`gh pr view <pr> --comments`, `gh api` for threads). Keep outdated threads: the code moved, the concern may not have.
 3. **Self-review findings** handed over by the caller (the `pr-review` pass).
 
+**On GitHub, first list every item already on the PR** — resolved and outdated threads, review bodies and conversation comments included — in the file step 9 passes as `BASELINE`. Do it before reading the feedback, so a comment that lands in between is reported later, not lost. Items outside the ledger are there only so the watcher skips them: don't triage them.
+```bash
+BASELINE="$(mktemp)" && echo "$BASELINE"   # keep this path for step 9
+gh api --paginate "repos/{owner}/{repo}/pulls/<pr>/comments" -q '.[] | "inline\t\(.id)"' >"$BASELINE" &&
+gh api --paginate "repos/{owner}/{repo}/issues/<pr>/comments" -q '.[] | "conversation\t\(.id)"' >>"$BASELINE" &&
+gh api --paginate "repos/{owner}/{repo}/pulls/<pr>/reviews" -q '.[] | "review\t\(.id)"' >>"$BASELINE"
+```
+If a call fails, the list is incomplete: redo all three once. If it fails again, don't run the watcher in step 9; report `feedback window: not checked (could not list the PR's items: <reason>)` in step 10.
+
 ## 3. Build the ledger
 One row per **distinct claim**, merging duplicates across sources (if the review pass and a human flagged the same defect, that's one row citing both — and the human's thread still gets a reply):
 
@@ -61,16 +70,14 @@ For each `DEFER_TO_ISSUE`, confirm the batch with the user, then create a tracke
 Same as `create-pr`, adaptive to the project, every test run bounded per *Bounded test runs* in `testing-standards.md`: unit tests for touched files pass; `coverage-check` holds the project's bar with no regression; related e2e pass if user-facing and the project does e2e; lint clean; no suppressions to dodge a gate; the security pass, including any knowledge-base entries.
 
 ## 9. Watch for late feedback, then loop
-Bots and CI often post minutes after a push. Right after pushing, run the bundled watcher in the background. It ships with the kit at `scripts/watch-pr-feedback.sh`; resolve its path from the kit install — `$CLAUDE_PLUGIN_ROOT` on Claude Code, the kit checkout path on Codex.
+Bots and CI often post minutes after a push. Right after pushing, run the bundled watcher in the background. It ships with the kit at `scripts/watch-pr-feedback.sh`; resolve its path from the kit install — `${CLAUDE_PLUGIN_ROOT}` on Claude Code, the kit checkout path on Codex.
 
-Always pass `BASELINE`, the path of a file that lists the ledger's GitHub items, one `kind<TAB>id` line per item. `kind` is `inline` (a review-thread comment), `conversation` (a PR conversation comment) or `review` (a review's summary body); `id` is the item's numeric GitHub id. Without `BASELINE` the watcher snapshots the PR when it starts, so feedback posted between the push and the start counts as already triaged.
+Always pass `BASELINE`, the path of a file that lists every GitHub item known so far, one `kind<TAB>id` line per item: the file step 2 wrote, not a new one built now. `kind` is `inline` (a review-thread comment), `conversation` (a PR conversation comment) or `review` (a review's summary body); `id` is the item's numeric GitHub id. Without `BASELINE` the watcher snapshots the PR when it starts, so feedback posted between the push and the start counts as already triaged.
 ```bash
-BASELINE="$(mktemp)"
-printf '%s\t%s\n' inline <id> conversation <id> review <id> >"$BASELINE"   # one kind/id pair per ledger item
-BASELINE="$BASELINE" "$CLAUDE_PLUGIN_ROOT"/scripts/watch-pr-feedback.sh <pr>   # Claude Code
+BASELINE="<path from step 2>" "${CLAUDE_PLUGIN_ROOT}"/scripts/watch-pr-feedback.sh <pr>   # Claude Code
 # Codex: run the same script from the kit's install path (no $CLAUDE_PLUGIN_ROOT there)
 ```
-Read its exit code: **10** = new feedback (printed) → back to step 3 with the new items; **20** = a bot signalled all-clear (👍 on the PR / approving review); **0** = ten quiet minutes; **30** = inconclusive → re-run it; **1** = the watcher couldn't run (wrong call, missing `BASELINE` file, no `gh`) → fix the call and re-run it; it never counts as a quiet window. Only close out on **0** or **20** from a window covering the last push. (GitHub only; for other hosts, do a single post-push re-check instead.)
+Read its exit code: **10** = new feedback (printed) → append their `kind<TAB>id` to the `BASELINE` file, then back to step 3 with the new items; **20** = a bot signalled all-clear (👍 on the PR / approving review); **0** = ten quiet minutes; **30** = inconclusive → re-run it; **1** = the watcher couldn't run (the reason is on stderr); it never counts as a quiet window. If the call is wrong (no PR number), fix it and re-run it. If the `BASELINE` file is missing, don't build a new one or pass an empty one: redo step 2 (list first, then read the feedback again) and re-run the watcher. If it says `could not resolve owner/repo` (a network failure or rate limit, an expired token, or a run outside the checkout), retry once; if it repeats, go to step 10 and report the window as not checked with that message. If the call can't fix it (no `gh`, not signed in), don't retry: go to step 10 and report the window as not checked. Otherwise, only close out on **0** or **20** from a window covering the last push. (GitHub only; for other hosts, do a single post-push re-check instead.)
 
 ## 10. Report
-Account for **every** ledger row (fixed / deferred+issue link / discarded+why / answered), the verification evidence, how the feedback window closed, and the PR URL. Never report the PR clean while blocking threads remain open.
+Account for **every** ledger row (fixed / deferred+issue link / discarded+why / answered), the verification evidence, how the feedback window closed (or `feedback window: not checked (<reason>)` when the watcher couldn't run or step 2 couldn't list the PR's items), and the PR URL. Never report the PR clean while blocking threads remain open.

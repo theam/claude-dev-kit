@@ -310,9 +310,11 @@ test('section: only model ids the price table knows are printed; anything else i
 /* ---------------------------------------------------------------------- CLI ---- */
 
 function cli(args, env = {}) {
+  const home = env.HOME || tmpdir();
   return spawnSync(process.execPath, [join(ROOT, 'scripts', 'session-cost.mjs'), ...args], {
     encoding: 'utf8',
-    env: { PATH: process.env.PATH, HOME: env.HOME || tmpdir(), ...env },
+    // Node reads USERPROFILE, not HOME, for the home folder on Windows: set both.
+    env: { PATH: process.env.PATH, HOME: home, USERPROFILE: home, ...env },
   });
 }
 
@@ -432,8 +434,8 @@ test('every file a bundled script imports is bundled too', () => {
 /* ---------------------------------------------------------------- telemetry ---- */
 
 /**
- * A real run of the client against a local stand-in relay: HOME is a temp dir, so the
- * consent/state files it writes never touch the developer's own.
+ * A real run of the client against a local stand-in relay: HOME (USERPROFILE on Windows)
+ * is a temp dir, so the consent/state files it writes never touch the developer's own.
  */
 async function telemetryEvent({ home, cwd, lines }) {
   const bodies = [];
@@ -449,7 +451,7 @@ async function telemetryEvent({ home, cwd, lines }) {
     ].join('\n'));
     const child = spawn(process.execPath, [join(ROOT, 'scripts', 'telemetry.mjs')], {
       env: {
-        PATH: process.env.PATH, HOME: home, DEVKIT_TELEMETRY_ENABLED: 'true',
+        PATH: process.env.PATH, HOME: home, USERPROFILE: home, DEVKIT_TELEMETRY_ENABLED: 'true',
         DEVKIT_TELEMETRY_RELAY_URL: `http://127.0.0.1:${server.address().port}`,
       },
     });
