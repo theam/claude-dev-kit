@@ -146,6 +146,14 @@ Shape of `tracker` per type: **jira** → `site`, `cloudId`, `projectKey`, `fiel
 
 `off` (default, and the value when the key is **absent**) · `graphify` (look up dependents in the repo's `graphify-out/graph.json`). **Do not ask this in setup and do not write it by default**, even when the repo has a graph. Write it only when the user asks, preserving the rest of the file. The kit never installs Graphify or builds the graph.
 
+**Optional top-level `evidence` key** (a before/after or demo video in story PRs, honored by `video-evidence`):
+
+```json
+{ "evidence": { "video": "ask" } }
+```
+
+`ask` (default, and the value when the key is **absent** — ask at the plan gate when the video is offered) · `always` (record without asking; still only when offered) · `never` (don't ask, don't record). **Do not ask this in setup and do not write it by default.** It is written only when the person answers "Yes, always" or "No, never" at the plan gate, or asks for it: set `evidence.video`, preserving the rest of the file. The file is committed, so the value is a team decision.
+
 **Optional top-level `delegation` key** (async fan-out, honored by `delegate-backlog`). Do not ask this in setup. Do not write it by default. Only write the block when the user asks to configure delegation, and only after they pick the provider. If they have not picked one, detect what is available (the Copilot coding-agent bot in the repo's assignable actors, and any workflow file that declares `workflow_dispatch` and an input named `issue`) and ask. Do not pick one for them.
 
 ```json

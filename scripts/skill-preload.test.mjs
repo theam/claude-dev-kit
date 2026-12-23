@@ -29,7 +29,7 @@ const AGENTS = {
   'backlog-planner': { preload: ['plan-backlog'], atStep: ['dev-kit-setup', 'figma-fetch'] },
   'coding-agent': {
     preload: ['issue-fetch', 'coverage-check', 'e2e-generate', 'pr-review'],
-    atStep: ['dev-kit-setup', 'figma-fetch', 'knowledge-base', 'code-graph', 'fix-pr', 'create-pr', 'issue-update', 'follow-ups'],
+    atStep: ['dev-kit-setup', 'figma-fetch', 'knowledge-base', 'code-graph', 'video-evidence', 'fix-pr', 'create-pr', 'issue-update', 'follow-ups'],
     notRun: ['replay-story', 'work-story', 'plan-backlog'],
   },
   'coverage-guardian': { preload: ['coverage-check'] },
@@ -45,6 +45,7 @@ const CODING_AGENT_STEPS = {
   'figma-fetch': 1,
   'knowledge-base': 1,
   'code-graph': 2,
+  'video-evidence': 2,
   'fix-pr': 5,
   'create-pr': 6,
   'issue-update': 7,

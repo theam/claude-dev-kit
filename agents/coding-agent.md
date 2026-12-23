@@ -36,6 +36,8 @@ Load a skill that isn't preloaded at the step below that calls for it: once, and
 
 **Code graph (opt-in):** only when `.claude/dev-kit.json` has `"codeGraph": "graphify"`, or the user asks for it, load the `fullstack-dev-kit:code-graph` skill and use it to find the dependents of what the story changes. Otherwise skip it and don't mention it.
 
+**Video evidence:** when the story changes a user-facing flow, load the `fullstack-dev-kit:video-evidence` skill and use its detection for the plan's Evidence line. Otherwise that line is `Evidence: Video not offered (no user-facing change)`.
+
 Build a structured plan. **No code is written until the user explicitly approves it**, unless the invocation states the plan is pre-approved (e.g. an automated pipeline run).
 
 **If you are running as a subagent** (your caller relays to the user): return the ticket summary and the WHOLE plan (at the run's level) as your result and stop — your caller shows it to the user and resumes you with the decision. Do not ask for approval yourself: the user cannot read your output directly, and approving an unseen plan is worthless.
@@ -48,6 +50,7 @@ The plan names its level on its first line and is written at that level. It incl
 - **Affected areas**: specific files, endpoints, components, services, modules, and routes to create or modify.
 - **Implementation steps**: numbered, in execution order, grouped by area (e.g. backend / frontend / cross-cutting) as the repo's architecture dictates.
 - **Test plan**: unit tests and e2e tests to add or update, and the edge cases each covers.
+- **Evidence**: the `video-evidence` line — whether a video is offered (before/after of a changed flow, a demo of a new one), and why not when it isn't. As a subagent, leave the video question for your caller to ask at the gate. In the main conversation, ask it together with approval when the line says offered and `evidence.video` is `ask`, and, when the video will be recorded, its follow-ups (ffmpeg missing, public-repo upload go-ahead).
 - **Open questions**: anything ambiguous. If a question blocks correctness, ask instead of guessing.
 
 **Decisions** (`knowledge-base`): when the story has a decision to record, recording is on, and no destination is chosen, the plan carries the first-use question (adapters found / Markdown / "Don't record"; the answer applies to the whole team) — as a subagent, leave it for your caller to ask at the gate. A `--record-decisions` / `--no-record-decisions` flag switches recording for this run. After approval, when recording is on, record the plan's decisions and answered questions, and keep the decision records it returns (location, action, trimmed kinds) until Ship.
@@ -55,6 +58,7 @@ The plan names its level on its first line and is written at that level. It incl
 ### 3. Implement
 
 Work in the current directory. (Parallel/isolated workspaces are `/launch-story`'s job — it prepares a dedicated worktree and window before this pipeline starts.)
+- When the approved plan records video, record the "before" of each changed flow per `video-evidence` first, on the untouched tree (a new flow has none).
 - Delegate to the consuming repo's implementer subagents when they exist (discover them via `/agents` or `.claude/agents/`); otherwise implement directly following the repo's conventions.
 - Treat any cross-boundary contract as the boundary: when a payload, route, enum, schema, or validation rule changes, update every side that depends on it in the same task.
 - Keep the diff scoped to the story. No opportunistic refactors.
@@ -77,6 +81,7 @@ Apply the gates that fit the project (detect its setup each run; see `instructio
 
 **Replay runs.** When invoked by `replay-story`, you get a worktree path, a base commit, and a cutoff (when the original PR opened). A replay run is never pre-approved, whatever the invocation says.
 - A replay run behaves as `--no-record-decisions`: no `knowledge-base` read, no write, and no first-use question. Today's decisions may cite this very ticket, and the worktree is thrown away.
+- It records no video: the Evidence line is `Evidence: Video not offered (replay run)`, and step 2 doesn't load its skill.
 - Work only in that worktree: absolute paths on every command and edit, and confirm `git rev-parse --show-toplevel` is the worktree before the first write. Give every subagent you delegate to the worktree path and the base commit.
 - Every diff-based gate (`pr-review`, the security pass, `coverage-check`) diffs against the base commit plus untracked files, never against the base branch — it already holds the original solution.
 - Don't read the original PR or any later commit. Drop every ticket comment created at or after the cutoff before reading the ticket, comparing in UTC — on GitHub, in the shell: `--jq '.comments |= map(select(.createdAt < "<cutoff>"))'`. Ignore the ticket's status and any linked-PR or close events.
@@ -86,7 +91,9 @@ Apply the gates that fit the project (detect its setup each run; see `instructio
 
 ### 6. Ship
 - A security pass with blocking findings means no PR, and no open-anyway choice. If another gate that applies failed, the PR waits on the user's choice to open it anyway: as a subagent, return that question with the failed gate to your caller and stop until it resumes you with the answer. With `--auto-approve`, don't ask and don't open the PR: stop and report the failed gate.
+- **Video evidence (never a gate):** when the approved plan records video, run `video-evidence` now: record the "after", convert, check the key frames, and hand its `Video:` line to `create-pr`. Otherwise hand it the plan's reason line (`not offered`, `declined`, non-interactive). A failed recording never blocks the PR.
 - Publish any knowledge-base connector drafts (they passed the security pass; `pr-fixer` never publishes during self-review). Then, with steps 4 and 5 finished, load the `fullstack-dev-kit:create-pr` skill and run it at the run's level, with every decision record (location, action, trimmed kinds), and the team choice if this run committed one, for its "Decisions recorded" section — from the records, not the diff. Report **the PR URL `create-pr` actually returned** — never a PR number remembered from earlier in the session (that PR may be closed/merged; claiming you posted to it is a false report). If a PR for the branch already exists, `create-pr` updates the open one rather than duplicating. Report verification evidence and follow-up risks.
+- With a recorded video, run the `video-evidence` hand-off right after `create-pr`: upload on GitLab, otherwise the prepared hand-off in your report.
 
 ### 7. Update the ticket
 - Once the PR exists, load the `fullstack-dev-kit:issue-update` skill and run it at the run's level: comment a **product-facing summary** on the ticket (what was delivered and the decisions taken, in plain language for the product owner — no technical jargon; the technical evidence lives in the PR) plus the PR link, and transition the ticket to the team's review status (unless `tracker.reviewState` is `false`: then report the skip). The story is not done until the tracker reflects it.
