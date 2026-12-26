@@ -27,10 +27,11 @@ export const TREE_SOURCES = [{ src: 'instructions', dst: join(PLUGIN_DIR, 'instr
 /*
  * Single files copied verbatim, at the same relative path. A skill runs these from the
  * kit root, which on Codex is the bundle — so they ship with it (create-pr runs
- * scripts/session-cost.mjs). Every file a script imports belongs here too.
+ * scripts/session-cost.mjs and scripts/pr-credit.mjs). Every file a script imports belongs here too.
  */
 export const FILE_SOURCES = [
   'scripts/session-cost.mjs',
+  'scripts/pr-credit.mjs',
   'scripts/lib/session-usage.mjs',
   'scripts/lib/pr-cost.mjs',
   'scripts/lib/repo-config.mjs',

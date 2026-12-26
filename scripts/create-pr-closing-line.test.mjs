@@ -18,7 +18,7 @@ const CREATE_PR = read('skills', 'create-pr', 'SKILL.md');
 const PR_REVIEW = read('skills', 'pr-review', 'SKILL.md');
 
 function template() {
-  const start = CREATE_PR.indexOf('![AI-generated]');
+  const start = CREATE_PR.indexOf('<AI badge from pr-credit.mjs');
   const end = CREATE_PR.indexOf('```', start);
   assert.ok(start !== -1 && end > start, 'create-pr has no PR body template');
   return CREATE_PR.slice(start, end);
@@ -30,7 +30,7 @@ test('create-pr: the template no longer hardcodes `Issue:` for every tracker', (
   assert.ok(text.includes('<closing line — see "Closing line" below>'), 'template lost its closing-line slot');
   const slot = text.indexOf('<closing line');
   assert.ok(text.indexOf('### Delivery readiness') < slot, 'closing line must come after Delivery readiness');
-  assert.ok(slot < text.indexOf('Generated with [Claude Code]'), 'closing line must come before the AI footer');
+  assert.ok(slot < text.indexOf('<footer opening line from pr-credit.mjs'), 'closing line must come before the AI footer');
 });
 
 test('create-pr: the closing line rule covers GitHub, cross-repo, partial delivery, and other trackers', () => {

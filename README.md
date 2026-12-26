@@ -92,7 +92,7 @@ The kit is a Claude Code **plugin** (and an [Agent Plugins 1.0.0](https://agent-
 
 **Prerequisites:** [Claude Code](https://code.claude.com) (`claude --version`) and the [GitHub CLI](https://cli.github.com) authenticated (`gh auth status`).
 
-[Node.js](https://nodejs.org) 18 or later (the current LTS is recommended; `node --version`) runs the setup wizard (`npm create`), the PR's Cost section (`create-pr` runs `scripts/session-cost.mjs`), and opt-in telemetry. Without Node on `PATH`, the kit's session hooks exit quietly. On Windows, Claude Code runs those hooks through Git Bash, so install [Git for Windows](https://gitforwindows.org).
+[Node.js](https://nodejs.org) 18 or later (the current LTS is recommended; `node --version`) runs the setup wizard (`npm create`), the PR's Cost section (`create-pr` runs `scripts/session-cost.mjs`), the model name in the PR's AI badge and footer (`scripts/pr-credit.mjs`), and opt-in telemetry. Without Node on `PATH`, the kit's session hooks exit quietly. On Windows, Claude Code runs those hooks through Git Bash, so install [Git for Windows](https://gitforwindows.org).
 
 ### Recommended: the setup wizard
 
@@ -327,7 +327,7 @@ One run is an anecdote, the ticket may have changed since, and the original's to
 | `figma-fetch` | skill | Frame hierarchy + text content from a Figma URL |
 | `coverage-check` | skill | Runs the repo's coverage command (non-interactive, time-limited), enforces the project's coverage bar (default 95%) when it has one |
 | `e2e-generate` | skill | Playbook for creating/updating e2e tests, run non-interactively under a time limit |
-| `create-pr` | skill | Branch, commit, and PR — only after all gates pass; the description follows `verbosity` and always keeps the test results, closing line, decisions recorded and AI footer; the PR gets a Cost section (tokens + estimated cost, computed locally); with GitHub Issues it ends `Closes #N`, so the issue closes on merge |
+| `create-pr` | skill | Branch, commit, and PR — only after all gates pass; the description follows `verbosity` and always keeps the test results, closing line, decisions recorded and AI footer; the badge and footer name the harness (Claude Code or Codex, otherwise "AI agent") and, when known, the model; the PR gets a Cost section (tokens + estimated cost, computed locally); with GitHub Issues it ends `Closes #N`, so the issue closes on merge |
 | `pr-review` | skill | Review playbook: findings by dimension, verdict, AC check (incl. whether a GitHub-tracked story PR closes its issue) |
 | `fix-pr` | skill | Playbook: findings → fixes → re-verified gates → push |
 | `guided-review` | skill | Prepares a human reviewer: reading order, what to skim, the flow, how to check it, questions for the author. Runs or reuses `pr-review`, pins each finding to its stop, and ends with the agent's verdict as its opinion. Never approves, posts, or submits a verdict |
@@ -353,7 +353,7 @@ Adding a tracker, PR host, or design tool is an **adapter**, not a rewrite — s
 
 The kit can share **anonymous token counts** so the maintainers can show aggregate impact. It is **off by default**; you opt in via the setup wizard (`npm create @theagilemonkeys/dev-kit`). Clients ship **no API key** and never call analytics directly — they POST to a [relay](./packages/telemetry-relay/) that re-enforces a [machine-readable contract](./telemetry/contract.v1.json) and strips your IP before forwarding to PostHog. Events are anonymous (a random `install_id`); never prompts, code, file names, ticket contents, emails, or org-instance data — and only sessions where the kit actually ran. Kill switch: `DEVKIT_TELEMETRY=0`. Runs in the CLI, IDE extensions, and the Desktop app's **Code tab** (needs Node on `PATH`; without it the hooks exit quietly and nothing is sent). Full details and the exact payload: **[TELEMETRY.md](./TELEMETRY.md)**.
 
-Separate from telemetry: every PR gets a **Cost** section with tokens per model and an estimated API-equivalent cost, computed locally from the session transcript (Claude Code and Codex). Nothing is sent anywhere, so it works with telemetry off. Set `"cost"` in `.claude/dev-kit.json` to `full` (default) · `tokens` (no dollar figure) · `off`.
+Separate from telemetry: every PR gets a **Cost** section with tokens per model and an estimated API-equivalent cost, computed locally from the session transcript (Claude Code and Codex). Nothing is sent anywhere, so it works with telemetry off. Set `"cost"` in `.claude/dev-kit.json` to `full` (default) · `tokens` (no dollar figure) · `off` (no section, and no model name in the PR's AI badge and footer).
 
 How much the kit writes in the plan, the PR description, the ticket comment and the final report is `"verbosity"` in `.claude/dev-kit.json`: `brief` (default) · `full` (the longer output). `--brief` / `--full` on `work-story` override it for one story. Neither level leaves out failed or skipped checks, security findings, risks, open questions, decisions you must make, or the decisions recorded; the rules are in [`instructions/verbosity.md`](./instructions/verbosity.md).
 

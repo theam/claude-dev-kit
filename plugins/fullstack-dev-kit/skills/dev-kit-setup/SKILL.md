@@ -128,7 +128,7 @@ Shape of `tracker` per type: **jira** → `site`, `cloudId`, `projectKey`, `fiel
 { "cost": "full" }
 ```
 
-`full` (default, and the value when the key is **absent** — models, tokens and an estimated API-equivalent cost) · `tokens` (models and tokens, no price) · `off` (no Cost section). It is computed locally from the session transcript and never sent anywhere. **Do not ask this in setup and do not write it by default.** Write it only when the user asks — for example in a public repo, where the PR body is public: set the key, preserving the rest of the file.
+`full` (default, and the value when the key is **absent** — models, tokens and an estimated API-equivalent cost) · `tokens` (models and tokens, no price) · `off` (no Cost section, and no model name in the PR's AI badge and footer). It is computed locally from the session transcript and never sent anywhere. **Do not ask this in setup and do not write it by default.** Write it only when the user asks — for example in a public repo, where the PR body is public: set the key, preserving the rest of the file.
 
 **Optional top-level `verbosity` key** (how much the plan, the PR description, the ticket comment and the final report say):
 

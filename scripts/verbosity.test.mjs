@@ -68,7 +68,7 @@ test('verbosity: brief never cuts what a person must see, and the PR keeps its r
     'write it anyway',
   ]);
   // The template keeps every required part whatever the level.
-  has('skills/create-pr/SKILL.md', ['### How it was verified', '### Decisions recorded', '<closing line', 'Generated with [Claude Code]', '![AI-generated]']);
+  has('skills/create-pr/SKILL.md', ['### How it was verified', '### Decisions recorded', '<closing line', '<footer opening line from pr-credit.mjs', '<AI badge from pr-credit.mjs']);
 });
 
 test('verbosity: Claude Code and Codex settle the level once and apply it to all four texts', () => {

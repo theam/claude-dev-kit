@@ -23,6 +23,7 @@ Generated from the entries in this folder and rebuilt on every write. Do not edi
 
 - [`fix-pr` adapts to the feedback watcher's `BASELINE` file, not the other way round](pull-requests/feedback-watcher-baseline-file.md) — accepted — #233, #236
 - [Story PRs carry a `Closes #<number>` line when GitHub is both tracker and PR host](pull-requests/github-closing-line.md) — accepted — #186
+- [The PR badge and footer name the harness and the model from the transcript, else "AI agent"](pull-requests/harness-and-model-credit.md) — accepted — #199
 - [A PR that delivers part of a story uses `Refs #<number>`](pull-requests/partial-delivery-refs.md) — accepted — #186
 
 ## skill-writing

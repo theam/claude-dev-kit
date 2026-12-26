@@ -13,7 +13,7 @@ const flat = (text) => text.replace(/\s+/g, ' ');
 const has = (rel, phrase) => assert.ok(flat(read(rel)).includes(phrase), `${rel} is missing ${JSON.stringify(phrase)}`);
 
 test('the footer picks the plan line from the run and always asks for human review', () => {
-  const footer = read('skills/create-pr/SKILL.md').match(/^---\n🤖 Generated with[\s\S]*?^```$/m)?.[0];
+  const footer = read('skills/create-pr/SKILL.md').match(/^---\n<footer opening line from pr-credit\.mjs[\s\S]*?^```$/m)?.[0];
   assert.ok(footer, 'create-pr has no footer template');
   const slot = footer.match(/<plan line: [^>]*>/)?.[0];
   assert.ok(slot, 'the footer has no plan line slot');
