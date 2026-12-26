@@ -24,7 +24,7 @@ export function loadPriceTable(path = join(dirname(fileURLToPath(import.meta.url
  * A dated snapshot (`-20251101`, `@20251101`) or a bracketed variant (`[1m]`) names the
  * same model. Nothing looser: `claude-fable-5` must not price `claude-fable-5-1`.
  */
-const SUFFIX = /(?:-\d{8}|@\d{8}|\[[0-9a-z]{1,8}\])$/;
+export const MODEL_SUFFIX = /(?:-\d{8}|@\d{8}|\[[0-9a-z]{1,8}\])$/;
 
 /** The table entry for a model id, or undefined when the table does not list it. */
 export function priceFor(model, table) {
@@ -32,8 +32,8 @@ export function priceFor(model, table) {
   let id = String(model || '');
   for (let i = 0; i < 3 && id; i++) {
     if (Object.hasOwn(models, id)) return models[id];
-    if (!SUFFIX.test(id)) break;
-    id = id.replace(SUFFIX, '');
+    if (!MODEL_SUFFIX.test(id)) break;
+    id = id.replace(MODEL_SUFFIX, '');
   }
   return undefined;
 }

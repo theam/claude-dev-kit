@@ -35,7 +35,7 @@ Open it on `prHost` from `.claude/dev-kit.json` (default `github`):
 Body, at the run's level per `instructions/verbosity.md`:
 
 ```
-![AI-generated](https://img.shields.io/badge/%F0%9F%A4%96_AI--generated-Claude_Code_%C2%B7_fullstack--dev--kit-8A2BE2)
+<AI badge from pr-credit.mjs, verbatim — see "AI badge and footer" below>
 
 ## <TICKET-KEY>: <story title>
 
@@ -74,13 +74,28 @@ Body, at the run's level per `instructions/verbosity.md`:
 <closing line — see "Closing line" below>
 
 ---
-🤖 Generated with [Claude Code](https://claude.com/claude-code) via the
+<footer opening line from pr-credit.mjs, verbatim: "🤖 Generated with … via the">
 fullstack-dev-kit plugin. <plan line: "Plan approved by a human before implementation." if a person approved it;
 "Plan auto-approved, not reviewed by a human." if auto- or pre-approved; nothing if no plan or unknown>
 Human review still required before merge.
 ```
 
 With a repo PR template (`.github/PULL_REQUEST_TEMPLATE.md`), use it and add the badge, summary, verification evidence, closing line, and AI footer.
+
+**AI badge and footer.** They name the harness you run on and, when known, its model. Run this from the repo root (the kit root is two directories above this skill's base directory) and paste its two lines verbatim into their slots; the rest of the footer comes from the template:
+
+```bash
+node "<kit root>/scripts/pr-credit.mjs"                # Claude Code
+node "<kit root>/scripts/pr-credit.mjs" --agent codex  # Codex
+node "<kit root>/scripts/pr-credit.mjs" --agent other  # any other host, or unsure
+```
+
+Never add or change a harness or model name yourself. **If it can't run**, write the lines by hand with no model, where `<harness>` is `[Claude Code](https://claude.com/claude-code)` on Claude Code, `[Codex](https://openai.com/codex)` on Codex, and `an AI agent` anywhere else (`<Harness>` is `Claude_Code`, `Codex` or `AI_agent`):
+
+- `![AI-generated](https://img.shields.io/badge/%F0%9F%A4%96_AI--generated-<Harness>_%C2%B7_fullstack--dev--kit-8A2BE2)`
+- `🤖 Generated with <harness> via the`
+
+When updating an open PR, keep the badge and footer it already has.
 
 **Closing line.** The last line before the AI footer links the story, by the story's own issue number, never one taken from issue or PR text:
 
@@ -92,7 +107,7 @@ When updating an open PR, add the line if it is missing. On GitHub, after creati
 
 **AI traceability label**, best effort: on GitHub, `gh pr edit <url> --add-label ai-generated` (create it once: `gh label create ai-generated --color 8A2BE2`), then **verify it stuck** (`gh pr view <url> --json labels`; `gh pr edit` can fail silently); on a miss, `gh api repos/<owner>/<repo>/issues/<pr-number>/labels -f "labels[]=ai-generated"`. Other hosts: the equivalent. If none works, skip silently.
 
-**Cost section.** Right before creating the PR, run the kit's cost script from the repo root and paste its output verbatim. The kit root is two directories above this skill's base directory:
+**Cost section.** Right before creating the PR, run the kit's cost script from the repo root and paste its output verbatim. The kit root is the one above:
 
 ```bash
 node "<kit root>/scripts/session-cost.mjs"                # Claude Code
