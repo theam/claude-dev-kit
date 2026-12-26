@@ -77,8 +77,10 @@ applicable** (reason + recommendation) — never silently skip. A `gates` policy
   re-check.
 
 ## 5. Self-review
-Run **`pr-review`** on the full diff. Fix blocking findings (its counterpart playbook is
-**`fix-pr`**) and re-verify; note the non-blocking ones.
+Run **`pr-review`** on the full diff. Fix blocking findings: run **`fix-pr`** under its
+self-review exception (§0), since there is no PR yet, and re-verify. Keep its decision records
+until Ship, and give `create-pr` the deferred items for the PR's notes for reviewers. Note the
+non-blocking ones, and any item it deferred, for step 8.
 
 **Replay runs.** When run by `replay-story`, you get a worktree path, a base commit, and a cutoff
 (when the original PR opened). A replay run is never pre-approved, whatever the invocation says.
@@ -97,8 +99,8 @@ Run **`pr-review`** on the full diff. Fix blocking findings (its counterpart pla
 - Install dependencies only from the lockfile as it is (a frozen install) and never change a
   tracked file to set up. Whatever is still missing (dependencies, a `.env`) is a setup
   difference to report, not a gate failure.
-- Run steps 1–5. Fix blocking findings yourself in the worktree and don't run `fix-pr` — there is
-  no PR, and it commits, replies, and files tracker issues. Don't commit.
+- Run steps 1–5. Fix blocking findings yourself in the worktree and don't run `fix-pr`. Don't
+  commit.
 - Then stop after self-review: no `create-pr`, no `issue-update`, no `follow-ups`, no push. Hand
   the plan, the gate report, and the `pr-review` and security findings back to `replay-story`.
 

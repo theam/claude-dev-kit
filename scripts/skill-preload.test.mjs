@@ -149,12 +149,11 @@ test('fix-pr loads knowledge-base only when recording is on, and is told the sta
   assert.ok(flat(read('skills/knowledge-base/SKILL.md')).includes('when your caller says recording is on or off for this run, use that, not the config'));
 });
 
-test('coding-agent fixes findings with the fix-pr rules when pr-fixer does not, without its PR steps', () => {
+test('coding-agent fixes findings under the fix-pr self-review exception when pr-fixer does not', () => {
   const review = flat(step(5));
   for (const phrase of [
     "in a replay run, or when `pr-fixer` can't be launched, load the `fullstack-dev-kit:fix-pr` skill",
-    'ledger, verdict, fix and re-verify rules (re-run the step 4 gates the fixes affect, the security pass always)',
-    'no pr check, push, reply or issue filing, and no commit in a replay run',
+    'and fix them yourself under its self-review exception (§0)',
   ]) {
     assert.ok(review.includes(phrase), `step 5 is missing ${JSON.stringify(phrase)}`);
   }

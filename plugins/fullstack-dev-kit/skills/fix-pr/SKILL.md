@@ -14,6 +14,7 @@ Drive a PR's feedback to done: run a review, triage **every** item to a decision
 - **OPEN** → proceed.
 - **CLOSED / MERGED** → **stop. Do not push commits, comment, resolve threads, or "post" anything to it** — a closed or merged PR won't take the work. Tell the user the PR is closed/merged and offer the real options: reopen it (if that's the intent), open a fresh PR from the current branch (`create-pr`), or point you at the correct open PR. Never claim you posted changes to it.
 - **No PR for the branch** → there's nothing to fix; that's `create-pr`, not `fix-pr`.
+- **Exception: a story's self-review.** When the caller says there is no PR yet, skip this check and work on the findings it hands you, with the story as the intent. Don't read feedback from the PR host, commit, push, reply, file issues or run the watcher: `create-pr` commits the work at Ship. Every other step applies, the decision record and the security pass included. Return the deferred items and your decision records (and any connector drafts) to the caller; report no PR URL or feedback window.
 
 For **bitbucket**/**gitlab**, do the equivalent state check (`/pullrequests/{id}` → `state`; `glab mr view <id>`). Never report having pushed to, commented on, or updated a PR you didn't first confirm is open.
 
