@@ -10,8 +10,8 @@ generated from the canonical top-level `skills/` by
 ## Install
 
 ```bash
-codex plugin marketplace add theam/claude-dev-kit
-codex plugin add fullstack-dev-kit@claude-dev-kit
+codex plugin marketplace add theam/tam-dev-kit
+codex plugin add fullstack-dev-kit@tam-dev-kit
 ```
 
 The `create-dev-kit` wizard runs this for whichever of Claude Code / Codex it detects,
@@ -103,7 +103,7 @@ the per-session id); until then we don't bundle a hooks file.
 ```bash
 # macOS: register the sweep agent (anonymous, opt-in, no-ops without consent)
 sed -e "s#{{NODE}}#$(command -v node)#g" \
-    -e "s#{{DEVKIT_ROOT}}#/absolute/path/to/claude-dev-kit#g" \
+    -e "s#{{DEVKIT_ROOT}}#/absolute/path/to/tam-dev-kit#g" \
     codex/dev-kit-codex-sweep.plist > ~/Library/LaunchAgents/com.theagilemonkeys.dev-kit.codex-sweep.plist
 launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.theagilemonkeys.dev-kit.codex-sweep.plist
 ```

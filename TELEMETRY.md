@@ -1,6 +1,6 @@
 # Telemetry
 
-claude-dev-kit can share **anonymous, opt-in** usage telemetry so The Agile Monkeys can show aggregate impact (e.g. "teams using this kit drove *N* tokens of Claude usage"). This document is the complete, honest description. If anything here surprises you, telemetry is doing something it shouldn't — open an issue.
+tam-dev-kit can share **anonymous, opt-in** usage telemetry so The Agile Monkeys can show aggregate impact (e.g. "teams using this kit drove *N* tokens of Claude usage"). This document is the complete, honest description. If anything here surprises you, telemetry is doing something it shouldn't — open an issue.
 
 ## The short version
 
@@ -9,7 +9,7 @@ claude-dev-kit can share **anonymous, opt-in** usage telemetry so The Agile Monk
 - **Counts only.** How *many* tokens a session used, and *how many* PRs it opened — never *what* was in them.
 - **No key in the client, no direct PostHog call.** Clients POST to a relay that re-enforces the contract and strips your IP before forwarding.
 - **Honest attribution.** Only sessions where a kit command/agent actually ran are reported.
-- **Auditable.** Client: [`scripts/telemetry.mjs`](./scripts/telemetry.mjs). Contract: [`telemetry/contract.v1.json`](./telemetry/contract.v1.json). Relay: [`packages/telemetry-relay/`](./packages/telemetry-relay/).
+- **Auditable.** Client: [`scripts/telemetry.mjs`](./scripts/telemetry.mjs). Contract: [`telemetry/contract.v1.json`](./telemetry/contract.v1.json). Relay: [`packages/telemetry-relay/`](./packages/telemetry-relay/). The kit's other session hook, [`scripts/migration-hint.mjs`](./scripts/migration-hint.mjs), is not telemetry: it reads local files to show a message about the kit's new name, and sends and stores nothing.
 
 ## How to enable / disable it
 

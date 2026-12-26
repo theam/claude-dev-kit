@@ -1,4 +1,4 @@
-// Telemetry relay for claude-dev-kit.
+// Telemetry relay for tam-dev-kit.
 //
 // Clients never talk to PostHog directly. They POST a sanitized event here; the
 // relay RE-ENFORCES telemetry/contract.v1.json (drops any unknown property,

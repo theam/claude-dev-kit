@@ -1,8 +1,8 @@
-# claude-dev-kit
+# tam-dev-kit
 
-[![CI](https://github.com/theam/claude-dev-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/theam/claude-dev-kit/actions/workflows/ci.yml)
-[![Stacks](https://github.com/theam/claude-dev-kit/actions/workflows/stacks.yml/badge.svg)](https://github.com/theam/claude-dev-kit/actions/workflows/stacks.yml)
-[![Release](https://img.shields.io/github/v/release/theam/claude-dev-kit)](https://github.com/theam/claude-dev-kit/releases)
+[![CI](https://github.com/theam/tam-dev-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/theam/tam-dev-kit/actions/workflows/ci.yml)
+[![Stacks](https://github.com/theam/tam-dev-kit/actions/workflows/stacks.yml/badge.svg)](https://github.com/theam/tam-dev-kit/actions/workflows/stacks.yml)
+[![Release](https://img.shields.io/github/v/release/theam/tam-dev-kit)](https://github.com/theam/tam-dev-kit/releases)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![OpenAI Plugins Directory](https://img.shields.io/badge/OpenAI-Plugins_Directory-black)](https://chatgpt.com/plugins/plugins_6a82e3d1df508191bfffcec222b18433)
 
@@ -104,12 +104,14 @@ Interactive setup — tracker, Figma, telemetry consent, org — then it install
 
 ### Or install directly on your host
 
+Already installed as `claude-dev-kit` in Claude Code? You don't need to do anything. On Codex, or to switch names, see [Moving from `claude-dev-kit`](#moving-from-claude-dev-kit).
+
 | Host | One-liner |
 |---|---|
-| **Claude Code** | `claude plugin marketplace add theam/claude-dev-kit && claude plugin install fullstack-dev-kit@claude-dev-kit` |
-| **OpenAI Codex / ChatGPT** | `codex plugin marketplace add theam/claude-dev-kit && codex plugin add fullstack-dev-kit@claude-dev-kit` — then `$work-story PROJ-1234`. Or add it from the [OpenAI Plugins Directory](https://chatgpt.com/plugins/plugins_6a82e3d1df508191bfffcec222b18433). |
+| **Claude Code** | `claude plugin marketplace add theam/tam-dev-kit && claude plugin install fullstack-dev-kit@tam-dev-kit` |
+| **OpenAI Codex / ChatGPT** | `codex plugin marketplace add theam/tam-dev-kit && codex plugin add fullstack-dev-kit@tam-dev-kit` — then `$work-story PROJ-1234`. Or add it from the [OpenAI Plugins Directory](https://chatgpt.com/plugins/plugins_6a82e3d1df508191bfffcec222b18433). |
 | **Cursor** | the wizard above — it detects Cursor and drops the portable plugin into `~/.cursor/plugins/local/` ([details](#cursor)) |
-| **Copilot (VS Code)** | Command Palette → **"Chat: Install Plugin From Source"** → `https://github.com/theam/claude-dev-kit` |
+| **Copilot (VS Code)** | Command Palette → **"Chat: Install Plugin From Source"** → `https://github.com/theam/tam-dev-kit` |
 
 Per-host details and caveats follow.
 
@@ -118,16 +120,16 @@ Per-host details and caveats follow.
 **Manual install (what the wizard automates)** — from a **terminal** (plugin management is CLI-only; the VS Code / JetBrains chat panels reject `/plugin` commands):
 
 ```bash
-claude plugin marketplace add theam/claude-dev-kit
-claude plugin install fullstack-dev-kit@claude-dev-kit
+claude plugin marketplace add theam/tam-dev-kit
+claude plugin install fullstack-dev-kit@tam-dev-kit
 ```
 
 Installation is **user-level and permanent** — every future session (CLI or IDE extension) loads the kit automatically, no reinstall per session or project. Verify with `claude plugin list`, or type `/` in a session and search `fullstack-dev-kit:` (you should see `work-story`, `launch-story`, and the skills; agents show under `/agents`).
 
-**Enable auto-update:** `/plugin` → **Marketplaces** tab → `claude-dev-kit` → **Enable auto-update**. New versions then arrive at session startup. To pull manually instead:
+**Enable auto-update:** `/plugin` → **Marketplaces** tab → `tam-dev-kit` → **Enable auto-update**. New versions then arrive at session startup. To pull manually instead:
 
 ```bash
-claude plugin marketplace update claude-dev-kit
+claude plugin marketplace update tam-dev-kit
 ```
 
 **Team-wide install (optional — one config for everyone).** Instead of each developer running the two install commands, a consuming repo can commit the marketplace + plugin to its own `.claude/settings.json`. Teammates then get the kit when they open and **trust** the repo — in the CLI and the Desktop app's Code tab alike:
@@ -135,41 +137,41 @@ claude plugin marketplace update claude-dev-kit
 ```json
 {
   "extraKnownMarketplaces": {
-    "claude-dev-kit": {
-      "source": { "source": "github", "repo": "theam/claude-dev-kit" }
+    "tam-dev-kit": {
+      "source": { "source": "github", "repo": "theam/tam-dev-kit" }
     }
   },
   "enabledPlugins": {
-    "fullstack-dev-kit@claude-dev-kit": true
+    "fullstack-dev-kit@tam-dev-kit": true
   }
 }
 ```
 
-Pin to a release by adding `"ref": "v0.5.0"` (or a `"sha"`) to `source`; omit it to always track the default branch. Requires the marketplace repo to be public (or teammates to have git access to it).
+Pin to a release by adding `"ref": "vX.Y.Z"` (or a `"sha"`) to `source`; omit it to always track the default branch. Releases up to v0.24.0 only work under the old name, `claude-dev-kit`, in both keys. Requires the marketplace repo to be public (or teammates to have git access to it).
 
-> Heads-up: auto-load on folder-trust is the intended behavior, but a known Claude Code issue ([#32606](https://github.com/anthropics/claude-code/issues/32606)) means some setups still need a one-time manual `claude plugin install fullstack-dev-kit@claude-dev-kit`. Test with one teammate before rolling out to everyone.
+> Heads-up: auto-load on folder-trust is the intended behavior, but a known Claude Code issue ([#32606](https://github.com/anthropics/claude-code/issues/32606)) means some setups still need a one-time manual `claude plugin install fullstack-dev-kit@tam-dev-kit`. Test with one teammate before rolling out to everyone.
 
 ### OpenAI Codex
 
 Validated on codex-cli 0.147.
 
 ```bash
-codex plugin marketplace add theam/claude-dev-kit
-codex plugin add fullstack-dev-kit@claude-dev-kit
+codex plugin marketplace add theam/tam-dev-kit
+codex plugin add fullstack-dev-kit@tam-dev-kit
 ```
 
 Then invoke `$work-story PROJ-1234` (or any single skill like `$pr-review`). The `npm create` wizard also installs the **connector your tracker implies** (Jira → `atlassian-rovo`, Linear → `linear`, Figma → `figma`; GitHub/Azure use their CLIs) and schedules the telemetry sweep. Details: [`codex/README.md`](./codex/README.md).
 
 ### GitHub Copilot (VS Code)
 
-*Experimental in VS Code.* Command Palette → **"Chat: Install Plugin From Source"** → paste `https://github.com/theam/claude-dev-kit`. VS Code clones and installs it; skills load from the plugin's `skills/` and any `mcp.json` starts automatically. Add your tracker's MCP via **MCP: Add Server** (or `.vscode/mcp.json`). *Feature is labeled Experimental — behavior may shift.*
+*Experimental in VS Code.* Command Palette → **"Chat: Install Plugin From Source"** → paste `https://github.com/theam/tam-dev-kit`. VS Code clones and installs it; skills load from the plugin's `skills/` and any `mcp.json` starts automatically. Add your tracker's MCP via **MCP: Add Server** (or `.vscode/mcp.json`). *Feature is labeled Experimental — behavior may shift.*
 
 ### Cursor
 
 *No git-URL installer yet.* Cursor has no "install from git URL" command today, so:
 
 - **Easiest:** run **`npm create @theagilemonkeys/dev-kit`** — the wizard detects Cursor and drops the portable plugin into `~/.cursor/plugins/local/fullstack-dev-kit` for you, or
-- clone it yourself: `git clone https://github.com/theam/claude-dev-kit ~/.cursor/plugins/local/claude-dev-kit`, or
+- clone it yourself: `git clone https://github.com/theam/tam-dev-kit ~/.cursor/plugins/local/tam-dev-kit`, or
 - (Teams/Enterprise) an admin imports the repo: Dashboard → Plugins → **Add Marketplace → Import from Repo**.
 
 Restart Cursor; skills then auto-load. Enable MCP under **Cursor Settings → Tools & MCP** (`~/.cursor/mcp.json`). No telemetry on Cursor.
@@ -183,6 +185,28 @@ Beyond Claude Code, the kit ships as a plugin for **any [Agent Plugins 1.0.0](ht
 > **Telemetry note:** the anonymous usage sweep is set up **only by the `npm create` wizard** (Codex). A plain plugin install — and any install on Cursor/Copilot — carries **no telemetry**. If you want usage attributed, install via the wizard.
 
 > **Status, honestly:** the Agent Plugins standard is days old (published 2026-08-06) and client support is early. We've **validated Codex 0.147 end to end**; **Cursor and Copilot are not yet verified by us** — the plugin is format-compliant, but confirm install + skill invocation on your client version.
+
+### Moving from claude-dev-kit
+
+This repo and its marketplace used to be called `claude-dev-kit`. The plugin is still `fullstack-dev-kit`, so its commands don't change.
+
+**Claude Code.** An existing install keeps working and updating under the old name; every session shows a short reminder of how to switch. To switch, keep this order, so a failed step leaves you with the kit you had:
+
+```bash
+claude plugin marketplace add theam/tam-dev-kit && claude plugin install fullstack-dev-kit@tam-dev-kit && claude plugin marketplace remove claude-dev-kit
+```
+
+Then restart the session and turn auto-update on again for `tam-dev-kit`. Your telemetry choice from the wizard is kept; if you used the plugin's own telemetry option instead, set it again.
+
+**Repos that share the kit through `.claude/settings.json`.** If the committed file still names `claude-dev-kit`, a new machine doesn't load the kit until that file is edited once. Machines that already have the kit aren't affected. Replace the old entries with the ones under [Team-wide install](#claude-code) and commit the change. A teammate who then sees that the plugin isn't installed runs `claude plugin install fullstack-dev-kit@tam-dev-kit` once. Edit the file before running `marketplace remove` inside that repo: the command deletes the old entries from it.
+
+**Codex.** An existing install keeps working, but Codex won't update it under the old name, and it shows no reminder. Switch once:
+
+```bash
+codex plugin marketplace add theam/tam-dev-kit && codex plugin add fullstack-dev-kit@tam-dev-kit && codex plugin remove fullstack-dev-kit@claude-dev-kit && codex plugin marketplace remove claude-dev-kit
+```
+
+**Cursor and Copilot.** Installs from the wizard or from source don't use the marketplace name, so there is nothing to switch.
 
 ## Connect your tracker (one-time)
 
@@ -363,10 +387,13 @@ How much the kit writes in the plan, the PR description, the ticket comment and 
 |---|---|
 | `/plugin isn't available in this environment` | You're in the VS Code chat panel — run plugin commands from a terminal with `claude plugin …` |
 | `Unknown command: /work-story` | Plugin commands need the namespace — type `/fullstack-dev-kit:work-story`. If the namespaced form fails too, the session started before the install/update — restart it (VS Code: *Developer: Reload Window*) |
+| `Plugin "fullstack-dev-kit" not found in marketplace "tam-dev-kit"` | The marketplace is still registered under its old name. Run `claude plugin marketplace remove claude-dev-kit` first (it uninstalls the old copy), then the two [install commands](#claude-code). If this repo's `.claude/settings.json` names `claude-dev-kit`, [edit it first](#moving-from-claude-dev-kit) |
+| `Plugin "fullstack-dev-kit" not found in marketplace "claude-dev-kit"` | The marketplace is now `tam-dev-kit`. Use the new [install commands](#claude-code), and update the repo's `.claude/settings.json` if it still has the old name ([how](#moving-from-claude-dev-kit)) |
+| Every kit command shows up twice | The kit is installed under both names. Run `claude plugin marketplace remove claude-dev-kit`, after checking [this repo's settings](#moving-from-claude-dev-kit) |
 | OAuth callback lands on a dead `localhost:<port>` | The link expired (session restarted mid-flow) — run `/mcp` again and complete the fresh link immediately |
 | PR says `Cost: not available — …` | `create-pr` runs `scripts/session-cost.mjs` with Node to compute the Cost section; when Node isn't on `PATH` or the script fails, the PR is opened with that line instead of figures. Install Node (or fix the script error) to get them, or set `"cost": "off"` in `.claude/dev-kit.json` to drop the line |
-| Update pulled but behavior unchanged | `claude plugin install fullstack-dev-kit@claude-dev-kit` to force the new version, then restart the session |
-| `Stop hook failed` (or `SessionStart` / `SessionEnd`): `node: command not found` / `node: not found` | A kit version from before the Node guard, on a machine without Node on `PATH`. Update the plugin (`claude plugin install fullstack-dev-kit@claude-dev-kit`, then restart the session), or install Node.js LTS. On Windows the hooks need Git Bash: install Git for Windows. Without it Claude Code falls back to PowerShell, which can't run the guard |
+| Update pulled but behavior unchanged | `claude plugin install fullstack-dev-kit@tam-dev-kit` to force the new version, then restart the session |
+| `Stop hook failed` (or `SessionStart` / `SessionEnd`): `node: command not found` / `node: not found` | A kit version from before the Node guard, on a machine without Node on `PATH`. Update the plugin (`claude plugin install fullstack-dev-kit@tam-dev-kit`, then restart the session), or install Node.js LTS. On Windows the hooks need Git Bash: install Git for Windows. Without it Claude Code falls back to PowerShell, which can't run the guard |
 
 ## License
 

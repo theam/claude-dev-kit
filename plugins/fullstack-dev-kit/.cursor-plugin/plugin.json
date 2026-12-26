@@ -5,8 +5,8 @@
   "author": {
     "name": "The Agile Monkeys"
   },
-  "homepage": "https://github.com/theam/claude-dev-kit",
-  "repository": "https://github.com/theam/claude-dev-kit",
+  "homepage": "https://github.com/theam/tam-dev-kit",
+  "repository": "https://github.com/theam/tam-dev-kit",
   "license": "Apache-2.0",
   "keywords": [
     "issue-to-pr",

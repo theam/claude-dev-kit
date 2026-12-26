@@ -1,14 +1,14 @@
 {
   "name": "@theagilemonkeys/create-dev-kit",
-  "version": "0.1.3",
-  "description": "Interactive setup for the claude-dev-kit Claude Code plugin: pick your issue tracker and design tool, review and opt in (or out) of anonymous telemetry, set your organisation, and write the config.",
+  "version": "0.1.4",
+  "description": "Interactive setup for the tam-dev-kit Claude Code plugin: pick your issue tracker and design tool, review and opt in (or out) of anonymous telemetry, set your organisation, and write the config.",
   "license": "Apache-2.0",
   "type": "module",
   "bin": { "create-dev-kit": "index.mjs" },
-  "files": ["index.mjs", "repo-config.mjs", "README.md"],
+  "files": ["index.mjs", "repo-config.mjs", "old-name-install.mjs", "README.md"],
   "engines": { "node": ">=18" },
   "publishConfig": { "access": "public" },
-  "homepage": "https://github.com/theam/claude-dev-kit",
-  "repository": { "type": "git", "url": "https://github.com/theam/claude-dev-kit.git", "directory": "packages/create-dev-kit" },
+  "homepage": "https://github.com/theam/tam-dev-kit",
+  "repository": { "type": "git", "url": "https://github.com/theam/tam-dev-kit.git", "directory": "packages/create-dev-kit" },
   "keywords": ["claude", "claude-code", "dev-kit", "scaffold", "setup"]
 }

@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to claude-dev-kit are documented here. The format is based on
+All notable changes to tam-dev-kit are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/); the project follows SemVer.
 
 The `version` in `.claude-plugin/plugin.json` is what reaches installed clients.
@@ -11,6 +11,12 @@ PR merges and the tag is published. Pull requests add entries under
 ## [Unreleased]
 
 ### Changed
+- **The repo and its marketplace are now called `tam-dev-kit` (#112).** The kit runs on several agents, not only Claude Code. The plugin is still `fullstack-dev-kit`, so its commands don't change.
+  - **Claude Code:** existing installs keep working and updating. Each session shows how to switch, or how to remove the old copy if both are installed. The reminder is computed locally and sends nothing.
+  - **Codex:** existing installs keep working, but Codex can't update them until you switch.
+  - **Repos whose `.claude/settings.json` names `claude-dev-kit`:** a new machine doesn't load the kit until that file is updated once.
+  - The setup wizard uses the new name and doesn't install a second copy next to an old one in Claude Code.
+  - How to switch: [Moving from claude-dev-kit](README.md#moving-from-claude-dev-kit).
 - **Long skills stay short through review, not a word cap (#241).** The test that kept `knowledge-base` and `create-pr` under 75% of their old size is removed: the cap was raised whenever a rule was added, so it didn't hold anything back. A PR that makes a skill noticeably longer now says why, and review weighs it. The test that pins the rules most likely to be lost in a shorter wording stays.
 
 ### Fixed
