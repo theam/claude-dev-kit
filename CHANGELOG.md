@@ -10,6 +10,8 @@ PR merges and the tag is published. Pull requests add entries under
 
 ## [Unreleased]
 
+## [0.24.1] - 2026-12-26
+
 ### Changed
 - **Long skills stay short through review, not a word cap (#241).** The test that kept `knowledge-base` and `create-pr` under 75% of their old size is removed: the cap was raised whenever a rule was added, so it didn't hold anything back. A PR that makes a skill noticeably longer now says why, and review weighs it. The test that pins the rules most likely to be lost in a shorter wording stays.
 
