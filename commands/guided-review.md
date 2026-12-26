@@ -10,4 +10,4 @@ With no PR in the arguments, use the current branch's PR; if there is none, offe
 
 ## Run it in this conversation
 
-It's interactive — the reviewer keeps asking follow-ups after the guide. Don't hand it to a subagent.
+The guide is interactive — the reviewer keeps asking follow-ups after it — so build it and answer them in the main conversation. Don't hand it to a subagent. The skill's own `pr-review` pass is the exception: it may run in the `pr-reviewer` subagent.
