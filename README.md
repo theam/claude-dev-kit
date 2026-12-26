@@ -124,6 +124,18 @@ claude plugin install fullstack-dev-kit@claude-dev-kit
 
 Installation is **user-level and permanent** — every future session (CLI or IDE extension) loads the kit automatically, no reinstall per session or project. Verify with `claude plugin list`, or type `/` in a session and search `fullstack-dev-kit:` (you should see `work-story`, `launch-story`, and the skills; agents show under `/agents`).
 
+**Let the kit read its own rules.** The agents read files such as `instructions/secure-coding.md` from the plugin's folder, which is outside your repo, so Claude Code asks for permission in its default mode. To allow it for good, add this to `~/.claude/settings.json`:
+
+```json
+{
+  "permissions": {
+    "allow": ["Read(~/.claude/plugins/cache/claude-dev-kit/fullstack-dev-kit/**)"]
+  }
+}
+```
+
+If the read is denied, as in a non-interactive run without this rule, the security pass can't read its rulebook and the story stops with no PR.
+
 **Enable auto-update:** `/plugin` → **Marketplaces** tab → `claude-dev-kit` → **Enable auto-update**. New versions then arrive at session startup. To pull manually instead:
 
 ```bash
