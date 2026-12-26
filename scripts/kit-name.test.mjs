@@ -14,6 +14,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => readFileSync(join(ROOT, file), 'utf8');
 
 const MAY_NAME_THE_OLD_ONE = new Set([
+  '.claude-plugin/plugin.json', // its links redirect; forbid-version-file keeps feature PRs out of this file
   'CHANGELOG.md',
   'README.md', // how to move, troubleshooting
   'docs/decisions/distribution/marketplace-renamed-tam-dev-kit.md',
@@ -40,8 +41,8 @@ test('the old name is gone except where it is needed', () => {
 
 test('no install command or link uses the old repo', () => {
   for (const file of MAY_NAME_THE_OLD_ONE) {
-    // These two say never to recreate the old repo, or use its URL as test data.
-    if (/^docs\/decisions\/|\.test\.mjs$|^CHANGELOG\.md$/.test(file)) continue;
+    // The version file (see above), and files that say never to recreate the old repo or use its URL as test data.
+    if (/^\.claude-plugin\/|^docs\/decisions\/|\.test\.mjs$|^CHANGELOG\.md$/.test(file)) continue;
     assert.doesNotMatch(read(file), /theam\/claude-dev-kit/, file);
   }
 });
