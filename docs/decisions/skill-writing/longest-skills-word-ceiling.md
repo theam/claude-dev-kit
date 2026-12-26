@@ -1,11 +1,11 @@
 ---
 title: "`knowledge-base` and `create-pr` have word ceilings pinned by a test"
 topic: skill-writing
-status: accepted
+status: superseded
 date: 2026-12-18
 stories: ["#227"]
 supersedes: null
-superseded_by: null
+superseded_by: "skill-writing/long-skills-concise-by-review"
 related: ["orchestration/verbosity-brief-default"]
 ---
 
@@ -33,3 +33,4 @@ related: ["orchestration/verbosity-brief-default"]
 
 - 2026-12-18 — #227: added.
 - 2026-12-18 — #227: refined after review: rules lost in the cut restored by trimming other wording; caps unchanged.
+- 2026-12-21 — #241: superseded by `skill-writing/long-skills-concise-by-review`: the first new rule needed a cap raise, so the cap would only ever be bumped to the current count.

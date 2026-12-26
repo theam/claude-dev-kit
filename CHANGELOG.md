@@ -10,7 +10,11 @@ PR merges and the tag is published. Pull requests add entries under
 
 ## [Unreleased]
 
+### Changed
+- **Long skills stay short through review, not a word cap (#241).** The test that kept `knowledge-base` and `create-pr` under 75% of their old size is removed: the cap was raised whenever a rule was added, so it didn't hold anything back. A PR that makes a skill noticeably longer now says why, and review weighs it. The test that pins the rules most likely to be lost in a shorter wording stays.
+
 ### Fixed
+- **Decision titles that mention an issue number keep their full text (#241).** In a decision record's front matter, an unquoted ` #123` started a YAML comment, so anything reading the title, such as an index or a connector, got it cut short. `knowledge-base` now writes `title`, each `stories` item and any other free-text front-matter value in double quotes, escaping `"` and `\`, and the kit's two cut titles are quoted. The front-matter test now holds the kit's decision entries to that rule. For descriptions it also catches a value that starts with `#` or a YAML indicator such as a backtick or `[`, a ` #` on a later line, a value that starts on the next line, an unquoted `: `, text after a closing quote, an invalid escape and text on a block scalar header, and it lists every offending file at once.
 - **Re-running the setup wizard preserves tracker settings (#222).** Selecting the same tracker keeps its existing settings. Switching trackers starts a fresh block, and selecting None for the tracker or PR host removes that setting instead of choosing a default.
 - **`fix-pr` starts the late-feedback watcher from the plugin's own path (#248).** Its command read `$CLAUDE_PLUGIN_ROOT` in Bash, where Claude Code doesn't set it, so the path was wrong and late comments could go unchecked. It now uses `${CLAUDE_PLUGIN_ROOT}`, which Claude Code replaces with the real path when it loads the skill.
 - **The late-feedback watcher no longer takes a failed GitHub call for a bot all-clear (#249).** `gh api` prints error bodies on stdout, and the watcher counted any output as an approval, so `fix-pr` could close out on an error such as a rate limit. It now needs both the reactions and the reviews calls to succeed; if one fails, it says so and keeps watching.

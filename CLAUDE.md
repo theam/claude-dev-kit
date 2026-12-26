@@ -28,6 +28,7 @@ CI (`.github/workflows/ci.yml`, the `verify` job) runs the same commands. A gate
 ## Writing conventions
 
 - **Words are the code.** Agents and skills are prompts: imperative, short, matching the existing tone. Don't add a rule that another file already enforces.
+- **Long skills stay concise through review, not a word cap:** a PR that makes a skill noticeably longer says why, and review weighs whether the new wording earns its place.
 - **Frontmatter:** agents use `model: inherit` + a `skills:` list of only the skills they run on every invocation (any other skill is loaded at its step: "load the `fullstack-dev-kit:<skill>` skill"). Both use the full name, since a bare one can load the repo's own skill; `scripts/skill-preload.test.mjs` pins this. Skills use `name` + a trigger-worthy `description`; commands use `description` (a usage line) + `$ARGUMENTS`.
 - **One concern per PR**, small reviewable diffs, conventional-commit titles (`fix:` / `feat:` / `docs:` / `feat!:`).
 - **Don't weaken the gates** — plan approval, security pass, and the adaptive quality gates are the product; relaxing them needs a strong case in the PR.
