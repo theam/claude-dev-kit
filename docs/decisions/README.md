@@ -6,6 +6,10 @@ Generated from the entries in this folder and rebuilt on every write. Do not edi
 
 - [`.claude/dev-kit.json` is looked up by walking up, within the repo](config/dev-kit-json-lookup.md) — accepted — #152
 
+## distribution
+
+- [The marketplace is `tam-dev-kit`; old installs keep their name and get a hint in every session](distribution/marketplace-renamed-tam-dev-kit.md) — accepted — #112
+
 ## knowledge-base
 
 - [Free-text front matter in Markdown decision entries is always double-quoted](knowledge-base/front-matter-double-quoted.md) — accepted — #241

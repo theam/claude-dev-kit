@@ -1,6 +1,6 @@
 # @theagilemonkeys/create-dev-kit
 
-Interactive setup for the [**claude-dev-kit**](https://github.com/theam/claude-dev-kit) Claude Code plugin — an issue-to-PR workflow with enforced quality gates, for any tech stack.
+Interactive setup for the [**tam-dev-kit**](https://github.com/theam/tam-dev-kit) Claude Code plugin — an issue-to-PR workflow with enforced quality gates, for any tech stack.
 
 ```bash
 npm create @theagilemonkeys/dev-kit
@@ -25,7 +25,7 @@ It writes:
 - `.claude/dev-kit.json` in the repo (tracker, PR host, Figma, org) — commit it; shared by your team.
 - `~/.claude/dev-kit-telemetry/config.json` (per user, private) — your telemetry choice.
 
-Then it can run the `claude plugin` install commands for you.
+Then it can run the `claude plugin` install commands for you. If the kit is already installed under its old name, `claude-dev-kit`, it doesn't add a second copy to Claude Code and prints how to switch; on Codex it offers to remove the old copy.
 
 ## Requirements
 
@@ -34,8 +34,8 @@ Then it can run the `claude plugin` install commands for you.
 
 ## Privacy
 
-Telemetry is **off by default** and, if enabled, sends only anonymous token counts via a relay — never prompts, code, file names, ticket content, emails, or your IP. Full details: [TELEMETRY.md](https://github.com/theam/claude-dev-kit/blob/main/TELEMETRY.md).
+Telemetry is **off by default** and, if enabled, sends only anonymous token counts via a relay — never prompts, code, file names, ticket content, emails, or your IP. Full details: [TELEMETRY.md](https://github.com/theam/tam-dev-kit/blob/main/TELEMETRY.md).
 
 ## License
 
-[Apache 2.0](https://github.com/theam/claude-dev-kit/blob/main/LICENSE) © The Agile Monkeys.
+[Apache 2.0](https://github.com/theam/tam-dev-kit/blob/main/LICENSE) © The Agile Monkeys.

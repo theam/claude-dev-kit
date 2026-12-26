@@ -108,7 +108,7 @@ export function cursorPluginManifestFrom(codex) {
 
 export function cursorMarketplaceFrom(codex) {
   return {
-    name: 'claude-dev-kit',
+    name: 'tam-dev-kit',
     owner: { name: codex.author?.name || 'The Agile Monkeys' },
     metadata: { description: codex.description },
     plugins: [

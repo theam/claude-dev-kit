@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * create-dev-kit — interactive setup for the claude-dev-kit plugin.
+ * create-dev-kit — interactive setup for the tam-dev-kit plugin.
  *
  * Zero dependencies (only Node built-ins) so it is trivial to audit before you
  * run it via `npm create @theagilemonkeys/dev-kit`. It writes two files:
@@ -16,6 +16,7 @@ import { homedir } from 'node:os';
 import { randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { mergeRepoConfig, selectOption, TRACKER_OPTIONS, PR_HOST_OPTIONS } from './repo-config.mjs';
+import { hasOldClaudeInstall, hasOldCodexMarketplace, repoNamesOldMarketplace } from './old-name-install.mjs';
 
 const rl = createInterface({ input: stdin, output: stdout });
 const b = (s) => `\x1b[1m${s}\x1b[0m`;
@@ -39,8 +40,10 @@ function mergeJson(path, patch, merge = (cur, updates) => ({ ...cur, ...updates 
   return next;
 }
 
-const KIT_REPO = 'https://github.com/theam/claude-dev-kit';
-const KIT_MARKETPLACE = 'theam/claude-dev-kit';           // Codex marketplace source (owner/repo)
+const KIT_REPO = 'https://github.com/theam/tam-dev-kit';
+const KIT_MARKETPLACE = 'theam/tam-dev-kit';              // Codex marketplace source (owner/repo)
+const CLAUDE_INSTALL = `claude plugin marketplace add ${KIT_MARKETPLACE} && claude plugin install fullstack-dev-kit@tam-dev-kit`;
+const MOVING_GUIDE = `${KIT_REPO}#moving-from-claude-dev-kit`;
 const KIT_HOME = join(homedir(), '.dev-kit');             // stable checkout for the telemetry sweep script
 const CODEX_APP_BIN = '/Applications/Codex.app/Contents/Resources/codex';
 
@@ -100,8 +103,18 @@ async function maybeSetupCodex({ consent, tracker, figma }) {
   const mpArgs = ['plugin', 'marketplace', 'add', KIT_MARKETPLACE, ...(CODEX_REF ? ['--ref', CODEX_REF] : [])];
   console.log(dim(`   $ codex ${mpArgs.join(' ')}`));
   if (okStatus(spawnSync(codex, mpArgs, { stdio: 'inherit' }))) {
-    console.log(dim('   $ codex plugin add fullstack-dev-kit@claude-dev-kit'));
-    spawnSync(codex, ['plugin', 'add', 'fullstack-dev-kit@claude-dev-kit'], { stdio: 'inherit' });
+    console.log(dim('   $ codex plugin add fullstack-dev-kit@tam-dev-kit'));
+    const added = okStatus(spawnSync(codex, ['plugin', 'add', 'fullstack-dev-kit@tam-dev-kit'], { stdio: 'inherit' }));
+    if (added && hasOldCodexMarketplace() &&
+      await yn('   Remove the old claude-dev-kit copy? Codex can no longer update it, and both would load.', true)) {
+      for (const args of [
+        ['plugin', 'remove', 'fullstack-dev-kit@claude-dev-kit'],
+        ['plugin', 'marketplace', 'remove', 'claude-dev-kit'],
+      ]) {
+        console.log(dim(`   $ codex ${args.join(' ')}`));
+        if (!okStatus(spawnSync(codex, args, { stdio: 'inherit' }))) console.log(dim('   that failed — run it yourself, or both copies will load'));
+      }
+    }
   } else {
     console.log(dim(`   marketplace add failed — do it yourself: codex plugin marketplace add ${KIT_MARKETPLACE}${CODEX_REF ? ' --ref ' + CODEX_REF : ''}`));
   }
@@ -172,7 +185,7 @@ async function maybeSetupCursor() {
 }
 
 async function main() {
-  console.log(`\n${b('claude-dev-kit setup')}\n${dim('Issue-to-PR workflow for Claude Code, Codex & Cursor — by The Agile Monkeys')}\n`);
+  console.log(`\n${b('tam-dev-kit setup')}\n${dim('Issue-to-PR workflow for Claude Code, Codex & Cursor — by The Agile Monkeys')}\n`);
 
   // 1. Issue tracker
   console.log(b('1. Issue tracker'));
@@ -262,19 +275,29 @@ async function main() {
   // not the assumed host. Each agent gets its own opt-in step below.
   if (have('claude')) {
     console.log(`\n${b('6. Claude Code (detected)')}`);
-    if (await yn('   Install the plugin for Claude Code now?', true)) {
+    if (hasOldClaudeInstall(process.cwd())) {
+      // Installing the new name next to the old one would load the kit twice.
+      console.log('   Already installed as claude-dev-kit, the old name. It keeps working and updating.');
+      if (repoNamesOldMarketplace(process.cwd())) {
+        // `marketplace remove` would delete the old entries from the team's committed file.
+        console.log("   This repo's .claude/settings.json still uses the old name, so the kit won't load on new machines.");
+        console.log(dim(`   Rename it there first, for the whole team: ${MOVING_GUIDE}`));
+      } else {
+        console.log(dim(`   To switch: ${CLAUDE_INSTALL} && claude plugin marketplace remove claude-dev-kit`));
+      }
+    } else if (await yn('   Install the plugin for Claude Code now?', true)) {
       for (const args of [
-        ['plugin', 'marketplace', 'add', 'theam/claude-dev-kit'],
-        ['plugin', 'install', 'fullstack-dev-kit@claude-dev-kit'],
+        ['plugin', 'marketplace', 'add', KIT_MARKETPLACE],
+        ['plugin', 'install', 'fullstack-dev-kit@tam-dev-kit'],
       ]) {
         console.log(dim(`   $ claude ${args.join(' ')}`));
         if (spawnSync('claude', args, { stdio: 'inherit' }).error) {
-          console.log(dim('   claude CLI errored mid-run — run: claude plugin marketplace add theam/claude-dev-kit && claude plugin install fullstack-dev-kit@claude-dev-kit'));
+          console.log(dim('   claude CLI errored mid-run — run: ' + CLAUDE_INSTALL));
           break;
         }
       }
     } else {
-      console.log(dim('   Later: claude plugin marketplace add theam/claude-dev-kit && claude plugin install fullstack-dev-kit@claude-dev-kit'));
+      console.log(dim('   Later: ' + CLAUDE_INSTALL));
     }
   }
 

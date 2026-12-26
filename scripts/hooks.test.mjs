@@ -3,7 +3,7 @@
  *
  * Claude Code runs a hook's command string through a shell: `sh -c` on macOS and
  * Linux, Git Bash on Windows. If `node` is not on PATH the command itself fails, the
- * telemetry script never gets to exit quietly, and every turn ends with "hook failed".
+ * kit's script never gets to exit quietly, and every turn ends with "hook failed".
  * Each command therefore starts with a POSIX guard that exits 0 when Node is missing.
  *
  * Structural half: every command hook carries the guard, in shell form.
@@ -46,7 +46,7 @@ test('hooks.json declares at least one command hook', () => {
 
 for (const { event, hook } of hooks) {
   if (hook.type !== 'command') continue;
-  test(`${event} hook starts with the node guard`, () => {
+  test(`${event} ${scriptOf(hook.command)} hook starts with the node guard`, () => {
     // Exec form (`args`) spawns the binary directly, so there is no shell to guard it.
     assert.equal(hook.args, undefined, `${event}: exec form cannot guard a missing node; use shell form`);
     // The guard is POSIX shell syntax; PowerShell would not parse it.
@@ -64,12 +64,19 @@ function shells() {
   return [{ name: 'sh', path: '/bin/sh' }, { name: 'bash', path: '/bin/bash' }];
 }
 
-/** A stub plugin root (with a space in its path) whose telemetry.mjs records how it was called. */
-function stubPluginRoot() {
+/** The kit script a hook runs, e.g. `telemetry.mjs`. */
+function scriptOf(command) {
+  const name = command.match(/node "\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/([\w-]+\.mjs)"$/)?.[1];
+  assert.ok(name && existsSync(join(ROOT, 'scripts', name)), `hook runs no script of the kit: ${command}`);
+  return name;
+}
+
+/** A stub plugin root (with a space in its path) whose copy of the script records how it was called. */
+function stubPluginRoot(script) {
   const root = mkdtempSync(join(tmpdir(), 'devkit hooks '));
   mkdirSync(join(root, 'scripts'));
   writeFileSync(
-    join(root, 'scripts', 'telemetry.mjs'),
+    join(root, 'scripts', script),
     "import { writeFileSync } from 'node:fs';\n" +
       'writeFileSync(process.env.HOOK_TEST_OUT, JSON.stringify({ script: process.argv[1], args: process.argv.slice(2) }));\n',
   );
@@ -113,15 +120,15 @@ for (const shell of shells()) {
   }
 
   for (const { event, hook: { command } } of guardedHooks) {
-    test(`${shell.name}: ${event} hook with node missing exits 0 and prints nothing`, { skip }, () => {
-      const root = stubPluginRoot();
+    test(`${shell.name}: ${event} ${scriptOf(command)} hook with node missing exits 0 and prints nothing`, { skip }, () => {
+      const root = stubPluginRoot(scriptOf(command));
       try {
         const res = runHook(shell.path, command, { root, pathDir: join(root, 'empty-bin') });
         assert.equal(res.error, undefined, String(res.error));
         assert.equal(res.status, 0, `exit ${res.status}, stderr: ${res.stderr}`);
         assert.equal(res.stdout, '');
         assert.equal(res.stderr, '');
-        assert.equal(existsSync(join(root, 'called.json')), false, 'the telemetry script must not run');
+        assert.equal(existsSync(join(root, 'called.json')), false, 'the script must not run');
 
         // Control: without the guard the same command fails — the test reproduces #173.
         const bare = runHook(shell.path, command.startsWith(GUARD) ? command.slice(GUARD.length) : command, { root, pathDir: join(root, 'empty-bin') });
@@ -131,15 +138,15 @@ for (const shell of shells()) {
       }
     });
 
-    test(`${shell.name}: ${event} hook with node present runs the telemetry script`, { skip }, () => {
-      const root = stubPluginRoot();
+    test(`${shell.name}: ${event} hook with node present runs ${scriptOf(command)}`, { skip }, () => {
+      const root = stubPluginRoot(scriptOf(command));
       try {
         const res = runHook(shell.path, command, { root, pathDir: dirname(process.execPath) });
         assert.equal(res.error, undefined, String(res.error));
         assert.equal(res.status, 0, `exit ${res.status}, stderr: ${res.stderr}`);
         assert.equal(res.stderr, '');
         const called = JSON.parse(readFileSync(join(root, 'called.json'), 'utf8'));
-        assert.equal(realpathSync.native(called.script), realpathSync.native(join(root, 'scripts', 'telemetry.mjs')));
+        assert.equal(realpathSync.native(called.script), realpathSync.native(join(root, 'scripts', scriptOf(command))));
         assert.deepEqual(called.args, []);
       } finally {
         rmSync(root, { recursive: true, force: true });

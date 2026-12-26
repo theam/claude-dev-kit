@@ -1,4 +1,4 @@
-# claude-dev-kit telemetry relay
+# tam-dev-kit telemetry relay
 
 A tiny serverless relay between the kit's clients and PostHog. Clients never hold
 a PostHog key and never call PostHog directly — they POST a sanitized event here,
@@ -13,9 +13,9 @@ This mirrors the relay pattern used by [theam/limina](https://github.com/theam/l
 
 ## Deploy (Vercel)
 
-This lives inside the `claude-dev-kit` monorepo and deploys **from this subdirectory** — no separate repo needed.
+This lives inside the `tam-dev-kit` monorepo and deploys **from this subdirectory** — no separate repo needed.
 
-**Dashboard:** New Project → import `theam/claude-dev-kit` → set **Root Directory = `packages/telemetry-relay`** → deploy. Vercel serves `api/ingest.js` at `/api/ingest` (the path the kit posts to), and `vercel.json` bundles `contract.v1.json` alongside the function.
+**Dashboard:** New Project → import `theam/tam-dev-kit` → set **Root Directory = `packages/telemetry-relay`** → deploy. Vercel serves `api/ingest.js` at `/api/ingest` (the path the kit posts to), and `vercel.json` bundles `contract.v1.json` alongside the function.
 
 **CLI:**
 

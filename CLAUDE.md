@@ -1,4 +1,4 @@
-# CLAUDE.md — claude-dev-kit
+# CLAUDE.md — tam-dev-kit
 
 Conventions for anyone (human or agent) working **in this repo**. This is the repo that *is* the kit, so we **dogfood it**: develop new work through the kit's own flow — file it as a GitHub issue, run `/fullstack-dev-kit:work-story <#>` (plan gate → implement → gates → PR → `pr-review`/`fix-pr`), and let the gates below apply to the kit's own PRs. See [CONTRIBUTING.md](CONTRIBUTING.md) for the full contributor guide; this file is the short, imperative version the agent reads first.
 

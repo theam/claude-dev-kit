@@ -7,8 +7,8 @@
     "name": "The Agile Monkeys",
     "url": "https://www.theagilemonkeys.com"
   },
-  "homepage": "https://github.com/theam/claude-dev-kit",
-  "repository": "https://github.com/theam/claude-dev-kit",
+  "homepage": "https://github.com/theam/tam-dev-kit",
+  "repository": "https://github.com/theam/tam-dev-kit",
   "license": "Apache-2.0",
   "keywords": [
     "issue-to-pr",
@@ -39,9 +39,9 @@
           "./assets/screenshots/screenshot-2-plan.png",
           "./assets/screenshots/screenshot-3-ticket.png"
         ],
-        "websiteURL": "https://github.com/theam/claude-dev-kit",
-        "privacyPolicyURL": "https://github.com/theam/claude-dev-kit/blob/main/TELEMETRY.md",
-        "termsOfServiceURL": "https://github.com/theam/claude-dev-kit/blob/main/LICENSE",
+        "websiteURL": "https://github.com/theam/tam-dev-kit",
+        "privacyPolicyURL": "https://github.com/theam/tam-dev-kit/blob/main/TELEMETRY.md",
+        "termsOfServiceURL": "https://github.com/theam/tam-dev-kit/blob/main/LICENSE",
         "defaultPrompt": [
           "Work ticket PROJ-1234 end to end and open a PR",
           "Review this diff for correctness, security, and missing tests",

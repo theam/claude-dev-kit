@@ -1,6 +1,6 @@
 # Fullstack Dev Kit — Codex
 
-This plugin is the Codex packaging of [claude-dev-kit](https://github.com/theam/claude-dev-kit):
+This plugin is the Codex packaging of [tam-dev-kit](https://github.com/theam/tam-dev-kit):
 the **same `SKILL.md` playbooks** as the Claude Code plugin, installed into Codex.
 
 ## How it's used
@@ -23,7 +23,7 @@ exactly as on Claude Code. (On Claude Code the end-to-end flow is the `/work-sto
   registers the right one from your choices; or add it yourself with `codex mcp add … && codex mcp login …`.
   GitHub Issues / Azure DevOps use their CLIs (`gh`, `az`) — no MCP.
 - **Telemetry** is delivered separately by the kit's background sweep (anonymous, opt-in) — not by
-  this plugin. See [TELEMETRY.md](https://github.com/theam/claude-dev-kit/blob/main/TELEMETRY.md).
+  this plugin. See [TELEMETRY.md](https://github.com/theam/tam-dev-kit/blob/main/TELEMETRY.md).
 
 ## Note
 

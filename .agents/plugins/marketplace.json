@@ -1,5 +1,5 @@
 {
-  "name": "claude-dev-kit",
+  "name": "tam-dev-kit",
   "plugins": [
     {
       "name": "fullstack-dev-kit",

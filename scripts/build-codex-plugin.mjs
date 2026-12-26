@@ -8,7 +8,7 @@
  * version aligned with .claude-plugin/plugin.json, so we maintain one set of files.
  *
  * Run on release (and commit the result, so the repo is directly installable as a
- * Codex marketplace via `codex plugin marketplace add theam/claude-dev-kit`).
+ * Codex marketplace via `codex plugin marketplace add theam/tam-dev-kit`).
  *
  *   node scripts/build-codex-plugin.mjs
  */

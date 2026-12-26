@@ -1,4 +1,4 @@
-# Contributing to claude-dev-kit
+# Contributing to tam-dev-kit
 
 Thanks for helping improve the kit. It is intentionally small — agents, skills, commands, and instructions written in Markdown, no build step — and intentionally generic: it ships as "iteration zero", carries **no assumptions about language or framework**, and each organization layers its own rules on top in its consuming repos. It is maintained by [The Agile Monkeys](https://www.theagilemonkeys.com) and open to community contributions.
 
@@ -8,7 +8,7 @@ Issues are the most valuable contribution: the kit improves through the friction
 
 - What you ran (the exact command, e.g. `/fullstack-dev-kit:work-story PROJ-1234`) and where (CLI, VS Code panel, Claude Desktop Code tab).
 - What happened vs. what you expected — paste the relevant part of the session output.
-- Your environment: `claude --version`, OS, and the active kit version (check `~/.claude/plugins/cache/claude-dev-kit/fullstack-dev-kit/`).
+- Your environment: `claude --version`, OS, and the active kit version (check `~/.claude/plugins/cache/tam-dev-kit/fullstack-dev-kit/`).
 - Your stack and tracker if relevant (the kit is stack-agnostic and supports Jira / Linear / GitHub Issues / Azure DevOps).
 
 Check the troubleshooting table in the [README](README.md#troubleshooting) first — several common symptoms are covered there.
@@ -66,14 +66,14 @@ Then exercise it in a real session:
 
 ```bash
 claude plugin marketplace add /path/to/your/clone
-claude plugin install fullstack-dev-kit@claude-dev-kit
+claude plugin install fullstack-dev-kit@tam-dev-kit
 ```
 
 Restart your Claude session and exercise the changed component — for workflow changes, run `/fullstack-dev-kit:work-story` against a test ticket end to end.
 
 ## Releases (maintainers)
 
-Users only receive a change once it ships in a release: a new `version` in `.claude-plugin/plugin.json`, tagged and published. There is no loud "update available" notification in Claude Code: with **auto-update** enabled the new version arrives silently at session start, otherwise users run `claude plugin marketplace update claude-dev-kit`. So we drive awareness via **GitHub Releases + CHANGELOG**.
+Users only receive a change once it ships in a release: a new `version` in `.claude-plugin/plugin.json`, tagged and published. There is no loud "update available" notification in Claude Code: with **auto-update** enabled the new version arrives silently at session start, otherwise users run `claude plugin marketplace update tam-dev-kit`. So we drive awareness via **GitHub Releases + CHANGELOG**.
 
 **Feature PRs never set the version** (#87). Two branches can both claim the same number and both merge cleanly, so the number is derived on `main` instead. The required `forbid-version-file` check fails a PR that touches the version file. In your PR:
 
@@ -93,7 +93,7 @@ Preview locally, without writing anything: `node scripts/release.mjs prepare --d
 **One-time setup: the release GitHub App.** A PR opened with the workflow's `GITHUB_TOKEN` would not run the required checks, so the release PR is opened by a GitHub App:
 
 1. Create a GitHub App owned by the organization (Settings → Developer settings → GitHub Apps → New). Webhook off. Repository permissions: **Contents: Read and write**, **Pull requests: Read and write** (Metadata: Read is implied). Nothing else.
-2. Install it on `theam/claude-dev-kit` only.
+2. Install it on `theam/tam-dev-kit` only.
 3. Generate a private key. In this repo's Settings → Secrets and variables → Actions, add the variable `RELEASE_APP_CLIENT_ID` (the App's Client ID) and the secret `RELEASE_APP_PRIVATE_KEY` (the `.pem` contents).
 
 Do not add the App to any bypass list for `main` (branch protection or rulesets): the release PR must pass the same required checks and review as every other PR. `publish` needs no App.
@@ -106,7 +106,7 @@ Do not add the App to any bypass list for `main` (branch protection or rulesets)
 - The OpenAI Plugins Directory upload and the Cursor marketplace listing (see [SUBMISSION.md](SUBMISSION.md)).
 - For internal teams, a note in your channel.
 
-Encourage users to enable auto-update (`/plugin` → Marketplaces → `claude-dev-kit`) so a release reaches them automatically.
+Encourage users to enable auto-update (`/plugin` → Marketplaces → `tam-dev-kit`) so a release reaches them automatically.
 
 ## License
 
